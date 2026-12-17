@@ -564,6 +564,8 @@
       pendingGithubHtml: '',
       pendingGithubFileName: '',
       isPublishingGithub: false,
+      editingOrdenId: null,
+      editingSkillId: null,
     };
 
     // --- RECONOCIMIENTO DE VOZ (es-ES) ---
@@ -667,6 +669,88 @@
       const isViogen = text.includes('violencia de género') || text.includes('violencia doméstica') || text.includes('filio-parental') || text.includes('maltrato familiar') || text.includes('pareja') || text.includes('expareja') || text.includes('esposa') || text.includes('alejamiento');
       const isRobos = text.includes('robo') || text.includes('hurto') || text.includes('sustra') || text.includes('fractura') || text.includes('tirón');
       const isRuidos = text.includes('molestias') || text.includes('ruido') || text.includes('música') || text.includes('fiesta') || text.includes('ladridos') || text.includes('rellano');
+      const isFiltracionTecho = (text.includes('cala') || text.includes('calando') || text.includes('filtraci') || text.includes('gotera') || text.includes('agua') || text.includes('humedad')) && (text.includes('techo') || text.includes('arriba') || text.includes('caer') || text.includes('vivienda') || text.includes('piso'));
+      const isAnimalCarretera = (text.includes('perro') || text.includes('gato') || text.includes('animal')) && (text.includes('muerto') || text.includes('atropellado') || text.includes('cadáver') || text.includes('cadaver') || text.includes('carretera') || text.includes('calzada') || text.includes('herido'));
+
+      if (isFiltracionTecho) {
+        return aplicarOrdenes({
+          tituloCorto: 'Filtraciones / Caladas en Vivienda con Riesgo de Caída de Techo',
+          encuadreJuridico: {
+            tipo: 'INTERVENCIÓN ASISTENCIAL / DAÑOS POR AGUA Y RIESGO ESTRUCTURAL (NO ES RUIDO)',
+            normativa: 'Código Civil (Arts. 1902/1910 responsabilidad civil por daños en viviendas) y competencias de seguridad ciudadana / protección civil (LO 2/1986).',
+            resumen: 'No se trata de una infracción a la Ordenanza de Contaminación Acústica ni de un ilícito penal. Es una incidencia por filtraciones de agua entre viviendas con posible riesgo de desprendimiento de falso techo o escayola.'
+          },
+          detencion: {
+            estado: 'NO PROCEDE DETENCIÓN',
+            nivel: 'no_detencion',
+            fundamentoLegal: 'Cuestión de naturaleza civil / asistencial y preventiva de seguridad. No concurre delito ni falta penal.',
+            garantias: 'Asegurar la zona afectada, advertir del riesgo de caída de techo e identificar a los titulares/ocupantes de ambas viviendas.'
+          },
+          viaAdministrativa: {
+            procede: false,
+            organismo: 'No procede boletín por ruido. Derivación a seguros, comunidad de propietarios o Servicios Técnicos Municipales si hay riesgo estructural.',
+            precepto: 'Sin sanción administrativa (salvo negativa grave a permitir cortar el agua generando riesgo o desobediencia Art. 36.6 LOPSC).',
+            detalle: 'Si el techo presenta riesgo inminente de colapso o afectación eléctrica, activar Bomberos CAM (Parque de Torrejón) y dar parte a Urbanismo / Técnico Municipal.'
+          },
+          protocoloActuacion: [
+            'Acceder a la vivienda afectada, comprobar visualmente la extensión de la calada, abombamiento del techo y proximidad a instalación eléctrica.',
+            'Indicar a los moradores que desalojen o no permanezcan bajo la zona del techo con riesgo de desprendimiento y cortar el suministro eléctrico afectado si hay peligro.',
+            'Localizar al vecino de arriba o responsable para verificar el origen de la fuga y cerrar la llave de paso de inmediato.',
+            'Si existe riesgo real de caída de techo/forjado o el piso superior está vacío sin poder cortar el agua, solicitar Bomberos de la Comunidad de Madrid (Parque de Torrejón).',
+            'Extender minuta de constatación ocular identificando ambas viviendas y recomendar dar parte urgente a sus respectivos seguros de hogar y administrador de fincas.'
+          ],
+          documentos: {
+            minuta: `POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: ${profile.unidad}\nINDICATIVO: ${profile.indicativo} | AGENTES: ${profile.tip} (${profile.nombre}) y ${profile.compañeroTip}\nFECHA: ${fechaHoy} | HORA: ${horaActual}\n\nASUNTO: MINUTA POR FILTRACIONES DE AGUA / CALADAS CON RIESGO DE CAÍDA DE TECHO\n\n1. HECHOS:\n${relato.trim()}\n\n2. COMPROBACIÓN Y ACTUACIÓN POLICIAL:\nSe comprueba la existencia de caladas/filtraciones de agua procedentes de la vivienda superior afectando al techo del inmueble inferior. Se advierte del riesgo de desprendimiento, se realizan gestiones para el cierre de la llave de paso y, en su caso, se solicita intervención de Bomberos CAM / servicios técnicos. Se informa a las partes de que los daños se tramitan por vía civil / seguros de hogar.\n\nEn Torrejón de Ardoz, a ${fechaHoy}.`,
+            comparecencia: 'NO PROCEDE COMPARECENCIA PENAL (INCIDENCIA ASISTENCIAL / DAÑOS CIVILES POR AGUA).',
+            denunciaAdministrativa: 'NO PROCEDE DENUNCIA ADMINISTRATIVA POR RUIDO NI ORDENANZA DE CONTAMINACIÓN ACÚSTICA. SE DEJA CONSTANCIA EN MINUTA PARA SEGUROS / SERVICIOS TÉCNICOS.'
+          }
+        });
+      }
+
+      if (isAnimalCarretera) {
+        const estaMuerto = text.includes('muerto') || text.includes('cadáver') || text.includes('cadaver');
+        return aplicarOrdenes({
+          checklistKey: 'animales',
+          tituloCorto: estaMuerto
+            ? 'Animal Muerto en la Carretera / Calzada (Seguridad Vial y Retirada)'
+            : 'Animal Herido o Suelto en la Carretera / Calzada (Aviso CPA)',
+          encuadreJuridico: {
+            tipo: 'INTERVENCIÓN DE SEGURIDAD VIAL Y PROTECCIÓN / RETIRADA ANIMAL',
+            normativa: 'Ordenanza Reguladora de la Tenencia y Protección de Animales Domésticos de Torrejón de Ardoz y Ley 4/2016 de Protección de los Animales de Compañía de la CAM.',
+            resumen: estaMuerto
+              ? 'Prioridad: evitar accidentes en la vía. Comprobar si porta microchip y avisar al servicio competente de recogida de animales muertos / limpieza viaria del Ayuntamiento de Torrejón de Ardoz (o conservación de carreteras si es vía interurbana).'
+              : 'Prioridad: evitar accidentes y atender al animal. Comunicar de inmediato al servicio municipal Centro de Protección Animal (CPA) de Torrejón de Ardoz para su recogida y asistencia veterinaria.'
+          },
+          detencion: {
+            estado: 'NO PROCEDE DETENCIÓN',
+            nivel: 'no_detencion',
+            fundamentoLegal: 'Incidencia de tráfico / servicio asistencial. Solo tendría relevancia penal si se acreditase maltrato o abandono con resultado de muerte (Art. 340 bis CP).',
+            garantias: 'Señalizar el punto para evitar atropellos secundarios y leer el microchip si es posible en condiciones de seguridad.'
+          },
+          viaAdministrativa: {
+            procede: false,
+            organismo: estaMuerto
+              ? 'Servicio Municipal de Recogida / Limpieza Viaria del Ayuntamiento de Torrejón de Ardoz (o Conservación de Carreteras si procede)'
+              : 'Centro de Protección Animal (CPA) de Torrejón de Ardoz',
+            precepto: 'Actuación de servicio y, si se identifica propietario por microchip, valorar si procede denuncia por llevarlo suelto o abandono.',
+            detalle: estaMuerto
+              ? 'Si sigue vivo, avisar al CPA. Si está muerto, comunicar al servicio competente para la retirada del cadáver en Torrejón de Ardoz.'
+              : 'Dar aviso inmediato al Centro de Protección Animal (CPA) para recogida y atención sanitaria.'
+          },
+          protocoloActuacion: [
+            'Señalizar y asegurar la calzada con los rotativos del vehículo policial para prevenir colisiones o frenazos bruscos.',
+            'Comprobar el estado real del animal (vivo o fallecido) sin poner en riesgo a los agentes ni a los usuarios de la vía.',
+            'SI AÚN ESTÁ VIVO: comunicar inmediatamente al servicio municipal Centro de Protección Animal (CPA) de Torrejón de Ardoz para su recogida y asistencia.',
+            'SI ESTÁ MUERTO: avisar vía Sala al servicio competente de recogida de cadáveres / limpieza viaria en Torrejón de Ardoz (o Conservación de Carreteras si es vía estatal/autonómica).',
+            'Si las condiciones de seguridad lo permiten, pasar lector de microchip para intentar identificar al propietario y dejar constancia en minuta.'
+          ],
+          documentos: {
+            minuta: `POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: ${profile.unidad}\nINDICATIVO: ${profile.indicativo} | AGENTES: ${profile.tip} (${profile.nombre}) y ${profile.compañeroTip}\nFECHA: ${fechaHoy} | HORA: ${horaActual}\n\nASUNTO: MINUTA POR ANIMAL ${estaMuerto ? 'MUERTO' : 'HERIDO/SUELTO'} EN LA CARRETERA\n\n1. HECHOS:\n${relato.trim()}\n\n2. ACTUACIÓN POLICIAL:\nSe asegura la vía con señalización prioritaria para evitar riesgos al tráfico. ${estaMuerto ? 'Confirmado el fallecimiento del animal, se da aviso vía Sala al servicio competente para la retirada del cadáver en Torrejón de Ardoz.' : 'Al encontrarse vivo el animal, se da aviso al servicio municipal Centro de Protección Animal (CPA) de Torrejón de Ardoz para su recogida y atención.'}\nLectura microchip: [INDICAR NÚMERO O NO DETECTADO].\n\nEn Torrejón de Ardoz, a ${fechaHoy}.`,
+            comparecencia: 'NO PROCEDE COMPARECENCIA PENAL (SALVO INDICIOS DE MALTRATO ANIMAL DEL ART. 340 BIS CP).',
+            denunciaAdministrativa: 'NO PROCEDE DENUNCIA ADMINISTRATIVA INICIAL. SI SE IDENTIFICA PROPIETARIO MEDIANTE MICROCHIP, VALORAR INFRACCIÓN A LA ORDENANZA DE ANIMALES DOMÉSTICOS / LEY 4/2016 CAM.'
+          }
+        });
+      }
 
       if (isBarNocturno && !isTerraza) {
         return aplicarOrdenes({
@@ -1559,21 +1643,101 @@
       const palabrasClave = document.getElementById('os-keywords').value.trim();
       const plantillaRedaccion = document.getElementById('os-redaccion').value.trim() || `Se actúa conforme a ${numero} (${titulo}).`;
 
-      state.ordenes.unshift({
-        id: `os-${Date.now()}`,
-        numero,
-        titulo,
-        ambito,
-        palabrasClave,
-        instruccionActuacion: actuacion,
-        plantillaRedaccion,
-        imagenPreview: window.__pendingOrdenImg || '',
-        activa: true,
-        fechaSubida: new Date().toLocaleDateString('es-ES'),
-      });
+      if (state.editingOrdenId) {
+        const idx = state.ordenes.findIndex((o) => o.id === state.editingOrdenId);
+        if (idx !== -1) {
+          state.ordenes[idx] = {
+            ...state.ordenes[idx],
+            numero,
+            titulo,
+            ambito,
+            palabrasClave,
+            instruccionActuacion: actuacion,
+            plantillaRedaccion,
+            imagenPreview: window.__pendingOrdenImg || state.ordenes[idx].imagenPreview || '',
+          };
+        }
+        state.editingOrdenId = null;
+        showBanner('Orden de Servicio modificada correctamente.', 'success');
+      } else {
+        state.ordenes.unshift({
+          id: `os-${Date.now()}`,
+          numero,
+          titulo,
+          ambito,
+          palabrasClave,
+          instruccionActuacion: actuacion,
+          plantillaRedaccion,
+          imagenPreview: window.__pendingOrdenImg || '',
+          activa: true,
+          fechaSubida: new Date().toLocaleDateString('es-ES'),
+        });
+        showBanner('Orden de Servicio guardada en local.', 'success');
+      }
       window.__pendingOrdenImg = '';
       saveStorage(STORAGE_KEYS.ORDENES, state.ordenes);
-      showBanner('Orden de Servicio guardada en local.', 'success');
+      renderApp();
+    }
+
+    function startEditOrden(idx) {
+      const os = state.ordenes[idx];
+      if (!os) return;
+      state.editingOrdenId = os.id;
+      window.__pendingOrdenImg = os.imagenPreview || '';
+      renderApp();
+      setTimeout(() => {
+        document.getElementById('os-numero').value = os.numero || '';
+        document.getElementById('os-ambito').value = os.ambito || 'Seguridad Ciudadana';
+        document.getElementById('os-titulo').value = os.titulo || '';
+        document.getElementById('os-keywords').value = os.palabrasClave || '';
+        document.getElementById('os-actuacion').value = os.instruccionActuacion || '';
+        document.getElementById('os-redaccion').value = os.plantillaRedaccion || '';
+        document.getElementById('os-titulo').focus();
+      }, 0);
+    }
+
+    function cancelEditOrden() {
+      state.editingOrdenId = null;
+      window.__pendingOrdenImg = '';
+      renderApp();
+    }
+
+    function saveSkill(e) {
+      e.preventDefault();
+      const t = document.getElementById('sk-t').value.trim();
+      const c = document.getElementById('sk-c').value.trim();
+      const cat = document.getElementById('sk-cat').value;
+      if (!t || !c) return;
+      if (state.editingSkillId) {
+        const idx = state.skills.findIndex((s) => s.id === state.editingSkillId);
+        if (idx !== -1) {
+          state.skills[idx] = { ...state.skills[idx], titulo: t, categoria: cat, contenido: c };
+        }
+        state.editingSkillId = null;
+        showBanner('Criterio modificado correctamente.', 'success');
+      } else {
+        state.skills.unshift({ id: 'sk-' + Date.now(), titulo: t, categoria: cat, contenido: c, activa: true });
+        showBanner('Criterio guardado en local.', 'success');
+      }
+      saveStorage(STORAGE_KEYS.SKILLS, state.skills);
+      renderApp();
+    }
+
+    function startEditSkill(idx) {
+      const sk = state.skills[idx];
+      if (!sk) return;
+      state.editingSkillId = sk.id;
+      renderApp();
+      setTimeout(() => {
+        document.getElementById('sk-t').value = sk.titulo || '';
+        document.getElementById('sk-cat').value = sk.categoria || 'Ordenanza Municipal';
+        document.getElementById('sk-c').value = sk.contenido || '';
+        document.getElementById('sk-t').focus();
+      }, 0);
+    }
+
+    function cancelEditSkill() {
+      state.editingSkillId = null;
       renderApp();
     }
 
@@ -2021,7 +2185,10 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-5">
             <form onsubmit="saveNewOrden(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-              <h2 class="text-base font-bold text-white">Subir Orden de Servicio o Protocolo</h2>
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base font-bold text-white">${state.editingOrdenId ? 'Modificar Orden de Servicio' : 'Subir Orden de Servicio o Protocolo'}</h2>
+                ${state.editingOrdenId ? `<button type="button" onclick="cancelEditOrden()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">Cancelar</button>` : ''}
+              </div>
               <p class="text-xs text-slate-400">Cargue PDF, imagen (JPG/PNG) o texto de Jefatura de Torrejón de Ardoz.</p>
               <label class="w-full py-3.5 px-4 rounded-xl bg-slate-950 border border-dashed border-amber-500/70 text-amber-300 text-xs font-bold flex items-center justify-center cursor-pointer">
                 <span>Subir PDF, Imagen o Archivo de Texto</span>
@@ -2040,18 +2207,19 @@
               <input id="os-keywords" type="text" placeholder="Palabras clave (ej: ferial, botellon, patinete)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-200" />
               <textarea id="os-actuacion" required rows="3" placeholder="Pautas de actuación operativa *" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs sm:text-sm text-white"></textarea>
               <textarea id="os-redaccion" rows="3" placeholder="Cláusula a redactar en Minuta, Comparecencia o Acta" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs sm:text-sm text-white"></textarea>
-              <button type="submit" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm">Guardar Orden de Servicio</button>
+              <button type="submit" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm">${state.editingOrdenId ? 'Guardar Cambios en la Orden' : 'Guardar Orden de Servicio'}</button>
             </form>
           </div>
           <div class="lg:col-span-7 space-y-3">
             <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Órdenes de Servicio Activas (${state.ordenes.length})</h3>
             ${state.ordenes.map((os, i) => `
-              <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+              <div class="p-4 rounded-2xl bg-slate-900 border ${state.editingOrdenId === os.id ? 'border-amber-400' : 'border-slate-800'} space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">${esc(os.numero)}</span>
                   <div class="flex gap-2">
+                    <button type="button" onclick="startEditOrden(${i})" class="text-xs px-2 py-1 rounded bg-slate-800 text-amber-300">Editar</button>
                     <button type="button" onclick="state.ordenes[${i}].activa=!state.ordenes[${i}].activa;saveStorage(STORAGE_KEYS.ORDENES,state.ordenes);renderApp()" class="text-xs px-2 py-1 rounded bg-slate-800 text-emerald-300">${os.activa ? 'Activa' : 'Inactiva'}</button>
-                    <button type="button" onclick="state.ordenes.splice(${i},1);saveStorage(STORAGE_KEYS.ORDENES,state.ordenes);renderApp()" class="text-xs px-2 py-1 rounded bg-slate-800 text-red-400">Eliminar</button>
+                    <button type="button" onclick="if(state.editingOrdenId==='${os.id}')state.editingOrdenId=null;state.ordenes.splice(${i},1);saveStorage(STORAGE_KEYS.ORDENES,state.ordenes);renderApp()" class="text-xs px-2 py-1 rounded bg-slate-800 text-red-400">Eliminar</button>
                   </div>
                 </div>
                 <h4 class="text-base font-bold text-white">${esc(os.titulo)}</h4>
@@ -2130,8 +2298,11 @@
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-5">
-            <form onsubmit="event.preventDefault();const t=document.getElementById('sk-t').value.trim(),c=document.getElementById('sk-c').value.trim(),cat=document.getElementById('sk-cat').value;if(t&&c){state.skills.unshift({id:'sk-'+Date.now(),titulo:t,categoria:cat,contenido:c,activa:true});saveStorage(STORAGE_KEYS.SKILLS,state.skills);renderApp();}" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-              <h2 class="text-base font-bold text-white">Añadir Criterio / Habilidad</h2>
+            <form onsubmit="saveSkill(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base font-bold text-white">${state.editingSkillId ? 'Modificar Criterio / Habilidad' : 'Añadir Criterio / Habilidad'}</h2>
+                ${state.editingSkillId ? `<button type="button" onclick="cancelEditSkill()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">Cancelar</button>` : ''}
+              </div>
               <input id="sk-t" type="text" required placeholder="Título del criterio o artículo" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white" />
               <select id="sk-cat" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white">
                 <option>Ordenanza Municipal</option>
@@ -2140,15 +2311,18 @@
                 <option>Normativa CAM</option>
               </select>
               <textarea id="sk-c" required rows="4" placeholder="Detalle operativo..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-sm text-white"></textarea>
-              <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold text-sm">Guardar Criterio</button>
+              <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold text-sm">${state.editingSkillId ? 'Guardar Cambios en Criterio' : 'Guardar Criterio'}</button>
             </form>
           </div>
           <div class="lg:col-span-7 space-y-3">
             ${state.skills.map((s, i) => `
-              <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1.5">
+              <div class="p-4 rounded-2xl bg-slate-900 border ${state.editingSkillId === s.id ? 'border-amber-400' : 'border-slate-800'} space-y-1.5">
                 <div class="flex justify-between">
                   <span class="text-[11px] px-2 py-0.5 rounded bg-blue-950 text-blue-300">${esc(s.categoria)}</span>
-                  <button type="button" onclick="state.skills.splice(${i},1);saveStorage(STORAGE_KEYS.SKILLS,state.skills);renderApp()" class="text-xs text-red-400">Eliminar</button>
+                  <div class="flex gap-2">
+                    <button type="button" onclick="startEditSkill(${i})" class="text-xs text-amber-300">Editar</button>
+                    <button type="button" onclick="if(state.editingSkillId==='${s.id}')state.editingSkillId=null;state.skills.splice(${i},1);saveStorage(STORAGE_KEYS.SKILLS,state.skills);renderApp()" class="text-xs text-red-400">Eliminar</button>
+                  </div>
                 </div>
                 <h4 class="text-sm font-bold text-white">${esc(s.titulo)}</h4>
                 <p class="text-xs text-slate-300">${esc(s.contenido)}</p>
