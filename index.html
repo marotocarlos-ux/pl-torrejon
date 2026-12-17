@@ -1386,6 +1386,109 @@
       `;
     }
 
+    function openHistoryItem(id) {
+      const item = state.history.find((h) => h.id === id);
+      if (!item) return;
+      state.relato = item.relato;
+      state.currentAnalysis = item;
+      state.activeTab = 'intervencion';
+      renderApp();
+    }
+
+    function deleteHistoryItem(id) {
+      state.history = state.history.filter((h) => h.id !== id);
+      if (state.currentAnalysis && state.currentAnalysis.id === id) {
+        state.currentAnalysis = null;
+      }
+      saveStorage(STORAGE_KEYS.HISTORY, state.history);
+      renderApp();
+    }
+
+    function renderHistorial() {
+      return `
+        <div class="space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">Archivo Local de Intervenciones</h2>
+              <p class="text-xs text-slate-400 mt-0.5">${state.history.length} intervenciones guardadas en este dispositivo</p>
+            </div>
+          </div>
+
+          ${state.history.length === 0 ? `
+            <div class="bg-slate-900/50 border border-dashed border-slate-800 rounded-2xl p-10 text-center">
+              <p class="text-slate-400 text-sm">Todavía no hay intervenciones guardadas en el historial.</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${state.history.map((item) => `
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 mb-1.5">
+                      <span class="font-mono">${esc(item.fecha)}</span>
+                      <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-semibold">${esc(item.analisis?.detencion?.estado || '')}</span>
+                    </div>
+                    <h3 class="text-sm sm:text-base font-bold text-white">${esc(item.analisis?.tituloCorto || 'Intervención')}</h3>
+                    <p class="text-xs text-slate-400 mt-2 line-clamp-3 leading-relaxed">${esc(item.relato)}</p>
+                  </div>
+                  <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+                    <button onclick="openHistoryItem('${item.id}')" class="px-3 py-1.5 rounded-lg bg-blue-950 text-blue-300 text-xs font-bold">Abrir ficha</button>
+                    <button onclick="deleteHistoryItem('${item.id}')" class="px-3 py-1.5 rounded-lg bg-red-950 text-red-300 text-xs font-bold">Eliminar</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function toggleSkillActive(id) {
+      state.skills = state.skills.map((s) => (s.id === id ? { ...s, activa: !s.activa } : s));
+      saveStorage(STORAGE_KEYS.SKILLS, state.skills);
+      renderApp();
+    }
+
+    function renderCriterios() {
+      const editObj = state.editingSkillId ? state.skills.find((s) => s.id === state.editingSkillId) : null;
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <form onsubmit="handleSkillSubmit(event)" class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 h-fit">
+            <h2 class="text-base font-bold text-white">${editObj ? 'Editar Criterio / Habilidad' : 'Añadir Nuevo Criterio / Habilidad'}</h2>
+            <input id="sk-tit" type="text" required value="${esc(editObj?.titulo || '')}" placeholder="Título del criterio *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white" />
+            <select id="sk-cat" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white">
+              <option value="Ordenanza Municipal" ${editObj?.categoria === 'Ordenanza Municipal' ? 'selected' : ''}>Ordenanza Municipal</option>
+              <option value="Penal / LECrim" ${editObj?.categoria === 'Penal / LECrim' ? 'selected' : ''}>Penal / LECrim</option>
+              <option value="Seguridad Ciudadana" ${editObj?.categoria === 'Seguridad Ciudadana' ? 'selected' : ''}>Seguridad Ciudadana</option>
+              <option value="Tráfico / Seguridad Vial" ${editObj?.categoria === 'Tráfico / Seguridad Vial' ? 'selected' : ''}>Tráfico / Seguridad Vial</option>
+              <option value="Operativa Local Torrejón" ${editObj?.categoria === 'Operativa Local Torrejón' ? 'selected' : ''}>Operativa Local Torrejón</option>
+            </select>
+            <textarea id="sk-con" required rows="4" placeholder="Instrucción operativa y preceptos *" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs sm:text-sm text-white">${esc(editObj?.contenido || '')}</textarea>
+            <div class="flex gap-2">
+              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold">${editObj ? 'Guardar Cambios' : 'Guardar Criterio'}</button>
+              ${editObj ? `<button type="button" onclick="state.editingSkillId=null;renderApp()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm font-bold">Cancelar</button>` : ''}
+            </div>
+          </form>
+
+          <div class="lg:col-span-7 space-y-3">
+            ${state.skills.map((s) => `
+              <div class="p-4 rounded-2xl border transition-all ${s.activa ? 'bg-slate-900 border-slate-800' : 'bg-slate-900/40 border-slate-800/50 opacity-60'}">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-blue-950 text-blue-300">${esc(s.categoria)}</span>
+                  <div class="flex gap-1.5">
+                    <button onclick="toggleSkillActive('${s.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${s.activa ? 'bg-emerald-950 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${s.activa ? 'Activo' : 'Inactivo'}</button>
+                    <button onclick="startEditSkill('${s.id}')" class="px-2.5 py-1 rounded-lg bg-blue-950 text-blue-300 text-xs font-bold">Editar</button>
+                    <button onclick="deleteSkill('${s.id}')" class="px-2.5 py-1 rounded-lg bg-red-950 text-red-300 text-xs font-bold">Eliminar</button>
+                  </div>
+                </div>
+                <h3 class="text-sm font-bold text-white mt-2">${esc(s.titulo)}</h3>
+                <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${esc(s.contenido)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     function renderPerfil() {
       const p = state.profile;
       const isAdmin = p.rol === 'admin';
