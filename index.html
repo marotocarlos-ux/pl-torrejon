@@ -1344,66 +1344,41 @@
 
     function renderOrdenanzas() {
       return `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${ORDENANZAS_TORREJON.map((o) => `
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-950 text-blue-300">${esc(o.materia)}</span>
-                <span class="text-[11px] font-mono text-amber-400">${esc(o.ref)}</span>
+        <div class="space-y-6">
+          <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 sm:p-5">
+            <h2 class="text-sm sm:text-base font-bold text-amber-400 mb-3">Horarios Oficiales de Cierre CAM (Orden 42/2017 y LEPAR 17/1997)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                <p class="font-bold text-white">Bares, Cafeterías y Restaurantes</p>
+                <p class="text-slate-400 mt-0.5">Epígrafes 10.1 / 10.2 / 10.4</p>
+                <p class="text-amber-300 font-mono font-bold mt-2">L-J y D: 02:00h | V, S y Vísp.: 02:30h</p>
               </div>
-              <h3 class="text-base font-bold text-white">${esc(o.titulo)}</h3>
-              <ul class="text-xs text-slate-300 space-y-1">${o.items.map((it) => `<li>• ${esc(it)}</li>`).join('')}</ul>
+              <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                <p class="font-bold text-white">Bares Especiales / Bares de Copas</p>
+                <p class="text-slate-400 mt-0.5">Epígrafes 9.1.1 / 9.1.2 (con/sin música)</p>
+                <p class="text-amber-300 font-mono font-bold mt-2">L-J y D: 03:00h | V, S y Vísp.: 03:30h</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                <p class="font-bold text-white">Discotecas y Salas de Baile</p>
+                <p class="text-slate-400 mt-0.5">Epígrafe 4.1 Decreto 184/1998</p>
+                <p class="text-amber-300 font-mono font-bold mt-2">L-J y D: 05:30h | V, S y Vísp.: 06:00h</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                <p class="font-bold text-white">Terrazas de Veladores Anexas</p>
+                <p class="text-slate-400 mt-0.5">Sin ampliación +30 min fin de semana</p>
+                <p class="text-amber-300 font-mono font-bold mt-2">Invierno: 01:00h | Verano (16 mar-31 oct): 01:30h</p>
+              </div>
             </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    function renderHistorial() {
-      if (state.history.length === 0) return `<div class="bg-slate-900 border border-dashed border-slate-800 rounded-2xl p-10 text-center text-sm text-slate-400">No hay intervenciones en el historial local todavía.</div>`;
-      return `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        ${state.history.map((h) => `
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
-            <span class="text-xs font-mono text-slate-400">${esc(h.fecha)}</span>
-            <h3 class="text-sm font-bold text-white">${esc(h.analisis.tituloCorto)}</h3>
-            <p class="text-xs text-slate-400 line-clamp-2">${esc(h.relato)}</p>
-            <button onclick="state.currentAnalysis=state.history.find(x=>x.id==='${h.id}');state.activeTab='intervencion';renderApp()" class="text-xs font-bold text-blue-400">Abrir ficha →</button>
           </div>
-        `).join('')}
-      </div>`;
-    }
-
-    function renderCriterios() {
-      const editSk = state.editingSkillId ? state.skills.find((s) => s.id === state.editingSkillId) : null;
-      return `
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <form onsubmit="handleSkillSubmit(event)" class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 h-fit">
-            <h2 class="text-base font-bold text-white">${editSk ? 'Editar Criterio' : 'Añadir Criterio Personal'}</h2>
-            <input id="sk-tit" type="text" required value="${esc(editSk?.titulo || '')}" placeholder="Título *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white" />
-            <select id="sk-cat" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white">
-              <option value="Ordenanza Municipal">Ordenanza Municipal</option>
-              <option value="Penal / LECrim">Penal / LECrim</option>
-              <option value="Seguridad Ciudadana">Seguridad Ciudadana</option>
-              <option value="Operativa Local Torrejón">Operativa Local Torrejón</option>
-            </select>
-            <textarea id="sk-con" required rows="4" placeholder="Instrucción operativa *" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white">${esc(editSk?.contenido || '')}</textarea>
-            <div class="flex gap-2">
-              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold">${editSk ? 'Guardar Cambios' : 'Guardar Criterio'}</button>
-              ${editSk ? `<button type="button" onclick="state.editingSkillId=null;renderApp()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm font-bold">Cancelar</button>` : ''}
-            </div>
-          </form>
-          <div class="lg:col-span-7 space-y-3">
-            ${state.skills.map((s) => `
-              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${ORDENANZAS_TORREJON.map((o) => `
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-950 text-blue-300">${esc(s.categoria)}</span>
-                  <div class="flex gap-2">
-                    <button onclick="startEditSkill('${s.id}')" class="px-2.5 py-1 rounded-lg bg-blue-950 text-blue-300 text-xs font-bold">Editar</button>
-                    <button onclick="deleteSkill('${s.id}')" class="px-2.5 py-1 rounded-lg bg-red-950 text-red-300 text-xs font-bold">Eliminar</button>
-                  </div>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-950 text-blue-300">${esc(o.materia)}</span>
+                  <span class="text-[11px] font-mono text-amber-400">${esc(o.ref)}</span>
                 </div>
-                <h3 class="text-sm font-bold text-white">${esc(s.titulo)}</h3>
-                <p class="text-xs text-slate-300">${esc(s.contenido)}</p>
+                <h3 class="text-base font-bold text-white">${esc(o.titulo)}</h3>
+                <ul class="text-xs text-slate-300 space-y-1">${o.items.map((it) => `<li>• ${esc(it)}</li>`).join('')}</ul>
               </div>
             `).join('')}
           </div>
