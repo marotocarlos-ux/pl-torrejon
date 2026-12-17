@@ -1,0 +1,68 @@
+{
+  "updatedAt": "2026-12-17T15:17:12.062Z",
+  "profile": {
+    "nombre": "Carlos",
+    "tip": "28148724",
+    "indicativo": "ITE 1 / TURNO NOCHE",
+    "unidad": "Unidad de Atestados",
+    "compañeroTip": "28148723",
+    "rol": "admin",
+    "comisariaRef": "Comisaría Local del Cuerpo Nacional de Policía de Torrejón de Ardoz (C/ Hilados, 15)",
+    "juzgadoRef": "Juzgado de Instrucción en funciones de Guardia de Torrejón de Ardoz",
+    "hospitalRef": "Hospital Universitario de Torrejón (C/ Mateo Inurria, s/n)",
+    "ambulanciaMunicipal": "Lima 1 (Ambulancia Municipal de Torrejón de Ardoz)",
+    "gruaMunicipal": "La G (Grúa Municipal de Torrejón de Ardoz)"
+  },
+  "savedProfiles": [],
+  "skills": [
+    {
+      "id": "sk-1",
+      "titulo": "Ordenanza Contaminación Acústica Torrejón (Mod. Abril 2025)",
+      "categoria": "Ordenanza Municipal",
+      "contenido": "Horario nocturno 22:00 a 08:00h. Sin sonómetro calibrado, levantar acta de constatación sensorial desde rellano, vía pública o vivienda afectada.",
+      "activa": true
+    },
+    {
+      "id": "sk-2",
+      "titulo": "Hurto Leve (< 400 €) - Criterio Detención Art. 495 LECrim",
+      "categoria": "Penal / LECrim",
+      "contenido": "Art. 234.2 CP delito leve: NO cabe detención salvo falta de domicilio conocido ni fianza bastante (Art. 495 LECrim). Comprobar multirreincidencia.",
+      "activa": true
+    },
+    {
+      "id": "sk-3",
+      "titulo": "Negativa a Identificarse (Arts. 16 y 36.6 LOPSC 4/2015)",
+      "categoria": "Seguridad Ciudadana",
+      "contenido": "Ante negativa a identificarse o falta de documentación, valorar traslado a dependencias a efectos de identificación (máx. 6 horas, Art. 16.2 LOPSC) y extender acta por Art. 36.6 LOPSC (grave).",
+      "activa": true
+    },
+    {
+      "id": "sk-4",
+      "titulo": "VMP (Patinetes Eléctricos) - Ordenanza Fluidez Tráfico (BOCM 28/11/2024)",
+      "categoria": "Ordenanza Municipal",
+      "contenido": "Obligatorio casco homologado, prohibido circular dos personas, prohibido por aceras/zonas peatonales/parques, velocidad máx. 25 km/h y alumbrado nocturno.",
+      "activa": true
+    },
+    {
+      "id": "sk-5",
+      "titulo": "Dotación Axon: Bodycam (-30s) y TASER Axon",
+      "categoria": "Operativa Local Torrejón",
+      "contenido": "Hacer constar la grabación Bodycam Axon (pre-grabación 30s) y si hubo activación del TASER Axon (enciende cámaras cercanas automáticamente). Valoración médica si procede descarga.",
+      "activa": true
+    }
+  ],
+  "ordenes": [
+    {
+      "id": "os-default-1",
+      "numero": "OS-JEF/2026-01",
+      "titulo": "Protocolo Coordinación Sanitaria Lima 1, SUMMA 112, Bomberos y Grúa La G",
+      "ambito": "Seguridad Ciudadana",
+      "palabrasClave": "herido, lesion, traslado, alcoholemia, vehiculo, accidente, incendio, techo, calada",
+      "instruccionActuacion": "En intervenciones con heridos solicitar Lima 1 (Ambulancia Municipal), SUMMA 112 o UVI Móvil para traslado al Hospital Universitario de Torrejón; en incendios, rescates o riesgo estructural solicitar Bomberos CAM; en vehículos inmovilizados o retirados solicitar Grúa Municipal La G dejando constancia horaria.",
+      "plantillaRedaccion": "Se deja constancia expresa de la activación de los recursos operativos correspondientes (Lima 1 / SUMMA 112 / UVI / Bomberos CAM / La G) a través de la Sala de Comunicaciones.",
+      "activa": true,
+      "fechaSubida": "01/01/2026"
+    }
+  ],
+  "history": []
+}
