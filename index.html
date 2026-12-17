@@ -67,9 +67,9 @@
     const DEFAULT_PROFILE = {
       nombre: 'Carlos',
       tip: '28148724',
-      indicativo: 'ZETA-12 / TURNO NOCHE',
-      unidad: 'Unidad de Seguridad Ciudadana y Tráfico',
-      compañeroTip: '28/148-YYYY',
+      indicativo: 'ITE 1 / TURNO DE NOCHE',
+      unidad: 'Unidad de Atestados',
+      compañeroTip: '28148723',
       rol: 'admin',
       comisariaRef: 'Comisaría Local del Cuerpo Nacional de Policía de Torrejón de Ardoz (C/ Hilados, 15)',
       juzgadoRef: 'Juzgado de Instrucción en funciones de Guardia de Torrejón de Ardoz',
@@ -894,6 +894,73 @@
     // =========================================================================
     // 9. PERFILES, INVITACIONES WHATSAPP/CORREO Y GITHUB AUTO-DEPLOY
     // =========================================================================
+    async function syncToCloud() {
+      const gh = state.github;
+      if (!gh.owner || !gh.repo || !gh.token) {
+        showBanner('Configure primero Usuario, Repositorio y Token en el panel de GitHub (derecha).', 'warning');
+        return;
+      }
+      const syncData = {
+        updatedAt: new Date().toISOString(),
+        profile: state.profile,
+        savedProfiles: state.savedProfiles,
+        skills: state.skills,
+        ordenes: state.ordenes,
+        history: state.history,
+      };
+      const filePath = `sync_${(state.profile.tip || 'default').replace(/[^0-9a-zA-Z]/g, '')}.json`;
+      try {
+        const apiUrl = `https://api.github.com/repos/${gh.owner.trim()}/${gh.repo.trim()}/contents/${filePath}`;
+        const headers = { Authorization: `token ${gh.token.trim()}`, Accept: 'application/vnd.github.v3+json' };
+        let sha = undefined;
+        const getRes = await fetch(apiUrl, { headers });
+        if (getRes.ok) {
+          const info = await getRes.json();
+          sha = info.sha;
+        }
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: `Sync nube agente ${state.profile.tip} (${new Date().toLocaleString('es-ES')})`,
+            content: btoa(unescape(encodeURIComponent(JSON.stringify(syncData, null, 2)))),
+            branch: gh.branch.trim() || 'main',
+            sha,
+          }),
+        });
+        if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+        showBanner(`Datos subidos a la nube (${filePath}) correctamente.`, 'success');
+      } catch (err) {
+        showBanner(`Error al guardar en la nube: ${err.message}`, 'warning');
+      }
+    }
+
+    async function loadFromCloud() {
+      const gh = state.github;
+      if (!gh.owner || !gh.repo || !gh.token) {
+        showBanner('Configure primero Usuario, Repositorio y Token en el panel de GitHub (derecha).', 'warning');
+        return;
+      }
+      const filePath = `sync_${(state.profile.tip || 'default').replace(/[^0-9a-zA-Z]/g, '')}.json`;
+      try {
+        const apiUrl = `https://api.github.com/repos/${gh.owner.trim()}/${gh.repo.trim()}/contents/${filePath}?ref=${encodeURIComponent(gh.branch.trim() || 'main')}`;
+        const headers = { Authorization: `token ${gh.token.trim()}`, Accept: 'application/vnd.github.v3+json' };
+        const res = await fetch(apiUrl, { headers });
+        if (!res.ok) throw new Error(`No se encontró copia en la nube (${res.status})`);
+        const jsonInfo = await res.json();
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(jsonInfo.content.replace(/\s/g, '')))));
+        if (decoded.profile) { state.profile = { ...DEFAULT_PROFILE, ...decoded.profile }; saveStorage(STORAGE_KEYS.PROFILE, state.profile); }
+        if (Array.isArray(decoded.savedProfiles)) { state.savedProfiles = decoded.savedProfiles; saveStorage(STORAGE_KEYS.PROFILES_LIST, state.savedProfiles); }
+        if (Array.isArray(decoded.skills)) { state.skills = decoded.skills; saveStorage(STORAGE_KEYS.SKILLS, state.skills); }
+        if (Array.isArray(decoded.ordenes)) { state.ordenes = decoded.ordenes; saveStorage(STORAGE_KEYS.ORDENES, state.ordenes); }
+        if (Array.isArray(decoded.history)) { state.history = decoded.history; saveStorage(STORAGE_KEYS.HISTORY, state.history); }
+        showBanner('¡Datos descargados y sincronizados desde la nube!', 'success');
+        renderApp();
+      } catch (err) {
+        showBanner(`Error al cargar de la nube: ${err.message}`, 'warning');
+      }
+    }
+
     function buildAgentShareUrl(profileObj, includeAllData = true) {
       const payload = {
         v: 2,
@@ -1374,42 +1441,9 @@
                 <button onclick="exportBackupJson()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">Exportar Backup (.JSON)</button>
                 <label class="py-2.5 rounded-xl bg-blue-950 hover:bg-blue-900 text-xs font-bold text-blue-200 text-center cursor-pointer">Importar Backup (.JSON)<input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" /></label>
               </div>
-            </div>
-
-            <div class="bg-slate-900 border border-blue-500/50 rounded-2xl p-5 space-y-3">
-              <h3 class="text-base font-extrabold text-white">Crear Perfiles de Agente y Enviar Enlace</h3>
-              <label class="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" ${state.includeDataInShare ? 'checked' : ''} onchange="state.includeDataInShare=this.checked;renderApp()" /> Incluir criterios, órdenes e historial en el enlace</label>
-              <form onsubmit="createAgentProfile(event)" class="space-y-2">
-                <div class="grid grid-cols-2 gap-2">
-                  <input id="new-ag-nombre" type="text" required placeholder="Nombre *" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
-                  <input id="new-ag-tip" type="text" required placeholder="TIP *" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono" />
-                  <input id="new-ag-comp" type="text" placeholder="TIP Compañero" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono" />
-                  <input id="new-ag-ind" type="text" placeholder="Indicativo" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <input id="new-ag-uni" type="text" placeholder="Unidad" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
-                  <select id="new-ag-rol" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white">
-                    <option value="usuario">Permiso: Usuario</option>
-                    <option value="admin">Permiso: Administrador</option>
-                  </select>
-                </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Guardar Nuevo Perfil</button>
-              </form>
-              <div class="space-y-2">
-                ${state.savedProfiles.map((sp, i) => `
-                  <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p class="text-xs font-bold text-white">${esc(sp.nombre)} • TIP ${esc(sp.tip)} <span class="text-[10px] px-1.5 py-0.5 rounded ml-1 ${sp.rol === 'admin' ? 'bg-amber-500/20 text-amber-300' : 'bg-blue-950 text-blue-300'}">${sp.rol === 'admin' ? 'ADMIN' : 'USUARIO'}</span></p>
-                      <p class="text-[10px] text-slate-400">${esc(sp.indicativo || '')}</p>
-                    </div>
-                    <div class="flex flex-wrap gap-1.5">
-                      <button onclick="activateSavedProfile(${i})" class="px-2 py-1 rounded bg-slate-800 text-[10px] font-bold text-white">Activar</button>
-                      <button onclick="shareProfileWhatsApp(${i})" class="px-2 py-1 rounded bg-emerald-700 text-[10px] font-bold text-white">WhatsApp</button>
-                      <button onclick="shareProfileEmail(${i})" class="px-2 py-1 rounded bg-blue-700 text-[10px] font-bold text-white">Correo</button>
-                      <button onclick="deleteSavedProfile(${i})" class="px-2 py-1 rounded bg-red-950 text-[10px] font-bold text-red-300">✕</button>
-                    </div>
-                  </div>
-                `).join('')}
+              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+                <button onclick="syncToCloud()" class="py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-xs font-bold text-white">☁️ Guardar en mi Nube</button>
+                <button onclick="loadFromCloud()" class="py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white">☁️ Cargar de mi Nube</button>
               </div>
             </div>
           </div>
