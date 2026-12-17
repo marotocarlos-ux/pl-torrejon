@@ -1030,12 +1030,16 @@
 
     function checkUrlImportOnLoad() {
       try {
-        const match = (window.location.hash || '').match(/#import=(.+)$/);
+        const hash = window.location.hash || '';
+        const match = hash.match(/#import=(.+)$/);
         if (!match) return;
         let encoded = match[1];
         if (encoded.includes('%')) encoded = decodeURIComponent(encoded);
         const data = decodeSharePayload(encoded);
-        if (!data || data.type !== 'pl_torrejon_agent_invite' || !data.profile) return;
+        if (!data || data.type !== 'pl_torrejon_agent_invite' || !data.profile) {
+          if (window.history && window.history.replaceState) window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          return;
+        }
         const importedRol = data.profile.rol || (isCarlosAdmin(data.profile.nombre, data.profile.tip) ? 'admin' : 'usuario');
         state.profile = { ...DEFAULT_PROFILE, ...state.profile, ...data.profile, rol: importedRol };
         saveStorage(STORAGE_KEYS.PROFILE, state.profile);
@@ -1045,7 +1049,7 @@
         if (window.history && window.history.replaceState) window.history.replaceState(null, '', window.location.pathname + window.location.search);
         showBanner(`¡Bienvenido/a ${state.profile.nombre} (TIP ${state.profile.tip})! Perfil [${importedRol.toUpperCase()}] cargado.`, 'success');
       } catch (e) {
-        showBanner('No se pudo leer el enlace de invitación.', 'warning');
+        if (window.history && window.history.replaceState) window.history.replaceState(null, '', window.location.pathname + window.location.search);
       }
     }
 
