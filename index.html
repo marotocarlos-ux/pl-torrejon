@@ -60,6 +60,7 @@
     const STORAGE_KEYS = {
       HISTORY: 'pl_torrejon_html_history_v1',
       PROFILE: 'pl_torrejon_html_profile_v1',
+      PROFILES_LIST: 'pl_torrejon_html_profiles_list_v1',
       SKILLS: 'pl_torrejon_html_skills_v1',
       ORDENES: 'pl_torrejon_html_ordenes_v1',
       GITHUB: 'pl_torrejon_html_github_v1',
@@ -557,6 +558,8 @@
       searchOrdenanzas: '',
       searchHistory: '',
       profile: { ...DEFAULT_PROFILE, ...loadStorage(STORAGE_KEYS.PROFILE, {}) },
+      savedProfiles: loadStorage(STORAGE_KEYS.PROFILES_LIST, []),
+      includeDataInShare: true,
       skills: loadStorage(STORAGE_KEYS.SKILLS, DEFAULT_SKILLS),
       ordenes: loadStorage(STORAGE_KEYS.ORDENES, DEFAULT_ORDENES),
       history: loadStorage(STORAGE_KEYS.HISTORY, []),
@@ -664,6 +667,17 @@
       const isPirotecniaVertido = text.includes('petardo') || text.includes('pirotecnia') || text.includes('vertido') || text.includes('botellas') || text.includes('basura') || text.includes('colilla');
       const isArmas = text.includes('arma') || text.includes('navaja') || text.includes('machete') || text.includes('detonadora') || text.includes('aire comprimido') || text.includes('puño americano');
       const isDrogas = text.includes('droga') || text.includes('marihuana') || text.includes('hachís') || text.includes('cocaína') || text.includes('estupefaciente') || text.includes('menudeo') || text.includes('tráfico');
+      const isNegativaIdentificarse =
+        text.includes('niega a identificarse') ||
+        text.includes('niega identificarse') ||
+        text.includes('no quiere identificarse') ||
+        text.includes('no se quiere identificar') ||
+        text.includes('sin identificarse') ||
+        text.includes('no se identifica') ||
+        text.includes('negarse a identificarse') ||
+        text.includes('niega a dar el dni') ||
+        text.includes('niega a dar su dni') ||
+        text.includes('niega a facilitar su identificaci');
       const isAtentado = text.includes('atentado') || text.includes('desobediencia') || text.includes('resistencia') || text.includes('acomet') || text.includes('forceje');
       const isBandas = text.includes('banda') || text.includes('juvenil') || text.includes('latina') || text.includes('trinitarios') || text.includes('ddp') || text.includes('ñetas');
       const isViogen = text.includes('violencia de género') || text.includes('violencia doméstica') || text.includes('filio-parental') || text.includes('maltrato familiar') || text.includes('pareja') || text.includes('expareja') || text.includes('esposa') || text.includes('alejamiento');
@@ -671,6 +685,42 @@
       const isRuidos = text.includes('molestias') || text.includes('ruido') || text.includes('música') || text.includes('fiesta') || text.includes('ladridos') || text.includes('rellano');
       const isFiltracionTecho = (text.includes('cala') || text.includes('calando') || text.includes('filtraci') || text.includes('gotera') || text.includes('agua') || text.includes('humedad')) && (text.includes('techo') || text.includes('arriba') || text.includes('caer') || text.includes('vivienda') || text.includes('piso'));
       const isAnimalCarretera = (text.includes('perro') || text.includes('gato') || text.includes('animal')) && (text.includes('muerto') || text.includes('atropellado') || text.includes('cadáver') || text.includes('cadaver') || text.includes('carretera') || text.includes('calzada') || text.includes('herido'));
+
+      if (isNegativaIdentificarse) {
+        return aplicarOrdenes({
+          checklistKey: 'atentado',
+          tituloCorto: 'Negativa a Identificarse (Art. 16 y Art. 36.6 LOPSC 4/2015)',
+          encuadreJuridico: {
+            tipo: 'INFRACCIÓN ADMINISTRATIVA GRAVE (LOPSC 4/2015) — NO ES RUIDO',
+            normativa: 'Art. 16.1 y 16.2 LOPSC 4/2015 (requerimiento de identificación y traslado a dependencias policiales por máximo de 6 horas si no es posible identificarlo) y Art. 36.6 LOPSC 4/2015 (negativa a identificarse o desobediencia leve). Si existe negativa contumaz, reiterada y grave o resistencia activa: Art. 556.1 CP.',
+            resumen: 'La negativa a identificarse ante agentes de la autoridad en el ejercicio de sus funciones de seguridad ciudadana o prevención de delito constituye infracción grave del Art. 36.6 LOPSC (601 a 30.000 €) y habilita el traslado a Comisaría CNP / dependencias más próximas para identificación conforme al Art. 16.2 LOPSC (máximo 6 horas, con libro-registro).'
+          },
+          detencion: {
+            estado: 'NO DETENCIÓN (SÍ TRASLADO ART. 16.2 LOPSC • SÍ DETENCIÓN SI ART. 556.1 CP)',
+            nivel: 'valorar',
+            fundamentoLegal: 'La simple negativa a identificarse NO es detención penal sino diligencia de traslado a efectos de identificación (Art. 16.2 LOPSC, máximo 6 horas, solo si no es posible identificarle por ningún medio). Si mantiene una negativa frontal, contumaz y reiterada pese a las advertencias o forcejea, valorar detención por delito de desobediencia/resistencia grave (Art. 556.1 CP y Art. 492 LECrim).',
+            garantias: 'Informar claramente del motivo legal del requerimiento de identificación, advertir de las consecuencias de su negativa (Art. 36.6 LOPSC / traslado Art. 16.2 / posible delito Art. 556.1 CP), activar Bodycam Axon y expedir volante acreditativo del tiempo de permanencia si se traslada a dependencias.'
+          },
+          viaAdministrativa: {
+            procede: true,
+            organismo: 'Delegación del Gobierno en Madrid (Área de Sanciones - Seguridad Ciudadana)',
+            precepto: 'Art. 36.6 de la Ley Orgánica 4/2015 (LOPSC) — Desobediencia o negativa a identificarse.',
+            detalle: 'Formular Acta de Propuesta de Sanción por Art. 36.6 LOPSC 4/2015 detallando las veces que fue requerido, el motivo legal de la identificación y la respuesta literal del ciudadano. Añadir Art. 37.4 LOPSC si además profiere faltas de respeto.'
+          },
+          protocoloActuacion: [
+            'Activar cámara corporal Bodycam Axon (pre-grabación 30s) para dejar constancia objetiva del requerimiento y la negativa.',
+            'Informar de forma clara y respetuosa del motivo legal por el que se requiere la identificación (Art. 16.1 LOPSC: indicios de infracción o prevención de delito).',
+            'Requerir nuevamente la documentación advirtiendo expresamente que la negativa constituye infracción grave del Art. 36.6 LOPSC y puede conllevar traslado a dependencias policiales (Art. 16.2 LOPSC) o delito si persiste de forma grave (Art. 556.1 CP).',
+            'Si no es posible su identificación por ningún medio (incluidas comprobaciones telemáticas con Sala), trasladar a dependencias policiales de Comisaría CNP Torrejón / Policía Local por el tiempo estrictamente necesario (máximo 6 horas) y anotar en libro-registro.',
+            'Una vez identificado, formular Acta de Propuesta de Sanción por Art. 36.6 LOPSC (y Art. 37.4 si hubo faltas de respeto) y entregar copia.'
+          ],
+          documentos: {
+            minuta: `POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: ${profile.unidad}\nINDICATIVO: ${profile.indicativo} | AGENTES: ${profile.tip} (${profile.nombre}) y ${profile.compañeroTip}\nFECHA: ${fechaHoy} | HORA: ${horaActual}\n\nASUNTO: MINUTA POR NEGATIVA A IDENTIFICARSE (ARTS. 16 Y 36.6 LOPSC 4/2015)\n\n1. HECHOS:\n${relato.trim()}\n\n2. ACTUACIÓN POLICIAL:\nSe requiere de forma reiterada y motivada al ciudadano para su identificación conforme al Art. 16.1 LOPSC 4/2015, negándose el mismo pese a ser informado de las consecuencias legales (Art. 36.6 LOPSC y posible traslado Art. 16.2 LOPSC). Se extiende propuesta de sanción por infracción grave del Art. 36.6 LOPSC para su remisión a Delegación del Gobierno en Madrid.\n\nEn Torrejón de Ardoz, a ${fechaHoy}.`,
+            comparecencia: `NO PROCEDE COMPARECENCIA PENAL POR LA MERA NEGATIVA A IDENTIFICARSE (TRASLADO ART. 16.2 LOPSC). SI SE CONSIDERA DESOBEDIENCIA GRAVE O RESISTENCIA (ART. 556.1 CP), MARQUE ESA OPCIÓN EN EL CHECKLIST INFERIOR PARA GENERAR LA COMPARECENCIA CON DETENIDO.`,
+            denunciaAdministrativa: `ACTA DE PROPUESTA DE SANCIÓN - LOPSC 4/2015 (DELEGACIÓN DEL GOBIERNO EN MADRID)\n\nHECHO DENUNCIADO:\n"Negarse a facilitar su identificación y/o documentación personal al ser requerido de forma legítima, reiterada y motivada por los agentes de la Policía Local de Torrejón de Ardoz en el ejercicio de sus funciones de protección de la seguridad ciudadana (Art. 16.1 LOPSC), pese a haber sido advertido expresamente de las consecuencias de su negativa."\n\nPRECEPTO INFRINGIDO: Artículo 36.6 de la Ley Orgánica 4/2015, de 30 de marzo, de Protección de la Seguridad Ciudadana (Infracción Grave: 601 a 30.000 €).`
+          }
+        });
+      }
 
       if (isFiltracionTecho) {
         return aplicarOrdenes({
@@ -1058,7 +1108,7 @@
           ],
           documentos: {
             minuta: `POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: ${profile.unidad}\nINDICATIVO: ${profile.indicativo} | AGENTES: ${profile.tip} (${profile.nombre}) y ${profile.compañeroTip}\nFECHA: ${fechaHoy} | HORA: ${horaActual}\n\nASUNTO: MINUTA POR ATENTADO / RESISTENCIA / DESOBEDIENCIA A AGENTES DE LA AUTORIDAD\n\n1. HECHOS:\n${relato.trim()}\n\n2. ACTUACIÓN:\nSe asegura la intervención con el apoyo de las dotaciones intervinientes, marcando en Checklist la calificación exacta.\n\nEn Torrejón de Ardoz, a ${fechaHoy}.`,
-            comparecencia: `COMPARECENCIA DE FUERZA ACTUANTE - ATENTADO / RESISTENCIA / DESOBEDIENCIA\n\nEn ${profile.comisariaRef}, siendo las ____ horas del día ${fechaHoy}, COMPARECEN los Agentes de la Policía Local de Torrejón de Ardoz ${profile.tip} (${profile.nombre}) y ${profile.compañeroTip}, y MANIFIESTAN:\n\nPRIMERO.- Que hallándose de servicio en el indicativo ${profile.indicativo}, intervinieron en:\n${relato.trim()}\n\nSEGUNDO.- Que el reseñado acometió / opuso resistencia grave / desobedeció gravemente a los agentes actuantes, procediéndose a su detención siendo las ${horaActual} horas con lectura de derechos del Art. 520.2 LECrim.\n\nLeída la presente, se ratifican y firman.`,
+            comparecencia: `MOTIVO DE LA DETENCIÓN Y ENCUADRE JURÍDICO:\nSe procede a la detención como presunto autor de un DELITO DE ATENTADO, RESISTENCIA O DESOBEDIENCIA GRAVE A AGENTES DE LA AUTORIDAD (Arts. 550 / 556.1 del Código Penal), en virtud del artículo 492.1º y 4º de la Ley de Enjuiciamiento Criminal, al haber acometido, opuesto resistencia física activa y grave o desobedecido de forma contumaz las órdenes legítimas de la fuerza actuante en el ejercicio de sus funciones.\n\n--------------------------------------------------------------------\nCOMPARECENCIA DE FUERZA ACTUANTE - ATENTADO / RESISTENCIA / DESOBEDIENCIA\n\nEn ${profile.comisariaRef}, siendo las ____ horas del día ${fechaHoy}, COMPARECEN los Agentes de la Policía Local de Torrejón de Ardoz ${profile.tip} (${profile.nombre}) y ${profile.compañeroTip}, y MANIFIESTAN:\n\nPRIMERO.- Que hallándose de servicio en el indicativo ${profile.indicativo}, intervinieron en:\n${relato.trim()}\n\nSEGUNDO.- Que el reseñado acometió / opuso resistencia grave / desobedeció gravemente a los agentes actuantes, procediéndose a su detención siendo las ${horaActual} horas con lectura de derechos del Art. 520.2 LECrim.\n\nLeída la presente, se ratifican y firman.`,
             denunciaAdministrativa: `ACTA DE PROPUESTA DE SANCIÓN - LOPSC 4/2015 (DELEGACIÓN DEL GOBIERNO EN MADRID)\n\nHECHO DENUNCIADO:\n"Desobedecer las indicaciones de los agentes de la autoridad o proferir expresiones irrespetuosas hacia los mismos en el ejercicio de sus funciones en Torrejón de Ardoz."\n\nPRECEPTOS INFRINGIDOS: Artículos 36.6 y/o 37.4 de la Ley Orgánica 4/2015 (LOPSC).`,
           }
         });
@@ -1093,7 +1143,7 @@
           ],
           documentos: {
             minuta: `POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: ${profile.unidad}\nINDICATIVO: ${profile.indicativo} | AGENTES: ${profile.tip} (${profile.nombre}) y ${profile.compañeroTip}\nFECHA: ${fechaHoy} | HORA: ${horaActual}\n\nASUNTO: MINUTA POR INTERVENCIÓN CON BANDA JUVENIL VIOLENTA\n\n1. HECHOS:\n${relato.trim()}\n\n2. ACTUACIÓN:\nAseguramiento del grupo, identificación (Art. 16 LOPSC), cacheo superficial (Art. 20 LOPSC) y reseña de simbología.\n\nEn Torrejón de Ardoz, a ${fechaHoy}.`,
-            comparecencia: `COMPARECENCIA DE FUERZA ACTUANTE - INTERVENCIÓN BANDA JUVENIL VIOLENTA\n\nEn ${profile.comisariaRef}, siendo las ____ horas del día ${fechaHoy}, COMPARECEN los Agentes de la Policía Local de Torrejón de Ardoz ${profile.tip} (${profile.nombre}) y ${profile.compañeroTip}, y MANIFIESTAN:\n\nPRIMERO.- Que hallándose de servicio en el indicativo ${profile.indicativo}, intervinieron con el grupo juvenil reseñado:\n${relato.trim()}\n\nSEGUNDO.- Que se procedió a la detención de los implicados informándoles de los derechos del Art. 520.2 LECrim (y protocolo LORPM 5/2000 si hay menores), haciendo entrega de las armas/efectos intervenidos.\n\nLeída la presente, se ratifican y firman.`,
+            comparecencia: `MOTIVO DE LA DETENCIÓN Y ENCUADRE JURÍDICO:\nSe procede a la detención en virtud del artículo 492.1º y 4º de la Ley de Enjuiciamiento Criminal como presuntos autores de DELITO DE TENENCIA DE ARMAS PROHIBIDAS (Art. 563 CP), PERTENENCIA A GRUPO CRIMINAL (Art. 570 ter CP) y/o LESIONES CON INSTRUMENTO PELIGROSO / RIÑA TUMULTUARIA (Arts. 148.1º / 154 CP), aplicándose el protocolo de la LO 5/2000 (LORPM) en caso de resultar implicados menores de entre 14 y 17 años.\n\n--------------------------------------------------------------------\nCOMPARECENCIA DE FUERZA ACTUANTE - INTERVENCIÓN BANDA JUVENIL VIOLENTA\n\nEn ${profile.comisariaRef}, siendo las ____ horas del día ${fechaHoy}, COMPARECEN los Agentes de la Policía Local de Torrejón de Ardoz ${profile.tip} (${profile.nombre}) y ${profile.compañeroTip}, y MANIFIESTAN:\n\nPRIMERO.- Que hallándose de servicio en el indicativo ${profile.indicativo}, intervinieron con el grupo juvenil reseñado:\n${relato.trim()}\n\nSEGUNDO.- Que se procedió a la detención de los implicados informándoles de los derechos del Art. 520.2 LECrim (y protocolo LORPM 5/2000 si hay menores), haciendo entrega de las armas/efectos intervenidos.\n\nLeída la presente, se ratifican y firman.`,
             denunciaAdministrativa: `ACTA DE INTERVENCIÓN Y PROPUESTA DE SANCIÓN - LOPSC 4/2015 (DELEGACIÓN DEL GOBIERNO EN MADRID)\n\nHECHO DENUNCIADO:\n"Portar en vía pública de Torrejón de Ardoz objeto contundente/peligroso en compañía de grupo juvenil sin justificación."\n\nPRECEPTO INFRINGIDO: Artículo 36.10 de la Ley Orgánica 4/2015 (LOPSC).`,
           }
         });
@@ -1128,7 +1178,7 @@
           ],
           documentos: {
             minuta: `POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: ${profile.unidad}\nINDICATIVO: ${profile.indicativo} | AGENTES: ${profile.tip} (${profile.nombre}) y ${profile.compañeroTip}\nFECHA: ${fechaHoy} | HORA: ${horaActual}\n\nASUNTO: MINUTA POR INTERVENCIÓN EN VIOLENCIA DE GÉNERO / DOMÉSTICA / FAMILIAR\n\n1. HECHOS:\n${relato.trim()}\n\n2. ACTUACIÓN Y ASISTENCIA SANITARIA:\nSeparación de partes, asistencia sanitaria a la víctima con Lima 1 hacia ${profile.hospitalRef} para parte de lesiones, y detención de la persona agresora con lectura de derechos Art. 520.2 LECrim.\n\nEn Torrejón de Ardoz, a ${fechaHoy}.`,
-            comparecencia: `COMPARECENCIA DE FUERZA ACTUANTE - VIOLENCIA DE GÉNERO / DOMÉSTICA / FAMILIAR\n\nEn ${profile.comisariaRef}, siendo las ____ horas del día ${fechaHoy}, COMPARECEN los Agentes de la Policía Local de Torrejón de Ardoz ${profile.tip} (${profile.nombre}) y ${profile.compañeroTip}, y MANIFIESTAN:\n\nPRIMERO.- Que hallándose de servicio en el indicativo ${profile.indicativo}, fueron comisionados por Sala a:\n${relato.trim()}\n\nSEGUNDO.- Que tras asistir y proteger a la víctima (trasladada por Lima 1 al ${profile.hospitalRef}), se procedió a la detención de D./Dña. [FILIACIÓN AGRESOR/A] siendo las ${horaActual} horas, informándole de los derechos del Art. 520.2 LECrim.\n\nLeída la presente, se ratifican y firman.`,
+            comparecencia: `MOTIVO DE LA DETENCIÓN Y ENCUADRE JURÍDICO:\nSe procede a la detención obligatoria en virtud del artículo 492.1º y 4º de la Ley de Enjuiciamiento Criminal como presunto/a autor/a de un DELITO EN EL ÁMBITO DE PAREJA O FAMILIAR (Violencia de Género Art. 153.1 / 171.4 CP y LO 1/2004, o Violencia Doméstica / Filio-Parental / Maltrato Familiar Art. 153.2 / 173.2 CP, y/o Quebrantamiento de Condena o Medida Cautelar Art. 468.2 CP), tratándose de delitos públicos perseguibles de oficio.\n\n--------------------------------------------------------------------\nCOMPARECENCIA DE FUERZA ACTUANTE - VIOLENCIA DE GÉNERO / DOMÉSTICA / FAMILIAR\n\nEn ${profile.comisariaRef}, siendo las ____ horas del día ${fechaHoy}, COMPARECEN los Agentes de la Policía Local de Torrejón de Ardoz ${profile.tip} (${profile.nombre}) y ${profile.compañeroTip}, y MANIFIESTAN:\n\nPRIMERO.- Que hallándose de servicio en el indicativo ${profile.indicativo}, fueron comisionados por Sala a:\n${relato.trim()}\n\nSEGUNDO.- Que tras asistir y proteger a la víctima (trasladada por Lima 1 al ${profile.hospitalRef}), se procedió a la detención de D./Dña. [FILIACIÓN AGRESOR/A] siendo las ${horaActual} horas, informándole de los derechos del Art. 520.2 LECrim.\n\nLeída la presente, se ratifican y firman.`,
             denunciaAdministrativa: 'NO PROCEDE DENUNCIA ADMINISTRATIVA (PRIMACÍA DE LA JURISDICCIÓN PENAL).',
           }
         });
@@ -1203,36 +1253,69 @@
         });
       }
 
-      // Por defecto: Ruidos / Molestias en domicilio / Ordenanza Municipal
+      if (isRuidos) {
+        return aplicarOrdenes({
+          checklistKey: 'molestias',
+          tituloCorto: 'Infracción Ordenanza Contaminación Acústica Torrejón (2025)',
+          encuadreJuridico: {
+            tipo: 'INFRACCIÓN ADMINISTRATIVA MUNICIPAL',
+            normativa: 'Ordenanza Protección contra la Contaminación Acústica, Ruido y Vibraciones de Torrejón de Ardoz (Mod. Abril 2025).',
+            resumen: 'Perturbación del descanso vecinal en horario nocturno (22:00 a 08:00h).'
+          },
+          detencion: {
+            estado: 'NO PROCEDE DETENCIÓN',
+            nivel: 'no_detencion',
+            fundamentoLegal: 'Ámbito administrativo municipal (salvo persistencia con desobediencia grave).',
+            garantias: 'Requerimiento expreso de cese e identificación del responsable.'
+          },
+          viaAdministrativa: {
+            procede: true,
+            organismo: 'Ayuntamiento de Torrejón de Ardoz (Concejalía de Medio Ambiente)',
+            precepto: 'Ordenanza Contaminación Acústica Torrejón de Ardoz (Mod. Abril 2025).',
+            detalle: 'Boletín de denuncia reflejando constatación sensorial desde rellano/vía pública.'
+          },
+          protocoloActuacion: [
+            'Comprobar desde rellano/exterior la entidad de los ruidos o molestias.',
+            'Requerir al responsable el cese inmediato advirtiendo de Art. 36.6 LOPSC si persiste.',
+            'Filiar plenamente al responsable y formular boletín de denuncia municipal.'
+          ],
+          documentos: {
+            minuta: `POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: ${profile.unidad}\nINDICATIVO: ${profile.indicativo} | AGENTES: ${profile.tip} (${profile.nombre}) y ${profile.compañeroTip}\nFECHA: ${fechaHoy} | HORA: ${horaActual}\n\nASUNTO: MINUTA POR RUIDOS / ORDENANZA MUNICIPAL\n\n1. HECHOS:\n${relato.trim()}\n\n2. ACTUACIÓN:\nConstatación de ruidos molestos, requerimiento de cese y boletín de denuncia municipal.\n\nEn Torrejón de Ardoz, a ${fechaHoy}.`,
+            comparecencia: 'NO PROCEDE COMPARECENCIA PENAL.',
+            denunciaAdministrativa: `BOLETÍN DE DENUNCIA ADMINISTRATIVA - AYUNTAMIENTO DE TORREJÓN DE ARDOZ\n\nHECHO: "Emitir música y vocerío elevado desde vivienda perturbando el descanso vecinal en horario nocturno."\n\nPRECEPTO: Ordenanza Protección Contaminación Acústica de Torrejón de Ardoz (Mod. Abril 2025).`
+          }
+        });
+      }
+
+      // Respuesta genérica neutra cuando el relato no coincide con ninguna materia concreta
       return aplicarOrdenes({
-        checklistKey: 'molestias',
-        tituloCorto: isRuidos ? 'Infracción Ordenanza Contaminación Acústica Torrejón (2025)' : 'Intervención Preventiva / Ordenanza Municipal Torrejón',
+        tituloCorto: 'Intervención Genérica / Sin Calificación Automática Específica',
         encuadreJuridico: {
-          tipo: 'INFRACCIÓN ADMINISTRATIVA MUNICIPAL',
-          normativa: 'Ordenanza Protección contra la Contaminación Acústica, Ruido y Vibraciones de Torrejón de Ardoz (Mod. Abril 2025).',
-          resumen: 'Perturbación del descanso vecinal en horario nocturno (22:00 a 08:00h).'
+          tipo: 'PENDIENTE DE PRECISAR ENCUADRE JURÍDICO',
+          normativa: 'El texto introducido no coincide automáticamente con una ordenanza o delito concreto. Amplíe el relato o seleccione una categoría del Checklist inferior.',
+          resumen: 'No se aplica por defecto ninguna ordenanza de ruidos para evitar errores de calificación.'
         },
         detencion: {
-          estado: 'NO PROCEDE DETENCIÓN',
-          nivel: 'no_detencion',
-          fundamentoLegal: 'Ámbito administrativo municipal (salvo persistencia con desobediencia grave).',
-          garantias: 'Requerimiento expreso de cese e identificación del responsable.'
+          estado: 'VALORAR SEGÚN HECHOS CONCRETOS',
+          nivel: 'valorar',
+          fundamentoLegal: 'Determine si los hechos constituyen infracción administrativa (Ordenanza Municipal / LOPSC 4/2015) o ilícito penal (Art. 492 LECrim / Art. 495 LECrim).',
+          garantias: 'Identificación de implicados (Art. 16 LOPSC) y constancia en minuta de servicio.'
         },
         viaAdministrativa: {
-          procede: true,
-          organismo: 'Ayuntamiento de Torrejón de Ardoz (Concejalía de Medio Ambiente)',
-          precepto: 'Ordenanza Contaminación Acústica Torrejón de Ardoz (Mod. Abril 2025).',
-          detalle: 'Boletín de denuncia reflejando constatación sensorial desde rellano/vía pública.'
+          procede: false,
+          organismo: 'Por determinar según la materia exacta de la intervención.',
+          precepto: 'Seleccione un supuesto específico del Checklist inferior o detalle más el relato.',
+          detalle: 'Si precisa redactar un acta o boletín, elija la categoría correspondiente en el apartado 5 (Checklist).'
         },
         protocoloActuacion: [
-          'Comprobar desde rellano/exterior la entidad de los ruidos o molestias.',
-          'Requerir al responsable el cese inmediato advirtiendo de Art. 36.6 LOPSC si persiste.',
-          'Filiar plenamente al responsable y formular boletín de denuncia municipal.'
+          'Asegurar la integridad física de las personas y recabar datos de testigos e implicados.',
+          'Identificar a las partes conforme al Art. 16 LOPSC si procede.',
+          'Concretar la conducta exacta observada para determinar si procede minuta informativa, acta administrativa o comparecencia penal.'
         ],
         documentos: {
-          minuta: `POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: ${profile.unidad}\nINDICATIVO: ${profile.indicativo} | AGENTES: ${profile.tip} (${profile.nombre}) y ${profile.compañeroTip}\nFECHA: ${fechaHoy} | HORA: ${horaActual}\n\nASUNTO: MINUTA POR RUIDOS / ORDENANZA MUNICIPAL\n\n1. HECHOS:\n${relato.trim()}\n\n2. ACTUACIÓN:\nConstatación de ruidos molestos, requerimiento de cese y boletín de denuncia municipal.\n\nEn Torrejón de Ardoz, a ${fechaHoy}.`,
-          comparecencia: 'NO PROCEDE COMPARECENCIA PENAL.',
-          denunciaAdministrativa: `BOLETÍN DE DENUNCIA ADMINISTRATIVA - AYUNTAMIENTO DE TORREJÓN DE ARDOZ\n\nHECHO: "Emitir música y vocerío elevado desde vivienda perturbando el descanso vecinal en horario nocturno."\n\nPRECEPTO: Ordenanza Protección Contaminación Acústica de Torrejón de Ardoz (Mod. Abril 2025).`
+          minuta: `POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: ${profile.unidad}\nINDICATIVO: ${profile.indicativo} | AGENTES: ${profile.tip} (${profile.nombre}) y ${profile.compañeroTip}\nFECHA: ${fechaHoy} | HORA: ${horaActual}\n\nASUNTO: MINUTA INFORMATIVA DE INTERVENCIÓN\n\n1. HECHOS:\n${relato.trim()}\n\n2. ACTUACIÓN POLICIAL:\n[DETALLAR GESTIONES REALIZADAS, IDENTIFICACIONES Y RESOLUCIÓN].\n\nEn Torrejón de Ardoz, a ${fechaHoy}.`,
+          comparecencia: 'NO PROCEDE COMPARECENCIA PENAL SALVO QUE SE APRECIEN INDICIOS DE DELITO.',
+          denunciaAdministrativa: 'PENDIENTE DE DETERMINAR PRECEPTO. SELECCIONE LA CATEGORÍA EN EL CHECKLIST INFERIOR SI PROCEDE DENUNCIA ADMINISTRATIVA.'
         }
       });
     }
@@ -1384,18 +1467,19 @@
         const hasPenal = chosen.some((i) => i.esPenal);
         const hechosList = chosen.map((item, i) => `${i + 1}. ${item.textoActa} [${item.normativa}]`).join('\n');
         const resumenMinuta = chosen.map((item) => `- ${item.titulo} (${item.normativa}) [${item.gravedad}]`).join('\n');
-        const preceptos = Array.from(new Set(chosen.map((item) => item.normativa))).join('; ');
 
         docs.minuta = `${baseMinuta}\n\nSUPUESTOS / INFRACCIONES CONSTATADAS EN CHECKLIST:\n${resumenMinuta}`;
 
         if (hasPenal) {
+          const penalItems = chosen.filter((c) => c.esPenal);
+          const motivosPenales = penalItems.map((c) => `• ${c.titulo} — Precepto: ${c.normativa} (${c.gravedad})`).join('\n');
           state.currentAnalysis.analisis.detencion = {
             estado: 'PROCEDE DETENCIÓN OBLIGATORIA (ART. 492 LECRIM)',
             nivel: 'detencion',
-            fundamentoLegal: `Concurre supuesto penal marcado en checklist (${chosen.filter(c=>c.esPenal).map(c=>c.normativa).join(' / ')}). Procede detención inmediata y traslado a ${state.profile.comisariaRef}.`,
+            fundamentoLegal: `Concurre supuesto penal marcado en checklist (${penalItems.map(c=>c.normativa).join(' / ')}). Procede detención inmediata y traslado a ${state.profile.comisariaRef}.`,
             garantias: 'Información inmediata derechos Art. 520.2 LECrim y cadena de custodia de efectos/sustancias/armas.',
           };
-          docs.comparecencia = `COMPARECENCIA DE FUERZA ACTUANTE CON DETENIDO\n\nEn ${state.profile.comisariaRef}, siendo las ____ horas del día ${fechaHoy}, COMPARECEN los Agentes de la Policía Local de Torrejón de Ardoz ${state.profile.tip} (${state.profile.nombre}) y ${state.profile.compañeroTip}, adscritos a ${state.profile.unidad}, y MANIFIESTAN:\n\nPRIMERO.- Que hallándose de servicio en el indicativo ${state.profile.indicativo}, intervinieron en relación con:\n${state.relato}\n\nSEGUNDO.- HECHOS Y SUPUESTOS PENALES CONSTATADOS:\n${hechosList}\n\nTERCERO.- Que se procedió a la detención de D./Dña. [FILIACIÓN COMPLETA], siendo las ${horaActual} horas, informándole en el acto de los hechos imputados y de los derechos del artículo 520.2 de la Ley de Enjuiciamiento Criminal, haciendo entrega de los efectos/sustancias/armas intervenidas.\n\nLeída la presente, se ratifican y firman.`;
+          docs.comparecencia = `MOTIVO DE LA DETENCIÓN Y ENCUADRE JURÍDICO:\nSe procede a la detención en virtud de los artículos 490 / 492 de la Ley de Enjuiciamiento Criminal por la presunta comisión de los siguientes hechos tipificados penalmente:\n${motivosPenales}\n\n--------------------------------------------------------------------\nCOMPARECENCIA DE FUERZA ACTUANTE CON DETENIDO\n\nEn ${state.profile.comisariaRef}, siendo las ____ horas del día ${fechaHoy}, COMPARECEN los Agentes de la Policía Local de Torrejón de Ardoz ${state.profile.tip} (${state.profile.nombre}) y ${state.profile.compañeroTip}, adscritos a ${state.profile.unidad}, y MANIFIESTAN:\n\nPRIMERO.- Que hallándose de servicio en el indicativo ${state.profile.indicativo}, intervinieron en relación con:\n${state.relato}\n\nSEGUNDO.- HECHOS Y SUPUESTOS PENALES CONSTATADOS:\n${hechosList}\n\nTERCERO.- Que se procedió a la detención de D./Dña. [FILIACIÓN COMPLETA], siendo las ${horaActual} horas, informándole en el acto de los hechos imputados y de los derechos del artículo 520.2 de la Ley de Enjuiciamiento Criminal, haciendo entrega de los efectos/sustancias/armas intervenidas.\n\nLeída la presente, se ratifican y firman.`;
         }
 
         const adminItems = chosen.filter((i) => !i.esPenal);
@@ -1410,335 +1494,168 @@
       renderApp();
     }
 
-    function copyCurrentDoc() {
-      if (!state.currentAnalysis) return;
-      const docs = state.currentAnalysis.analisis.documentos;
-      const text = state.activeDocTab === 'minuta' ? docs.minuta :
-                   state.activeDocTab === 'comparecencia' ? docs.comparecencia : docs.denunciaAdministrativa;
+    // --- GESTIÓN DE MÚLTIPLES PERFILES Y ENLACE COMPARTIBLE (WHATSAPP / CORREO) ---
+    function getBaseAppUrl() {
+      if (state.github && state.github.owner && state.github.repo) {
+        return `https://${state.github.owner.trim().toLowerCase()}.github.io/${state.github.repo.trim()}/`;
+      }
+      if (window.location.href.startsWith('http')) {
+        return window.location.origin + window.location.pathname;
+      }
+      return window.location.href.split('#')[0];
+    }
+
+    function encodeSharePayload(obj) {
+      const json = JSON.stringify(obj);
+      return btoa(unescape(encodeURIComponent(json)));
+    }
+
+    function decodeSharePayload(b64) {
+      const json = decodeURIComponent(escape(atob(b64)));
+      return JSON.parse(json);
+    }
+
+    function buildAgentShareUrl(profileObj, includeAllData = true) {
+      const payload = {
+        v: 1,
+        type: 'pl_torrejon_agent_invite',
+        profile: {
+          nombre: profileObj.nombre || 'Agente',
+          tip: profileObj.tip || '',
+          compañeroTip: profileObj.compañeroTip || '',
+          indicativo: profileObj.indicativo || '',
+          unidad: profileObj.unidad || DEFAULT_PROFILE.unidad,
+        }
+      };
+      if (includeAllData) {
+        payload.skills = state.skills || [];
+        payload.ordenes = state.ordenes || [];
+        payload.history = (state.history || []).slice(0, 15);
+      }
+      const encoded = encodeSharePayload(payload);
+      return `${getBaseAppUrl()}#import=${encodeURIComponent(encoded)}`;
+    }
+
+    function createAgentProfile(e) {
+      e.preventDefault();
+      const nombre = document.getElementById('new-ag-nombre').value.trim();
+      const tip = document.getElementById('new-ag-tip').value.trim();
+      const compañeroTip = document.getElementById('new-ag-comp').value.trim();
+      const indicativo = document.getElementById('new-ag-ind').value.trim();
+      const unidad = document.getElementById('new-ag-uni').value.trim() || DEFAULT_PROFILE.unidad;
+      if (!nombre || !tip) {
+        showBanner('Indique al menos el Nombre y el TIP del agente.', 'warning');
+        return;
+      }
+      const newProf = {
+        id: `ag-${Date.now()}`,
+        nombre,
+        tip,
+        compañeroTip,
+        indicativo,
+        unidad,
+        createdAt: new Date().toLocaleDateString('es-ES'),
+      };
+      state.savedProfiles.unshift(newProf);
+      saveStorage(STORAGE_KEYS.PROFILES_LIST, state.savedProfiles);
+      showBanner(`Perfil de "${nombre}" (${tip}) creado correctamente.`, 'success');
+      renderApp();
+    }
+
+    function activateSavedProfile(idx) {
+      const prof = state.savedProfiles[idx];
+      if (!prof) return;
+      state.profile = {
+        ...state.profile,
+        nombre: prof.nombre,
+        tip: prof.tip,
+        compañeroTip: prof.compañeroTip || '',
+        indicativo: prof.indicativo || '',
+        unidad: prof.unidad || DEFAULT_PROFILE.unidad,
+      };
+      saveStorage(STORAGE_KEYS.PROFILE, state.profile);
+      showBanner(`Perfil activo cambiado a ${prof.nombre} (TIP ${prof.tip}).`, 'success');
+      renderApp();
+    }
+
+    function deleteSavedProfile(idx) {
+      state.savedProfiles.splice(idx, 1);
+      saveStorage(STORAGE_KEYS.PROFILES_LIST, state.savedProfiles);
+      showBanner('Perfil eliminado de la lista.', 'info');
+      renderApp();
+    }
+
+    function copyAgentInviteLink(idx) {
+      const prof = idx === -1 ? state.profile : state.savedProfiles[idx];
+      if (!prof) return;
+      const url = buildAgentShareUrl(prof, state.includeDataInShare);
       const ta = document.createElement('textarea');
-      ta.value = text;
+      ta.value = url;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      showBanner('Documento copiado al portapapeles.', 'success');
+      showBanner(`Enlace de acceso para ${prof.nombre} copiado al portapapeles.`, 'success');
     }
 
-    function buildCombinedDocumentsText() {
-      if (!state.currentAnalysis) return '';
-      const a = state.currentAnalysis.analisis;
-      const docs = a.documentos;
-      const p = state.profile;
-      return [
-        '====================================================================',
-        'AYUNTAMIENTO DE TORREJÓN DE ARDOZ - CUERPO DE POLICÍA LOCAL',
-        `EXPEDIENTE OPERATIVO: ${a.tituloCorto}`,
-        `FECHA/HORA INTERVENCIÓN: ${state.currentAnalysis.fecha} | INDICATIVO: ${p.indicativo}`,
-        `AGENTES ACTUANTES: ${p.tip} (${p.nombre}) y ${p.compañeroTip}`,
-        '====================================================================',
-        '',
-        '--------------------------------------------------------------------',
-        '1. MINUTA INTERNA DE SERVICIO',
-        '--------------------------------------------------------------------',
-        docs.minuta,
-        '',
-        '--------------------------------------------------------------------',
-        '2. COMPARECENCIA DE FUERZA ACTUANTE',
-        '--------------------------------------------------------------------',
-        docs.comparecencia,
-        '',
-        '--------------------------------------------------------------------',
-        '3. BOLETÍN DE DENUNCIA / ACTA DE INSPECCIÓN ADMINISTRATIVA',
-        '--------------------------------------------------------------------',
-        docs.denunciaAdministrativa,
-        ''
-      ].join('\n');
+    function shareAgentWhatsApp(idx) {
+      const prof = idx === -1 ? state.profile : state.savedProfiles[idx];
+      if (!prof) return;
+      const url = buildAgentShareUrl(prof, state.includeDataInShare);
+      const msg = `Hola ${prof.nombre}, te envío tu enlace de acceso directo al Asistente Operativo de Policía Local de Torrejón de Ardoz (TIP ${prof.tip}). Ábrelo en tu móvil y añádelo a pantalla de inicio:\n\n${url}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    function downloadCombinedTxt() {
-      if (!state.currentAnalysis) return;
-      const fullText = buildCombinedDocumentsText();
-      const blob = new Blob([fullText], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const slug = (state.currentAnalysis.analisis.tituloCorto || 'Intervencion')
-        .replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]+/g, '_')
-        .slice(0, 35);
-      a.href = url;
-      a.download = `PL_Torrejon_${slug}_${new Date().toISOString().slice(0, 10)}.txt`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showBanner('Documento unificado (.TXT) con los 3 escritos descargado.', 'success');
+    function shareAgentEmail(idx) {
+      const prof = idx === -1 ? state.profile : state.savedProfiles[idx];
+      if (!prof) return;
+      const url = buildAgentShareUrl(prof, state.includeDataInShare);
+      const subject = `Acceso Asistente Operativo PL Torrejón - ${prof.nombre} (${prof.tip})`;
+      const body = `Hola ${prof.nombre},\n\nAquí tienes tu enlace personal para acceder al Asistente Operativo de la Policía Local de Torrejón de Ardoz con tu perfil configurado (TIP ${prof.tip}).\n\nAl abrir el enlace se cargarán automáticamente tus datos para que puedas usarlo en tu móvil o PC y sincronizar tu historial, criterios y órdenes de servicio:\n\n${url}\n\nUn saludo.`;
+      window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     }
 
-    function generateCombinedPdf() {
-      if (!state.currentAnalysis) return;
-      const a = state.currentAnalysis.analisis;
-      const docs = a.documentos;
-      const p = state.profile;
-      const printWin = window.open('', '_blank', 'width=900,height=700');
-      if (!printWin) {
-        showBanner('Permita las ventanas emergentes en el navegador para generar el PDF.', 'warning');
-        return;
-      }
-      printWin.document.write(`<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <title>Expediente PL Torrejón - ${esc(a.tituloCorto)}</title>
-  <style>
-    @page { size: A4; margin: 18mm 16mm; }
-    body {
-      font-family: 'Segoe UI', Arial, sans-serif;
-      color: #0f172a;
-      line-height: 1.45;
-      font-size: 11pt;
-      margin: 0;
-      padding: 0;
-    }
-    .header {
-      border-bottom: 2px solid #1e3a8a;
-      padding-bottom: 10px;
-      margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-    }
-    .header h1 {
-      font-size: 14pt;
-      margin: 0;
-      color: #1e3a8a;
-      letter-spacing: 0.5px;
-    }
-    .header p {
-      margin: 3px 0 0 0;
-      font-size: 9pt;
-      color: #475569;
-    }
-    .meta-box {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 9.5pt;
-      margin-bottom: 18px;
-    }
-    .doc-section {
-      margin-bottom: 22px;
-      page-break-inside: avoid;
-    }
-    .doc-title {
-      background: #1e3a8a;
-      color: #ffffff;
-      font-weight: bold;
-      font-size: 10.5pt;
-      padding: 6px 10px;
-      border-radius: 4px 4px 0 0;
-      text-transform: uppercase;
-    }
-    .doc-title.admin {
-      background: #b45309;
-    }
-    .doc-body {
-      border: 1px solid #cbd5e1;
-      border-top: none;
-      padding: 12px;
-      white-space: pre-wrap;
-      font-family: 'Consolas', 'Courier New', monospace;
-      font-size: 9.5pt;
-      background: #ffffff;
-      border-radius: 0 0 4px 4px;
-    }
-    .page-break {
-      page-break-before: always;
-    }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <div>
-      <h1>CUERPO DE POLICÍA LOCAL DE TORREJÓN DE ARDOZ</h1>
-      <p>Ayuntamiento de Torrejón de Ardoz (Madrid) • ${esc(p.unidad)}</p>
-    </div>
-    <div style="text-align:right;font-size:9pt;color:#334155;">
-      <strong>Fecha:</strong> ${esc(state.currentAnalysis.fecha)}<br/>
-      <strong>Indicativo:</strong> ${esc(p.indicativo)}
-    </div>
-  </div>
+    function checkUrlImportOnLoad() {
+      try {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#import=')) return;
+        const encoded = decodeURIComponent(hash.slice(8));
+        const data = decodeSharePayload(encoded);
+        if (!data || data.type !== 'pl_torrejon_agent_invite' || !data.profile) return;
 
-  <div class="meta-box">
-    <strong>Intervención:</strong> ${esc(a.tituloCorto)}<br/>
-    <strong>Fuerza Actuante:</strong> TIP ${esc(p.tip)} (${esc(p.nombre)}) y TIP ${esc(p.compañeroTip)}
-  </div>
+        state.profile = { ...DEFAULT_PROFILE, ...state.profile, ...data.profile };
+        saveStorage(STORAGE_KEYS.PROFILE, state.profile);
 
-  <div class="doc-section">
-    <div class="doc-title">1. Minuta Interna de Servicio</div>
-    <div class="doc-body">${esc(docs.minuta)}</div>
-  </div>
-
-  <div class="doc-section page-break">
-    <div class="doc-title">2. Comparecencia de Fuerza Actuante</div>
-    <div class="doc-body">${esc(docs.comparecencia)}</div>
-  </div>
-
-  <div class="doc-section page-break">
-    <div class="doc-title admin">3. Boletín de Denuncia / Acta Administrativa</div>
-    <div class="doc-body">${esc(docs.denunciaAdministrativa)}</div>
-  </div>
-
-  <script>
-    window.onload = function() {
-      setTimeout(function() { window.print(); }, 250);
-    };
-  <\/script>
-</body>
-</html>`);
-      printWin.document.close();
-      showBanner('Vista de impresión PDF abierta con los 3 documentos.', 'success');
-    }
-
-    function handleUploadOrden(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const cleanName = file.name.replace(/\.[^/.]+$/, '');
-      const reader = new FileReader();
-      if (file.type.startsWith('image/')) {
-        reader.onload = (ev) => {
-          document.getElementById('os-titulo').value = cleanName;
-          document.getElementById('os-numero').value = `IMG-${new Date().getFullYear()}`;
-          document.getElementById('os-actuacion').value = `Protocolo adjunto en imagen (${file.name}). Aplicar directrices operativas de Jefatura de Torrejón de Ardoz.`;
-          document.getElementById('os-redaccion').value = `Se actúa conforme a la Orden de Servicio / Protocolo "${cleanName}".`;
-          window.__pendingOrdenImg = ev.target.result;
-          showBanner(`Imagen "${file.name}" cargada. Revise y pulse Guardar.`, 'info');
-        };
-        reader.readAsDataURL(file);
-      } else if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-        document.getElementById('os-titulo').value = cleanName;
-        document.getElementById('os-numero').value = `PDF-${new Date().getFullYear()}`;
-        document.getElementById('os-actuacion').value = `Documento PDF adjunto (${file.name}). Aplicar instrucciones operativas establecidas en esta Orden de Servicio de Torrejón de Ardoz.`;
-        document.getElementById('os-redaccion').value = `Actuación ajustada a la Orden de Servicio "${cleanName}" (${file.name}).`;
-        window.__pendingOrdenImg = '';
-        showBanner(`PDF "${file.name}" adjuntado. Ajuste el resumen y pulse Guardar.`, 'info');
-      } else {
-        reader.onload = (ev) => {
-          document.getElementById('os-titulo').value = cleanName;
-          document.getElementById('os-numero').value = `OS-${new Date().getFullYear()}`;
-          document.getElementById('os-actuacion').value = String(ev.target.result || '').slice(0, 1200);
-          document.getElementById('os-redaccion').value = `Actuación conforme a Orden de Servicio "${cleanName}".`;
-          window.__pendingOrdenImg = '';
-          showBanner(`Archivo "${file.name}" leído correctamente.`, 'info');
-        };
-        reader.readAsText(file);
-      }
-      e.target.value = '';
-    }
-
-    function saveNewOrden(e) {
-      e.preventDefault();
-      const titulo = document.getElementById('os-titulo').value.trim();
-      const actuacion = document.getElementById('os-actuacion').value.trim();
-      if (!titulo || !actuacion) return;
-      const numero = document.getElementById('os-numero').value.trim() || `OS-${new Date().getFullYear()}/${state.ordenes.length + 1}`;
-      const ambito = document.getElementById('os-ambito').value;
-      const palabrasClave = document.getElementById('os-keywords').value.trim();
-      const plantillaRedaccion = document.getElementById('os-redaccion').value.trim() || `Se actúa conforme a ${numero} (${titulo}).`;
-
-      if (state.editingOrdenId) {
-        const idx = state.ordenes.findIndex((o) => o.id === state.editingOrdenId);
-        if (idx !== -1) {
-          state.ordenes[idx] = {
-            ...state.ordenes[idx],
-            numero,
-            titulo,
-            ambito,
-            palabrasClave,
-            instruccionActuacion: actuacion,
-            plantillaRedaccion,
-            imagenPreview: window.__pendingOrdenImg || state.ordenes[idx].imagenPreview || '',
-          };
+        const exists = state.savedProfiles.some((p) => p.tip === data.profile.tip && p.nombre === data.profile.nombre);
+        if (!exists) {
+          state.savedProfiles.unshift({
+            id: `ag-${Date.now()}`,
+            ...data.profile,
+            createdAt: new Date().toLocaleDateString('es-ES'),
+          });
+          saveStorage(STORAGE_KEYS.PROFILES_LIST, state.savedProfiles);
         }
-        state.editingOrdenId = null;
-        showBanner('Orden de Servicio modificada correctamente.', 'success');
-      } else {
-        state.ordenes.unshift({
-          id: `os-${Date.now()}`,
-          numero,
-          titulo,
-          ambito,
-          palabrasClave,
-          instruccionActuacion: actuacion,
-          plantillaRedaccion,
-          imagenPreview: window.__pendingOrdenImg || '',
-          activa: true,
-          fechaSubida: new Date().toLocaleDateString('es-ES'),
-        });
-        showBanner('Orden de Servicio guardada en local.', 'success');
-      }
-      window.__pendingOrdenImg = '';
-      saveStorage(STORAGE_KEYS.ORDENES, state.ordenes);
-      renderApp();
-    }
 
-    function startEditOrden(idx) {
-      const os = state.ordenes[idx];
-      if (!os) return;
-      state.editingOrdenId = os.id;
-      window.__pendingOrdenImg = os.imagenPreview || '';
-      renderApp();
-      setTimeout(() => {
-        document.getElementById('os-numero').value = os.numero || '';
-        document.getElementById('os-ambito').value = os.ambito || 'Seguridad Ciudadana';
-        document.getElementById('os-titulo').value = os.titulo || '';
-        document.getElementById('os-keywords').value = os.palabrasClave || '';
-        document.getElementById('os-actuacion').value = os.instruccionActuacion || '';
-        document.getElementById('os-redaccion').value = os.plantillaRedaccion || '';
-        document.getElementById('os-titulo').focus();
-      }, 0);
-    }
-
-    function cancelEditOrden() {
-      state.editingOrdenId = null;
-      window.__pendingOrdenImg = '';
-      renderApp();
-    }
-
-    function saveSkill(e) {
-      e.preventDefault();
-      const t = document.getElementById('sk-t').value.trim();
-      const c = document.getElementById('sk-c').value.trim();
-      const cat = document.getElementById('sk-cat').value;
-      if (!t || !c) return;
-      if (state.editingSkillId) {
-        const idx = state.skills.findIndex((s) => s.id === state.editingSkillId);
-        if (idx !== -1) {
-          state.skills[idx] = { ...state.skills[idx], titulo: t, categoria: cat, contenido: c };
+        if (Array.isArray(data.skills) && data.skills.length) {
+          state.skills = data.skills;
+          saveStorage(STORAGE_KEYS.SKILLS, state.skills);
         }
-        state.editingSkillId = null;
-        showBanner('Criterio modificado correctamente.', 'success');
-      } else {
-        state.skills.unshift({ id: 'sk-' + Date.now(), titulo: t, categoria: cat, contenido: c, activa: true });
-        showBanner('Criterio guardado en local.', 'success');
+        if (Array.isArray(data.ordenes) && data.ordenes.length) {
+          state.ordenes = data.ordenes;
+          saveStorage(STORAGE_KEYS.ORDENES, state.ordenes);
+        }
+        if (Array.isArray(data.history) && data.history.length) {
+          state.history = data.history;
+          saveStorage(STORAGE_KEYS.HISTORY, state.history);
+        }
+
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        showBanner(`¡Bienvenido/a ${data.profile.nombre} (TIP ${data.profile.tip})! Perfil y datos cargados automáticamente desde el enlace.`, 'success');
+      } catch (err) {
+        console.error('Error importando enlace:', err);
       }
-      saveStorage(STORAGE_KEYS.SKILLS, state.skills);
-      renderApp();
-    }
-
-    function startEditSkill(idx) {
-      const sk = state.skills[idx];
-      if (!sk) return;
-      state.editingSkillId = sk.id;
-      renderApp();
-      setTimeout(() => {
-        document.getElementById('sk-t').value = sk.titulo || '';
-        document.getElementById('sk-cat').value = sk.categoria || 'Ordenanza Municipal';
-        document.getElementById('sk-c').value = sk.contenido || '';
-        document.getElementById('sk-t').focus();
-      }, 0);
-    }
-
-    function cancelEditSkill() {
-      state.editingSkillId = null;
-      renderApp();
     }
 
     function exportBackup() {
@@ -1866,7 +1783,6 @@
       };
 
       try {
-        // 1. Obtener SHA actual del archivo en GitHub si ya existe
         let currentSha = null;
         const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
           method: 'GET',
@@ -1880,7 +1796,6 @@
           throw new Error(errData.message || `Error HTTP ${getRes.status} al consultar repositorio`);
         }
 
-        // 2. Codificar contenido UTF-8 a Base64 de forma segura
         const base64Content = btoa(unescape(encodeURIComponent(htmlContent)));
         const bodyPayload = {
           message: `Actualización App PL Torrejón de Ardoz (${new Date().toLocaleString('es-ES')})`,
@@ -1891,7 +1806,6 @@
           bodyPayload.sha = currentSha;
         }
 
-        // 3. Subir / Actualizar archivo directamente en GitHub
         const putRes = await fetch(apiUrl, {
           method: 'PUT',
           headers,
@@ -2034,7 +1948,6 @@
             <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
               <p class="text-xs font-bold uppercase tracking-wider text-slate-300">Recursos Sanitarios, Bomberos, Grúa y Medios Axon (1 toque)</p>
               
-              <!-- Bloque Sanitario (Lima 1 / SUMMA 112 / UVI Móvil) -->
               <div>
                 <p class="text-[11px] font-bold text-emerald-400 mb-1.5">Recurso Sanitario (→ Hospital Universitario de Torrejón):</p>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -2053,7 +1966,6 @@
                 </div>
               </div>
 
-              <!-- Bloque Bomberos, Grúa La G y Medios Axon -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button type="button" onclick="toggleRecurso('bomberos')" class="p-3 rounded-xl border text-left transition-all ${state.recursos.bomberos ? 'bg-red-950 border-red-400 text-red-100' : 'bg-slate-900 border-slate-700 text-slate-200'}">
                   <p class="text-xs sm:text-sm font-extrabold">${state.recursos.bomberos ? '✓ Bomberos CAM Activados' : 'Solicitar Bomberos'}</p>
@@ -2123,7 +2035,6 @@
               <textarea id="doc-editor" oninput="state.currentAnalysis.analisis.documentos['${docField}']=this.value;saveStorage(STORAGE_KEYS.HISTORY,state.history)" rows="11" class="w-full bg-slate-950 border border-slate-700/80 rounded-xl p-3.5 text-xs sm:text-sm font-mono text-slate-100 leading-relaxed outline-none">${esc(a.documentos[docField])}</textarea>
               <button type="button" onclick="copyCurrentDoc()" class="w-full py-3.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-bold text-sm">Copiar Documento Actual al Portapapeles</button>
               
-              <!-- Generación de Expediente Completo con los 3 documentos -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                 <button type="button" onclick="generateCombinedPdf()" class="py-3.5 px-4 rounded-xl bg-red-700 hover:bg-red-600 border border-red-500/70 text-white font-extrabold text-xs sm:text-sm shadow-md">
                   Generar PDF Completo (Los 3 Docs)
@@ -2254,7 +2165,7 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${list.map((ord, idx) => `
+            ${list.map((ord) => `
               <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4">
                 <div>
                   <span class="text-[11px] font-mono text-amber-400">${esc(ord.referencia)}</span>
@@ -2341,7 +2252,6 @@
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-6 space-y-6">
-            <!-- Perfil del Agente -->
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
               <h2 class="text-base font-bold text-white">Perfil del Agente (Local)</h2>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2353,7 +2263,66 @@
               <div><label class="text-xs text-slate-400">Unidad</label><input type="text" value="${esc(p.unidad)}" oninput="state.profile.unidad=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white" /></div>
             </div>
 
-            <!-- Sincronización Android / Windows JSON -->
+            <!-- NUEVO CUADRO: CREAR PERFILES DE AGENTE Y ENVIAR ENLACE (WHATSAPP / CORREO) -->
+            <div class="bg-slate-900 border border-blue-500/50 rounded-2xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-base font-extrabold text-white">Crear Perfiles de Agente y Enviar Enlace</h3>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-700/60">WhatsApp / Correo</span>
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Cree perfiles para otros agentes y comparta un enlace directo. Al abrirlo en su móvil o PC se configurará automáticamente su perfil (y opcionalmente sus criterios, órdenes e historial) para sincronizarlo entre dispositivos.
+              </p>
+
+              <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                <input type="checkbox" ${state.includeDataInShare ? 'checked' : ''} onchange="state.includeDataInShare=this.checked;renderApp()" class="rounded border-slate-700 bg-slate-950 text-blue-500" />
+                <span>Incluir también en el enlace los criterios, órdenes de servicio e historial actual</span>
+              </label>
+
+              <form onsubmit="createAgentProfile(event)" class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+                <p class="text-xs font-bold text-amber-400">Nuevo Perfil de Agente</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input id="new-ag-nombre" type="text" required placeholder="Nombre / Empleo *" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white" />
+                  <input id="new-ag-tip" type="text" required placeholder="TIP (Ej: 28/148-1234) *" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white font-mono" />
+                  <input id="new-ag-comp" type="text" placeholder="TIP Compañero" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white font-mono" />
+                  <input id="new-ag-ind" type="text" placeholder="Indicativo / Turno" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white" />
+                </div>
+                <input id="new-ag-uni" type="text" placeholder="Unidad (por defecto Seguridad Ciudadana y Tráfico)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white" />
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm">Guardar Nuevo Perfil de Agente</button>
+              </form>
+
+              <div class="space-y-2">
+                <p class="text-xs font-bold text-slate-300">Compartir mi perfil actual (${esc(p.nombre)} - ${esc(p.tip)}):</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <button type="button" onclick="shareAgentWhatsApp(-1)" class="py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs">WhatsApp</button>
+                  <button type="button" onclick="shareAgentEmail(-1)" class="py-2.5 px-3 rounded-xl bg-blue-800 hover:bg-blue-700 text-white font-bold text-xs">Correo</button>
+                  <button type="button" onclick="copyAgentInviteLink(-1)" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold text-xs">Copiar Enlace</button>
+                </div>
+              </div>
+
+              ${state.savedProfiles.length > 0 ? `
+                <div class="space-y-2 pt-2 border-t border-slate-800">
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Perfiles Creados (${state.savedProfiles.length})</p>
+                  ${state.savedProfiles.map((sp, idx) => `
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p class="text-xs sm:text-sm font-bold text-white">${esc(sp.nombre)} <span class="text-amber-400 font-mono text-xs">• TIP ${esc(sp.tip)}</span></p>
+                          <p class="text-[11px] text-slate-400">${esc(sp.indicativo || 'Sin indicativo')} • ${esc(sp.unidad || '')}</p>
+                        </div>
+                        <div class="flex gap-1.5">
+                          <button type="button" onclick="activateSavedProfile(${idx})" class="text-[11px] px-2.5 py-1 rounded-lg bg-blue-900/70 text-blue-200 font-semibold">Usar</button>
+                          <button type="button" onclick="deleteSavedProfile(${idx})" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 text-red-400">Eliminar</button>
+                        </div>
+                      </div>
+                      <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" onclick="shareAgentWhatsApp(${idx})" class="py-1.5 rounded-lg bg-emerald-950 border border-emerald-700/60 text-emerald-300 text-[11px] font-bold">WhatsApp</button>
+                        <button type="button" onclick="shareAgentEmail(${idx})" class="py-1.5 rounded-lg bg-blue-950 border border-blue-700/60 text-blue-300 text-[11px] font-bold">Correo</button>
+                        <button type="button" onclick="copyAgentInviteLink(${idx})" class="py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 text-[11px] font-bold">Copiar Enlace</button>
+                      </div>
+                    </div>`).join('')}
+                </div>` : ''}
+            </div>
+
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
               <h3 class="text-base font-bold text-white">Sincronización Datos Móvil / PC (.JSON)</h3>
               <p class="text-xs text-slate-400">Exporte e importe su copia de seguridad para sincronizar su historial, criterios y órdenes de servicio entre dispositivos.</p>
@@ -2367,7 +2336,6 @@
             </div>
           </div>
 
-          <!-- MÓDULO DE ACTUALIZACIÓN DIRECTA EN GITHUB PAGES -->
           <div class="lg:col-span-6 bg-slate-900 border border-amber-500/50 rounded-2xl p-5 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-base font-extrabold text-white">Actualizar Web en GitHub (Auto-Deploy)</h3>
@@ -2435,6 +2403,7 @@
     }
 
     window.onload = function () {
+      checkUrlImportOnLoad();
       renderApp();
     };
   </script>
