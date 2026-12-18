@@ -789,6 +789,9 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
       searchHistory: '',
       hasUnsyncedChanges: false,
       showBoeUpdateForm: false,
+      ordenAdjuntoNombre: '',
+      ordenAdjuntoTipo: '',
+      ordenAdjuntoDataUrl: '',
     };
     if (isCarlosAdmin(state.profile.nombre, state.profile.tip)) state.profile.rol = 'admin';
     else if (!state.profile.rol) state.profile.rol = 'usuario';
@@ -1166,6 +1169,20 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
         denuncia: `ACTA / BOLETÍN - TORREJÓN DE ARDOZ\nFECHA: ${fecha} | HORA: ${hora}\n\nHECHOS LITERALES:\n"${relato}"\n\nPRECEPTO: ${encuadre.normativa}`,
       };
 
+      // Aplicar automáticamente Órdenes de Servicio activas que coincidan con el relato
+      const ordenesAplicables = state.ordenes.filter((o) => {
+        if (!o.activa) return false;
+        const kws = String(o.palabrasClave || '').split(',').map((k) => k.trim().toLowerCase()).filter(Boolean);
+        if (kws.length === 0) return false;
+        return kws.some((kw) => t.includes(kw));
+      });
+      if (ordenesAplicables.length > 0) {
+        const bloqueOs = ordenesAplicables.map((o) => `• [${o.numero}] ${o.titulo}: ${o.plantillaRedaccion || o.instruccionActuacion}`).join('\n');
+        docs.minuta += `\n\nÓRDENES DE SERVICIO APLICABLES:\n${bloqueOs}`;
+        if (!docs.comparecencia.startsWith('NO PROCEDE')) docs.comparecencia += `\n\nÓRDENES DE SERVICIO APLICABLES:\n${bloqueOs}`;
+        docs.denuncia += `\n\nÓRDENES DE SERVICIO APLICABLES:\n${bloqueOs}`;
+      }
+
       const record = {
         id: `int-${Date.now()}`,
         fecha: `${fecha} ${hora}`,
@@ -1174,6 +1191,7 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
           tituloCorto,
           confianza,
           preguntasRapidas,
+          ordenesAplicadas: ordenesAplicables.map((o) => ({ id: o.id, numero: o.numero, titulo: o.titulo, adjuntoNombre: o.adjuntoNombre || '' })),
           encuadreJuridico: encuadre,
           detencion,
           documentos: docs,
@@ -1214,59 +1232,44 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
       }
     }
 
-    function toggleChecklistItem(groupId, itemId) {
-      if (!state.currentAnalysis) runAnalysis(CHECKLIST_GROUPS[groupId].relato, groupId);
-      if (!state.checkedItems[groupId]) state.checkedItems[groupId] = [];
-      const arr = state.checkedItems[groupId];
-      const idx = arr.indexOf(itemId);
-      if (idx >= 0) arr.splice(idx, 1); else arr.push(itemId);
-      const selected = CHECKLIST_GROUPS[groupId].items.filter((it) => arr.includes(it.id));
-      const hasDet = selected.some((it) => it.penalDetencion);
-      if (selected.length > 0) {
-        state.currentAnalysis.analisis.documentos.denuncia = `ACTA / BOLETÍN - TORREJÓN DE ARDOZ\nHECHOS LITERALES: "${state.relato}"\n\nINFRACCIONES (${selected.length}):\n` + selected.map((x, i) => `${i + 1}. ${x.texto} [${x.normativa}]`).join('\n');
-        if (hasDet) {
-          const motivo = selected.filter((x) => x.penalDetencion).map((x) => `• ${x.titulo} [${x.normativa}]`).join('\n');
-          state.currentAnalysis.analisis.documentos.comparecencia = `COMPARECENCIA CON DETENIDO\n\n===================================================================\nMOTIVO DE LA DETENCIÓN Y ENCUADRE JURÍDICO:\n${motivo}\n===================================================================\n\nHECHOS LITERALES: "${state.relato}"`;
-        }
+    function handleOrdenFileSelect(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      state.ordenAdjuntoNombre = f.name;
+      state.ordenAdjuntoTipo = f.type || 'application/octet-stream';
+      const maxSize = 2 * 1024 * 1024; // 2 MB para no saturar localStorage
+      if (f.size <= maxSize) {
+        const r = new FileReader();
+        r.onload = (ev) => {
+          state.ordenAdjuntoDataUrl = String(ev.target?.result || '');
+          showBanner(`Archivo "${f.name}" adjuntado a la orden.`, 'success');
+          renderApp();
+        };
+        r.readAsDataURL(f);
+      } else {
+        state.ordenAdjuntoDataUrl = '';
+        showBanner(`Archivo "${f.name}" referenciado (>2 MB, se guarda solo el nombre).`, 'info');
+        renderApp();
       }
+    }
+
+    function clearOrdenAdjunto() {
+      state.ordenAdjuntoNombre = '';
+      state.ordenAdjuntoTipo = '';
+      state.ordenAdjuntoDataUrl = '';
       renderApp();
     }
 
-    function toggleRecurso(key) {
-      if (!state.currentAnalysis) return;
-      state.recursos[key] = !state.recursos[key];
-      const hora = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-      const defs = {
-        bodycam: { tag: '[BODYCAM AXON]', txt: `\n\n[BODYCAM AXON]\nCámara corporal activada (pre-grabación 30s).` },
-        taser: { tag: '[TASER AXON]', txt: `\n\n[TASER AXON]\nUso/desenfunde TASER Axon (Axon Signal activa cámaras cercanas -30s).` },
-        lima1: { tag: '[LIMA 1]', txt: `\n\n[LIMA 1]\n(${hora} h) Solicitada Ambulancia Municipal Lima 1.` },
-        summa: { tag: '[SUMMA 112]', txt: `\n\n[SUMMA 112]\n(${hora} h) Solicitado SUMMA 112 (SVB).` },
-        uvi: { tag: '[UVI MÓVIL]', txt: `\n\n[UVI MÓVIL]\n(${hora} h) Solicitada UVI Móvil (SVA).` },
-        bomberos: { tag: '[BOMBEROS CAM]', txt: `\n\n[BOMBEROS CAM]\n(${hora} h) Solicitados Bomberos CAM.` },
-        gruaG: { tag: '[GRÚA LA G]', txt: `\n\n[GRÚA LA G]\n(${hora} h) Solicitada Grúa Municipal La G.` },
-      };
-      const d = defs[key];
-      ['minuta', 'comparecencia', 'denuncia'].forEach((f) => {
-        const docs = state.currentAnalysis.analisis.documentos;
-        if (f === 'comparecencia' && docs[f].startsWith('NO PROCEDE')) return;
-        const clean = docs[f].split(`\n\n${d.tag}`)[0];
-        docs[f] = state.recursos[key] ? clean + d.txt : clean;
-      });
-      renderApp();
-    }
-
-    function downloadUnifiedTxt() {
-      if (!state.currentAnalysis) return;
-      const d = state.currentAnalysis.analisis.documentos;
-      const blob = new Blob([`=== MINUTA ===\n${d.minuta}\n\n=== COMPARECENCIA ===\n${d.comparecencia}\n\n=== BOLETÍN/ACTA ===\n${d.denuncia}`], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Expediente_PL_Torrejon_${Date.now()}.txt`; a.click(); URL.revokeObjectURL(url);
-    }
-    function openCompletePdfPrint() {
-      if (!state.currentAnalysis) return;
-      const d = state.currentAnalysis.analisis.documentos;
-      const win = window.open('', '_blank'); if (!win) return;
-      win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:Arial,sans-serif;padding:28px}pre{white-space:pre-wrap;font-family:Consolas,monospace;border:1px solid #ccc;padding:10px}.pb{page-break-before:always}@media print{button{display:none}}</style></head><body><button onclick="window.print()">Imprimir / PDF</button><h2>1. MINUTA</h2><pre>${esc(d.minuta)}</pre><div class="pb"></div><h2>2. COMPARECENCIA</h2><pre>${esc(d.comparecencia)}</pre><div class="pb"></div><h2>3. BOLETÍN / ACTA</h2><pre>${esc(d.denuncia)}</pre></body></html>`);
-      win.document.close();
+    function downloadOrdenAdjunto(id) {
+      const o = state.ordenes.find((x) => x.id === id);
+      if (!o || !o.adjuntoDataUrl) {
+        showBanner('Este archivo solo tiene guardado el nombre de referencia.', 'warning');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = o.adjuntoDataUrl;
+      a.download = o.adjuntoNombre || 'orden_adjunta';
+      a.click();
     }
 
     function handleOrdenSubmit(e) {
@@ -1278,17 +1281,32 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
       const instruccionActuacion = document.getElementById('os-act').value.trim();
       const plantillaRedaccion = document.getElementById('os-red').value.trim();
       if (!titulo || !instruccionActuacion) return;
+      const adjuntoFields = {
+        adjuntoNombre: state.ordenAdjuntoNombre || '',
+        adjuntoTipo: state.ordenAdjuntoTipo || '',
+        adjuntoDataUrl: state.ordenAdjuntoDataUrl || '',
+      };
       if (state.editingOrdenId) {
-        state.ordenes = state.ordenes.map((o) => o.id === state.editingOrdenId ? { ...o, numero, titulo, ambito, palabrasClave, instruccionActuacion, plantillaRedaccion } : o);
+        state.ordenes = state.ordenes.map((o) => o.id === state.editingOrdenId ? { ...o, numero, titulo, ambito, palabrasClave, instruccionActuacion, plantillaRedaccion, ...adjuntoFields } : o);
         state.editingOrdenId = null;
       } else {
-        state.ordenes.unshift({ id: `os-${Date.now()}`, numero, titulo, ambito, palabrasClave, instruccionActuacion, plantillaRedaccion, activa: true, fechaSubida: new Date().toLocaleDateString('es-ES') });
+        state.ordenes.unshift({ id: `os-${Date.now()}`, numero, titulo, ambito, palabrasClave, instruccionActuacion, plantillaRedaccion, ...adjuntoFields, activa: true, fechaSubida: new Date().toLocaleDateString('es-ES') });
       }
+      state.ordenAdjuntoNombre = '';
+      state.ordenAdjuntoTipo = '';
+      state.ordenAdjuntoDataUrl = '';
       saveStorage(STORAGE_KEYS.ORDENES, state.ordenes);
       markUnsynced();
       renderApp();
     }
-    function startEditOrden(id) { state.editingOrdenId = id; renderApp(); }
+    function startEditOrden(id) {
+      const o = state.ordenes.find((x) => x.id === id);
+      state.editingOrdenId = id;
+      state.ordenAdjuntoNombre = o?.adjuntoNombre || '';
+      state.ordenAdjuntoTipo = o?.adjuntoTipo || '';
+      state.ordenAdjuntoDataUrl = o?.adjuntoDataUrl || '';
+      renderApp();
+    }
     function deleteOrden(id) { state.ordenes = state.ordenes.filter((o) => o.id !== id); saveStorage(STORAGE_KEYS.ORDENES, state.ordenes); markUnsynced(); renderApp(); }
 
     function handleSkillSubmit(e) {
@@ -1538,6 +1556,15 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
                   <p class="text-slate-300">${esc(a.analisis.encuadreJuridico.resumen)}</p>
                 </div>
 
+                ${(a.analisis.ordenesAplicadas || []).length ? `
+                  <div class="p-3 rounded-xl bg-blue-950/60 border border-blue-500/50 space-y-1.5 text-xs">
+                    <p class="font-bold text-blue-300 uppercase">Órdenes de Servicio Aplicables (${a.analisis.ordenesAplicadas.length})</p>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${a.analisis.ordenesAplicadas.map((os) => `<span class="px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">${esc(os.numero)}: ${esc(os.titulo)}${os.adjuntoNombre ? ` 📎 ${esc(os.adjuntoNombre)}` : ''}</span>`).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+
                 <div class="p-3.5 rounded-xl border text-xs ${a.analisis.detencion.nivel === 'detencion' ? 'bg-red-950/70 border-red-500/70 text-red-100' : 'bg-emerald-950/60 border-emerald-500/60 text-emerald-100'}">
                   <p class="font-extrabold">${esc(a.analisis.detencion.estado)}</p>
                   <p class="mt-1 opacity-90">${esc(a.analisis.detencion.fundamentoLegal)}</p>
@@ -1605,9 +1632,16 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
           <input id="os-kw" value="${esc(e?.palabrasClave||'')}" placeholder="Palabras clave (separadas por comas)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/>
           <textarea id="os-act" required rows="3" placeholder="Instrucción de actuación *" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white">${esc(e?.instruccionActuacion||'')}</textarea>
           <textarea id="os-red" rows="2" placeholder="Texto para minutas/actas" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white">${esc(e?.plantillaRedaccion||'')}</textarea>
+          <div class="space-y-1.5">
+            <label class="block w-full py-2.5 px-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-dashed border-amber-500/60 text-center text-xs font-bold text-amber-300 cursor-pointer">
+              📎 Adjuntar PDF / DOC / DOCX / TXT
+              <input type="file" accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="handleOrdenFileSelect(event)" class="hidden"/>
+            </label>
+            ${state.ordenAdjuntoNombre ? `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px]"><span class="text-emerald-300 truncate">📎 ${esc(state.ordenAdjuntoNombre)}</span><button type="button" onclick="clearOrdenAdjunto()" class="text-slate-400 hover:text-red-400 font-bold">Quitar</button></div>` : ''}
+          </div>
           <div class="flex gap-2">
             <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold">${e ? 'Guardar Cambios' : 'Guardar Orden'}</button>
-            ${e ? `<button type="button" onclick="state.editingOrdenId=null;renderApp()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm">Cancelar</button>` : ''}
+            ${e ? `<button type="button" onclick="state.editingOrdenId=null;clearOrdenAdjunto()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm">Cancelar</button>` : ''}
           </div>
         </form>
         <div class="lg:col-span-7 space-y-3">
@@ -1622,6 +1656,7 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
               </div>
               <h3 class="text-sm font-bold text-white">${esc(o.titulo)}</h3>
               <p class="text-xs text-slate-300">${esc(o.instruccionActuacion)}</p>
+              ${o.adjuntoNombre ? `<button type="button" onclick="downloadOrdenAdjunto('${o.id}')" class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-emerald-300 hover:border-emerald-500 font-semibold">📎 ${esc(o.adjuntoNombre)}${o.adjuntoDataUrl ? ' (Descargar)' : ' (Referencia)'}</button>` : ''}
             </div>`).join('')}
         </div>
       </div>`;
