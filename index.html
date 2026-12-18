@@ -1390,6 +1390,9 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
         { kws: ['permiso', 'extranjero', 'canje', 'carnet', 'comunitario', 'internacional', 'matrícula extranjera', 'matricula extranjera', 'itv extranjera'], target: ['permiso', 'extranjero', 'canje', 'dgt'] },
       ];
       const relatoTokens = t
+        .replace(/[^a-záéíóúüñ0-9\s]/gi, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length >= 4);
       // Seleccionar por similitud SOLO los Criterios activos más relevantes (NO aplicar todos)
       const criteriosAplicables = state.skills
         .filter((s) => s.activa)
