@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T15:21:52.103Z",
+  "updatedAt": "2026-12-18T09:46:24.065Z",
   "profile": {
     "nombre": "Carlos",
     "tip": "28148724",
@@ -64,5 +64,658 @@
       "fechaSubida": "01/01/2026"
     }
   ],
-  "history": []
+  "history": [
+    {
+      "id": "int-1797586795562",
+      "fecha": "18/12/2026, 10:39",
+      "relato": "Intervención policial con arma blanca, objeto contundente, arma de aire comprimido o arma prohibida en vía pública.",
+      "analisis": {
+        "checklistGroup": "armas",
+        "tituloCorto": "Intervención Genérica / Sin Calificación Automática Específica",
+        "encuadreJuridico": {
+          "tipo": "VALORACIÓN POLICIAL IN SITU",
+          "normativa": "Precise los hechos o seleccione uno de los 11 bloques de Checklist inferior para aplicar la normativa exacta.",
+          "resumen": "El relato introducido no coincide automáticamente con un supuesto tasado. Puede utilizar los 11 Supuestos Rápidos con Checklist para redactar con precisión el encuadre jurídico y los documentos."
+        },
+        "detencion": {
+          "estado": "NO PROCEDE DETENCIÓN (VALORAR IN SITU)",
+          "nivel": "valorar",
+          "fundamentoLegal": "Aplicar Arts. 490 y 492 LECrim únicamente si existen indicios racionales de delito menos grave o grave.",
+          "garantias": "Identificación proporcional (Art. 16 LOPSC) y constatación objetiva."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "Por determinar según los hechos concretos",
+          "precepto": "Marque los supuestos aplicables en el Checklist.",
+          "detalle": "Las minutas y boletines son totalmente editables."
+        },
+        "protocolo": [
+          "Asegurar la zona e identificar a las personas implicadas.",
+          "Recabar todos los datos objetivos y testigos presentes.",
+          "Seleccionar el bloque de Checklist correspondiente para añadir la infracción o delito exacto."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:39\n\nASUNTO: MINUTA DE INTERVENCIÓN\n\n1. HECHOS:\nIntervención policial con arma blanca, objeto contundente, arma de aire comprimido o arma prohibida en vía pública.\n\n2. ACTUACIÓN:\n[Completar actuación policial y resultado].\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "NO PROCEDE COMPARECENCIA PENAL (SALVO CONCURRIR DELITO).",
+          "denuncia": "[Complete o seleccione un supuesto en el Checklist para generar el Boletín / Acta.]"
+        }
+      }
+    },
+    {
+      "id": "int-1797586374192",
+      "fecha": "18/12/2026, 10:32",
+      "relato": "Inspección y control de Perro Potencialmente Peligroso (PPP) en vía pública o parque de Torrejón de Ardoz.",
+      "analisis": {
+        "checklistGroup": "ppp",
+        "tituloCorto": "Intervención Genérica / Sin Calificación Automática Específica",
+        "encuadreJuridico": {
+          "tipo": "VALORACIÓN POLICIAL IN SITU",
+          "normativa": "Precise los hechos o seleccione uno de los 11 bloques de Checklist inferior para aplicar la normativa exacta.",
+          "resumen": "El relato introducido no coincide automáticamente con un supuesto tasado. Puede utilizar los 11 Supuestos Rápidos con Checklist para redactar con precisión el encuadre jurídico y los documentos."
+        },
+        "detencion": {
+          "estado": "NO PROCEDE DETENCIÓN (VALORAR IN SITU)",
+          "nivel": "valorar",
+          "fundamentoLegal": "Aplicar Arts. 490 y 492 LECrim únicamente si existen indicios racionales de delito menos grave o grave.",
+          "garantias": "Identificación proporcional (Art. 16 LOPSC) y constatación objetiva."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "Por determinar según los hechos concretos",
+          "precepto": "Marque los supuestos aplicables en el Checklist.",
+          "detalle": "Las minutas y boletines son totalmente editables."
+        },
+        "protocolo": [
+          "Asegurar la zona e identificar a las personas implicadas.",
+          "Recabar todos los datos objetivos y testigos presentes.",
+          "Seleccionar el bloque de Checklist correspondiente para añadir la infracción o delito exacto."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:32\n\nASUNTO: MINUTA DE INTERVENCIÓN\n\n1. HECHOS:\nInspección y control de Perro Potencialmente Peligroso (PPP) en vía pública o parque de Torrejón de Ardoz.\n\n2. ACTUACIÓN:\n[Completar actuación policial y resultado].\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "NO PROCEDE COMPARECENCIA PENAL (SALVO CONCURRIR DELITO).",
+          "denuncia": "[Complete o seleccione un supuesto en el Checklist para generar el Boletín / Acta.]"
+        }
+      }
+    },
+    {
+      "id": "int-1797586338222",
+      "fecha": "18/12/2026, 10:32",
+      "relato": "Intervención policial con arma blanca, objeto contundente, arma de aire comprimido o arma prohibida en vía pública.",
+      "analisis": {
+        "checklistGroup": "armas",
+        "tituloCorto": "Intervención Genérica / Sin Calificación Automática Específica",
+        "encuadreJuridico": {
+          "tipo": "VALORACIÓN POLICIAL IN SITU",
+          "normativa": "Precise los hechos o seleccione uno de los 11 bloques de Checklist inferior para aplicar la normativa exacta.",
+          "resumen": "El relato introducido no coincide automáticamente con un supuesto tasado. Puede utilizar los 11 Supuestos Rápidos con Checklist para redactar con precisión el encuadre jurídico y los documentos."
+        },
+        "detencion": {
+          "estado": "NO PROCEDE DETENCIÓN (VALORAR IN SITU)",
+          "nivel": "valorar",
+          "fundamentoLegal": "Aplicar Arts. 490 y 492 LECrim únicamente si existen indicios racionales de delito menos grave o grave.",
+          "garantias": "Identificación proporcional (Art. 16 LOPSC) y constatación objetiva."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "Por determinar según los hechos concretos",
+          "precepto": "Marque los supuestos aplicables en el Checklist.",
+          "detalle": "Las minutas y boletines son totalmente editables."
+        },
+        "protocolo": [
+          "Asegurar la zona e identificar a las personas implicadas.",
+          "Recabar todos los datos objetivos y testigos presentes.",
+          "Seleccionar el bloque de Checklist correspondiente para añadir la infracción o delito exacto."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:32\n\nASUNTO: MINUTA DE INTERVENCIÓN\n\n1. HECHOS:\nIntervención policial con arma blanca, objeto contundente, arma de aire comprimido o arma prohibida en vía pública.\n\n2. ACTUACIÓN:\n[Completar actuación policial y resultado].\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "NO PROCEDE COMPARECENCIA PENAL (SALVO CONCURRIR DELITO).",
+          "denuncia": "[Complete o seleccione un supuesto en el Checklist para generar el Boletín / Acta.]"
+        }
+      }
+    },
+    {
+      "id": "int-1797586199327",
+      "fecha": "18/12/2026, 10:29",
+      "relato": "Intervención relacionada con sustancias estupefacientes (tenencia, consumo o presunto tráfico) en Torrejón de Ardoz.",
+      "analisis": {
+        "checklistGroup": "drogas",
+        "tituloCorto": "Presunto Ilícito Penal (Detención Obligatoria)",
+        "encuadreJuridico": {
+          "tipo": "ILÍCITO PENAL (DELITO MENOS GRAVE / GRAVE)",
+          "normativa": "Código Penal vigente (Arts. 563, 570 ter, 368, 550, 237–242 CP) y LECrim.",
+          "resumen": "Los hechos descritos presentan indicios racionales de delito público perseguible de oficio con obligación de detención."
+        },
+        "detencion": {
+          "estado": "PROCEDE DETENCIÓN OBLIGATORIA",
+          "nivel": "detencion",
+          "fundamentoLegal": "Detención conforme al Art. 492 LECrim por indicios racionales de delito (Art. 563 CP Armas Prohibidas / Art. 570 ter CP Grupo Criminal / Art. 368 CP Tráfico Drogas / Art. 550 CP Atentado / Arts. 237–242 CP Robo).",
+          "garantias": "Lectura de derechos del Art. 520.2 LECrim. Si es menor (14–17 años), protocolo LORPM 5/2000 (Fiscalía de Menores y padres/tutores)."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "No procede respecto al delito penal (sí actas LOPSC a acompañantes no penales)",
+          "precepto": "Primacía penal",
+          "detalle": "Asegurar efectos y cadena de custodia."
+        },
+        "protocolo": [
+          "Asegurar la zona y realizar cacheo superficial de seguridad (Art. 20 LOPSC).",
+          "Intervenir efectos/armas preservando la cadena de custodia.",
+          "Proceder a la detención e informar de los derechos del Art. 520.2 LECrim.",
+          "Trasladar detenido y efectos a Comisaría Local del Cuerpo Nacional de Policía de Torrejón de Ardoz (C/ Hilados, 15)."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:29\n\nASUNTO: MINUTA POR INTERVENCIÓN CON DETENIDO\n\n1. HECHOS:\nIntervención relacionada con sustancias estupefacientes (tenencia, consumo o presunto tráfico) en Torrejón de Ardoz.\n\n2. ACTUACIÓN:\nSe procede a la detención, aseguramiento de efectos, lectura de derechos (Art. 520.2 LECrim) y traslado a Comisaría Local del Cuerpo Nacional de Policía de Torrejón de Ardoz (C/ Hilados, 15).\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "COMPARECENCIA DE FUERZA ACTUANTE CON DETENIDO\n\n===================================================================\nMOTIVO DE LA DETENCIÓN Y ENCUADRE JURÍDICO:\nDetención conforme al Art. 492 LECrim por indicios racionales de delito (Art. 563 CP Armas Prohibidas / Art. 570 ter CP Grupo Criminal / Art. 368 CP Tráfico Drogas / Art. 550 CP Atentado / Arts. 237–242 CP Robo).\n===================================================================\n\nEn Comisaría Local del Cuerpo Nacional de Policía de Torrejón de Ardoz (C/ Hilados, 15), siendo las ____ horas del día 18/12/2026, ante el Instructor y Secretario del atestado, COMPARECEN los Agentes de la Policía Local de Torrejón de Ardoz con carnés profesionales 28148724 y 28148723, pertenecientes a Unidad de Atestados, y MANIFIESTAN:\n\nPRIMERO.- Que hallándose de servicio en el indicativo ITE 1 / TURNO NOCHE, intervinieron en los siguientes hechos:\nIntervención relacionada con sustancias estupefacientes (tenencia, consumo o presunto tráfico) en Torrejón de Ardoz.\n\nSEGUNDO.- Que se aseguraron los efectos intervenidos y se procedió a la detención de la persona presuntamente responsable.\n\nQue la persona detenida fue informada de forma inmediata y comprensible de los hechos que se le imputan y de los derechos que le asisten conforme al artículo 520.2 de la Ley de Enjuiciamiento Criminal.\n\nLeída la presente, se ratifican y firman.",
+          "denuncia": "NO PROCEDE BOLETÍN ADMINISTRATIVO SOBRE EL HECHO PENAL."
+        }
+      }
+    },
+    {
+      "id": "int-1797585354780",
+      "fecha": "18/12/2026, 10:15",
+      "relato": "Interceptación de Vehículo de Movilidad Personal (patinete eléctrico VMP) en Torrejón de Ardoz.",
+      "analisis": {
+        "checklistGroup": "vmp",
+        "tituloCorto": "Intervención Genérica / Sin Calificación Automática Específica",
+        "encuadreJuridico": {
+          "tipo": "VALORACIÓN POLICIAL IN SITU",
+          "normativa": "Precise los hechos o seleccione uno de los 11 bloques de Checklist inferior para aplicar la normativa exacta.",
+          "resumen": "El relato introducido no coincide automáticamente con un supuesto tasado. Puede utilizar los 11 Supuestos Rápidos con Checklist para redactar con precisión el encuadre jurídico y los documentos."
+        },
+        "detencion": {
+          "estado": "NO PROCEDE DETENCIÓN (VALORAR IN SITU)",
+          "nivel": "valorar",
+          "fundamentoLegal": "Aplicar Arts. 490 y 492 LECrim únicamente si existen indicios racionales de delito menos grave o grave.",
+          "garantias": "Identificación proporcional (Art. 16 LOPSC) y constatación objetiva."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "Por determinar según los hechos concretos",
+          "precepto": "Marque los supuestos aplicables en el Checklist.",
+          "detalle": "Las minutas y boletines son totalmente editables."
+        },
+        "protocolo": [
+          "Asegurar la zona e identificar a las personas implicadas.",
+          "Recabar todos los datos objetivos y testigos presentes.",
+          "Seleccionar el bloque de Checklist correspondiente para añadir la infracción o delito exacto."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:15\n\nASUNTO: MINUTA DE INTERVENCIÓN\n\n1. HECHOS:\nInterceptación de Vehículo de Movilidad Personal (patinete eléctrico VMP) en Torrejón de Ardoz.\n\n2. ACTUACIÓN:\n[Completar actuación policial y resultado].\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "NO PROCEDE COMPARECENCIA PENAL (SALVO CONCURRIR DELITO).",
+          "denuncia": "[Complete o seleccione un supuesto en el Checklist para generar el Boletín / Acta.]"
+        }
+      }
+    },
+    {
+      "id": "int-1797585329250",
+      "fecha": "18/12/2026, 10:15",
+      "relato": "Requerimiento vecinal por molestias en domicilio particular de Torrejón de Ardoz.",
+      "analisis": {
+        "checklistGroup": "molestias",
+        "tituloCorto": "Intervención Genérica / Sin Calificación Automática Específica",
+        "encuadreJuridico": {
+          "tipo": "VALORACIÓN POLICIAL IN SITU",
+          "normativa": "Precise los hechos o seleccione uno de los 11 bloques de Checklist inferior para aplicar la normativa exacta.",
+          "resumen": "El relato introducido no coincide automáticamente con un supuesto tasado. Puede utilizar los 11 Supuestos Rápidos con Checklist para redactar con precisión el encuadre jurídico y los documentos."
+        },
+        "detencion": {
+          "estado": "NO PROCEDE DETENCIÓN (VALORAR IN SITU)",
+          "nivel": "valorar",
+          "fundamentoLegal": "Aplicar Arts. 490 y 492 LECrim únicamente si existen indicios racionales de delito menos grave o grave.",
+          "garantias": "Identificación proporcional (Art. 16 LOPSC) y constatación objetiva."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "Por determinar según los hechos concretos",
+          "precepto": "Marque los supuestos aplicables en el Checklist.",
+          "detalle": "Las minutas y boletines son totalmente editables."
+        },
+        "protocolo": [
+          "Asegurar la zona e identificar a las personas implicadas.",
+          "Recabar todos los datos objetivos y testigos presentes.",
+          "Seleccionar el bloque de Checklist correspondiente para añadir la infracción o delito exacto."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:15\n\nASUNTO: MINUTA DE INTERVENCIÓN\n\n1. HECHOS:\nRequerimiento vecinal por molestias en domicilio particular de Torrejón de Ardoz.\n\n2. ACTUACIÓN:\n[Completar actuación policial y resultado].\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "NO PROCEDE COMPARECENCIA PENAL (SALVO CONCURRIR DELITO).",
+          "denuncia": "[Complete o seleccione un supuesto en el Checklist para generar el Boletín / Acta.]"
+        }
+      }
+    },
+    {
+      "id": "int-1797585323092",
+      "fecha": "18/12/2026, 10:15",
+      "relato": "Intervención policial por sustracción de efectos (hurto o robo) en establecimiento o vía pública de Torrejón de Ardoz.",
+      "analisis": {
+        "checklistGroup": "robos",
+        "tituloCorto": "Presunto Ilícito Penal (Detención Obligatoria)",
+        "encuadreJuridico": {
+          "tipo": "ILÍCITO PENAL (DELITO MENOS GRAVE / GRAVE)",
+          "normativa": "Código Penal vigente (Arts. 563, 570 ter, 368, 550, 237–242 CP) y LECrim.",
+          "resumen": "Los hechos descritos presentan indicios racionales de delito público perseguible de oficio con obligación de detención."
+        },
+        "detencion": {
+          "estado": "PROCEDE DETENCIÓN OBLIGATORIA",
+          "nivel": "detencion",
+          "fundamentoLegal": "Detención conforme al Art. 492 LECrim por indicios racionales de delito (Art. 563 CP Armas Prohibidas / Art. 570 ter CP Grupo Criminal / Art. 368 CP Tráfico Drogas / Art. 550 CP Atentado / Arts. 237–242 CP Robo).",
+          "garantias": "Lectura de derechos del Art. 520.2 LECrim. Si es menor (14–17 años), protocolo LORPM 5/2000 (Fiscalía de Menores y padres/tutores)."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "No procede respecto al delito penal (sí actas LOPSC a acompañantes no penales)",
+          "precepto": "Primacía penal",
+          "detalle": "Asegurar efectos y cadena de custodia."
+        },
+        "protocolo": [
+          "Asegurar la zona y realizar cacheo superficial de seguridad (Art. 20 LOPSC).",
+          "Intervenir efectos/armas preservando la cadena de custodia.",
+          "Proceder a la detención e informar de los derechos del Art. 520.2 LECrim.",
+          "Trasladar detenido y efectos a Comisaría Local del Cuerpo Nacional de Policía de Torrejón de Ardoz (C/ Hilados, 15)."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:15\n\nASUNTO: MINUTA POR INTERVENCIÓN CON DETENIDO\n\n1. HECHOS:\nIntervención policial por sustracción de efectos (hurto o robo) en establecimiento o vía pública de Torrejón de Ardoz.\n\n2. ACTUACIÓN:\nSe procede a la detención, aseguramiento de efectos, lectura de derechos (Art. 520.2 LECrim) y traslado a Comisaría Local del Cuerpo Nacional de Policía de Torrejón de Ardoz (C/ Hilados, 15).\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "COMPARECENCIA DE FUERZA ACTUANTE CON DETENIDO\n\n===================================================================\nMOTIVO DE LA DETENCIÓN Y ENCUADRE JURÍDICO:\nDetención conforme al Art. 492 LECrim por indicios racionales de delito (Art. 563 CP Armas Prohibidas / Art. 570 ter CP Grupo Criminal / Art. 368 CP Tráfico Drogas / Art. 550 CP Atentado / Arts. 237–242 CP Robo).\n===================================================================\n\nEn Comisaría Local del Cuerpo Nacional de Policía de Torrejón de Ardoz (C/ Hilados, 15), siendo las ____ horas del día 18/12/2026, ante el Instructor y Secretario del atestado, COMPARECEN los Agentes de la Policía Local de Torrejón de Ardoz con carnés profesionales 28148724 y 28148723, pertenecientes a Unidad de Atestados, y MANIFIESTAN:\n\nPRIMERO.- Que hallándose de servicio en el indicativo ITE 1 / TURNO NOCHE, intervinieron en los siguientes hechos:\nIntervención policial por sustracción de efectos (hurto o robo) en establecimiento o vía pública de Torrejón de Ardoz.\n\nSEGUNDO.- Que se aseguraron los efectos intervenidos y se procedió a la detención de la persona presuntamente responsable.\n\nQue la persona detenida fue informada de forma inmediata y comprensible de los hechos que se le imputan y de los derechos que le asisten conforme al artículo 520.2 de la Ley de Enjuiciamiento Criminal.\n\nLeída la presente, se ratifican y firman.",
+          "denuncia": "NO PROCEDE BOLETÍN ADMINISTRATIVO SOBRE EL HECHO PENAL."
+        }
+      }
+    },
+    {
+      "id": "int-1797585314287",
+      "fecha": "18/12/2026, 10:15",
+      "relato": "Intervención policial por episodio de violencia en el ámbito de la pareja o familiar en domicilio de Torrejón de Ardoz.",
+      "analisis": {
+        "checklistGroup": "viogen",
+        "tituloCorto": "Intervención Genérica / Sin Calificación Automática Específica",
+        "encuadreJuridico": {
+          "tipo": "VALORACIÓN POLICIAL IN SITU",
+          "normativa": "Precise los hechos o seleccione uno de los 11 bloques de Checklist inferior para aplicar la normativa exacta.",
+          "resumen": "El relato introducido no coincide automáticamente con un supuesto tasado. Puede utilizar los 11 Supuestos Rápidos con Checklist para redactar con precisión el encuadre jurídico y los documentos."
+        },
+        "detencion": {
+          "estado": "NO PROCEDE DETENCIÓN (VALORAR IN SITU)",
+          "nivel": "valorar",
+          "fundamentoLegal": "Aplicar Arts. 490 y 492 LECrim únicamente si existen indicios racionales de delito menos grave o grave.",
+          "garantias": "Identificación proporcional (Art. 16 LOPSC) y constatación objetiva."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "Por determinar según los hechos concretos",
+          "precepto": "Marque los supuestos aplicables en el Checklist.",
+          "detalle": "Las minutas y boletines son totalmente editables."
+        },
+        "protocolo": [
+          "Asegurar la zona e identificar a las personas implicadas.",
+          "Recabar todos los datos objetivos y testigos presentes.",
+          "Seleccionar el bloque de Checklist correspondiente para añadir la infracción o delito exacto."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:15\n\nASUNTO: MINUTA DE INTERVENCIÓN\n\n1. HECHOS:\nIntervención policial por episodio de violencia en el ámbito de la pareja o familiar en domicilio de Torrejón de Ardoz.\n\n2. ACTUACIÓN:\n[Completar actuación policial y resultado].\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "NO PROCEDE COMPARECENCIA PENAL (SALVO CONCURRIR DELITO).",
+          "denuncia": "[Complete o seleccione un supuesto en el Checklist para generar el Boletín / Acta.]"
+        }
+      }
+    },
+    {
+      "id": "int-1797585308481",
+      "fecha": "18/12/2026, 10:15",
+      "relato": "Identificación de grupo de jóvenes con estética o simbología asociada a bandas juveniles violentas en Torrejón de Ardoz.",
+      "analisis": {
+        "checklistGroup": "bandas",
+        "tituloCorto": "Presunto Ilícito Penal (Detención Obligatoria)",
+        "encuadreJuridico": {
+          "tipo": "ILÍCITO PENAL (DELITO MENOS GRAVE / GRAVE)",
+          "normativa": "Código Penal vigente (Arts. 563, 570 ter, 368, 550, 237–242 CP) y LECrim.",
+          "resumen": "Los hechos descritos presentan indicios racionales de delito público perseguible de oficio con obligación de detención."
+        },
+        "detencion": {
+          "estado": "PROCEDE DETENCIÓN OBLIGATORIA",
+          "nivel": "detencion",
+          "fundamentoLegal": "Detención conforme al Art. 492 LECrim por indicios racionales de delito (Art. 563 CP Armas Prohibidas / Art. 570 ter CP Grupo Criminal / Art. 368 CP Tráfico Drogas / Art. 550 CP Atentado / Arts. 237–242 CP Robo).",
+          "garantias": "Lectura de derechos del Art. 520.2 LECrim. Si es menor (14–17 años), protocolo LORPM 5/2000 (Fiscalía de Menores y padres/tutores)."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "No procede respecto al delito penal (sí actas LOPSC a acompañantes no penales)",
+          "precepto": "Primacía penal",
+          "detalle": "Asegurar efectos y cadena de custodia."
+        },
+        "protocolo": [
+          "Asegurar la zona y realizar cacheo superficial de seguridad (Art. 20 LOPSC).",
+          "Intervenir efectos/armas preservando la cadena de custodia.",
+          "Proceder a la detención e informar de los derechos del Art. 520.2 LECrim.",
+          "Trasladar detenido y efectos a Comisaría Local del Cuerpo Nacional de Policía de Torrejón de Ardoz (C/ Hilados, 15)."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:15\n\nASUNTO: MINUTA POR INTERVENCIÓN CON DETENIDO\n\n1. HECHOS:\nIdentificación de grupo de jóvenes con estética o simbología asociada a bandas juveniles violentas en Torrejón de Ardoz.\n\n2. ACTUACIÓN:\nSe procede a la detención, aseguramiento de efectos, lectura de derechos (Art. 520.2 LECrim) y traslado a Comisaría Local del Cuerpo Nacional de Policía de Torrejón de Ardoz (C/ Hilados, 15).\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "COMPARECENCIA DE FUERZA ACTUANTE CON DETENIDO\n\n===================================================================\nMOTIVO DE LA DETENCIÓN Y ENCUADRE JURÍDICO:\nDetención conforme al Art. 492 LECrim por indicios racionales de delito (Art. 563 CP Armas Prohibidas / Art. 570 ter CP Grupo Criminal / Art. 368 CP Tráfico Drogas / Art. 550 CP Atentado / Arts. 237–242 CP Robo).\n===================================================================\n\nEn Comisaría Local del Cuerpo Nacional de Policía de Torrejón de Ardoz (C/ Hilados, 15), siendo las ____ horas del día 18/12/2026, ante el Instructor y Secretario del atestado, COMPARECEN los Agentes de la Policía Local de Torrejón de Ardoz con carnés profesionales 28148724 y 28148723, pertenecientes a Unidad de Atestados, y MANIFIESTAN:\n\nPRIMERO.- Que hallándose de servicio en el indicativo ITE 1 / TURNO NOCHE, intervinieron en los siguientes hechos:\nIdentificación de grupo de jóvenes con estética o simbología asociada a bandas juveniles violentas en Torrejón de Ardoz.\n\nSEGUNDO.- Que se aseguraron los efectos intervenidos y se procedió a la detención de la persona presuntamente responsable.\n\nQue la persona detenida fue informada de forma inmediata y comprensible de los hechos que se le imputan y de los derechos que le asisten conforme al artículo 520.2 de la Ley de Enjuiciamiento Criminal.\n\nLeída la presente, se ratifican y firman.",
+          "denuncia": "NO PROCEDE BOLETÍN ADMINISTRATIVO SOBRE EL HECHO PENAL."
+        }
+      }
+    },
+    {
+      "id": "int-1797585303020",
+      "fecha": "18/12/2026, 10:15",
+      "relato": "Intervención por negativa a identificarse, desobediencia, resistencia o acometimiento a agentes de la autoridad.",
+      "analisis": {
+        "checklistGroup": "atentado",
+        "tituloCorto": "Intervención Genérica / Sin Calificación Automática Específica",
+        "encuadreJuridico": {
+          "tipo": "VALORACIÓN POLICIAL IN SITU",
+          "normativa": "Precise los hechos o seleccione uno de los 11 bloques de Checklist inferior para aplicar la normativa exacta.",
+          "resumen": "El relato introducido no coincide automáticamente con un supuesto tasado. Puede utilizar los 11 Supuestos Rápidos con Checklist para redactar con precisión el encuadre jurídico y los documentos."
+        },
+        "detencion": {
+          "estado": "NO PROCEDE DETENCIÓN (VALORAR IN SITU)",
+          "nivel": "valorar",
+          "fundamentoLegal": "Aplicar Arts. 490 y 492 LECrim únicamente si existen indicios racionales de delito menos grave o grave.",
+          "garantias": "Identificación proporcional (Art. 16 LOPSC) y constatación objetiva."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "Por determinar según los hechos concretos",
+          "precepto": "Marque los supuestos aplicables en el Checklist.",
+          "detalle": "Las minutas y boletines son totalmente editables."
+        },
+        "protocolo": [
+          "Asegurar la zona e identificar a las personas implicadas.",
+          "Recabar todos los datos objetivos y testigos presentes.",
+          "Seleccionar el bloque de Checklist correspondiente para añadir la infracción o delito exacto."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:15\n\nASUNTO: MINUTA DE INTERVENCIÓN\n\n1. HECHOS:\nIntervención por negativa a identificarse, desobediencia, resistencia o acometimiento a agentes de la autoridad.\n\n2. ACTUACIÓN:\n[Completar actuación policial y resultado].\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "NO PROCEDE COMPARECENCIA PENAL (SALVO CONCURRIR DELITO).",
+          "denuncia": "[Complete o seleccione un supuesto en el Checklist para generar el Boletín / Acta.]"
+        }
+      }
+    },
+    {
+      "id": "int-1797585291051",
+      "fecha": "18/12/2026, 10:14",
+      "relato": "Interceptación de Vehículo de Movilidad Personal (patinete eléctrico VMP) en Torrejón de Ardoz.",
+      "analisis": {
+        "checklistGroup": "vmp",
+        "tituloCorto": "Intervención Genérica / Sin Calificación Automática Específica",
+        "encuadreJuridico": {
+          "tipo": "VALORACIÓN POLICIAL IN SITU",
+          "normativa": "Precise los hechos o seleccione uno de los 11 bloques de Checklist inferior para aplicar la normativa exacta.",
+          "resumen": "El relato introducido no coincide automáticamente con un supuesto tasado. Puede utilizar los 11 Supuestos Rápidos con Checklist para redactar con precisión el encuadre jurídico y los documentos."
+        },
+        "detencion": {
+          "estado": "NO PROCEDE DETENCIÓN (VALORAR IN SITU)",
+          "nivel": "valorar",
+          "fundamentoLegal": "Aplicar Arts. 490 y 492 LECrim únicamente si existen indicios racionales de delito menos grave o grave.",
+          "garantias": "Identificación proporcional (Art. 16 LOPSC) y constatación objetiva."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "Por determinar según los hechos concretos",
+          "precepto": "Marque los supuestos aplicables en el Checklist.",
+          "detalle": "Las minutas y boletines son totalmente editables."
+        },
+        "protocolo": [
+          "Asegurar la zona e identificar a las personas implicadas.",
+          "Recabar todos los datos objetivos y testigos presentes.",
+          "Seleccionar el bloque de Checklist correspondiente para añadir la infracción o delito exacto."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:14\n\nASUNTO: MINUTA DE INTERVENCIÓN\n\n1. HECHOS:\nInterceptación de Vehículo de Movilidad Personal (patinete eléctrico VMP) en Torrejón de Ardoz.\n\n2. ACTUACIÓN:\n[Completar actuación policial y resultado].\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "NO PROCEDE COMPARECENCIA PENAL (SALVO CONCURRIR DELITO).",
+          "denuncia": "[Complete o seleccione un supuesto en el Checklist para generar el Boletín / Acta.]"
+        }
+      }
+    },
+    {
+      "id": "int-1797585290271",
+      "fecha": "18/12/2026, 10:14",
+      "relato": "Intervención relacionada con animal doméstico o de compañía en Torrejón de Ardoz.",
+      "analisis": {
+        "checklistGroup": "animales",
+        "tituloCorto": "Intervención Genérica / Sin Calificación Automática Específica",
+        "encuadreJuridico": {
+          "tipo": "VALORACIÓN POLICIAL IN SITU",
+          "normativa": "Precise los hechos o seleccione uno de los 11 bloques de Checklist inferior para aplicar la normativa exacta.",
+          "resumen": "El relato introducido no coincide automáticamente con un supuesto tasado. Puede utilizar los 11 Supuestos Rápidos con Checklist para redactar con precisión el encuadre jurídico y los documentos."
+        },
+        "detencion": {
+          "estado": "NO PROCEDE DETENCIÓN (VALORAR IN SITU)",
+          "nivel": "valorar",
+          "fundamentoLegal": "Aplicar Arts. 490 y 492 LECrim únicamente si existen indicios racionales de delito menos grave o grave.",
+          "garantias": "Identificación proporcional (Art. 16 LOPSC) y constatación objetiva."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "Por determinar según los hechos concretos",
+          "precepto": "Marque los supuestos aplicables en el Checklist.",
+          "detalle": "Las minutas y boletines son totalmente editables."
+        },
+        "protocolo": [
+          "Asegurar la zona e identificar a las personas implicadas.",
+          "Recabar todos los datos objetivos y testigos presentes.",
+          "Seleccionar el bloque de Checklist correspondiente para añadir la infracción o delito exacto."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:14\n\nASUNTO: MINUTA DE INTERVENCIÓN\n\n1. HECHOS:\nIntervención relacionada con animal doméstico o de compañía en Torrejón de Ardoz.\n\n2. ACTUACIÓN:\n[Completar actuación policial y resultado].\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "NO PROCEDE COMPARECENCIA PENAL (SALVO CONCURRIR DELITO).",
+          "denuncia": "[Complete o seleccione un supuesto en el Checklist para generar el Boletín / Acta.]"
+        }
+      }
+    },
+    {
+      "id": "int-1797585289025",
+      "fecha": "18/12/2026, 10:14",
+      "relato": "Inspección y control de Perro Potencialmente Peligroso (PPP) en vía pública o parque de Torrejón de Ardoz.",
+      "analisis": {
+        "checklistGroup": "ppp",
+        "tituloCorto": "Intervención Genérica / Sin Calificación Automática Específica",
+        "encuadreJuridico": {
+          "tipo": "VALORACIÓN POLICIAL IN SITU",
+          "normativa": "Precise los hechos o seleccione uno de los 11 bloques de Checklist inferior para aplicar la normativa exacta.",
+          "resumen": "El relato introducido no coincide automáticamente con un supuesto tasado. Puede utilizar los 11 Supuestos Rápidos con Checklist para redactar con precisión el encuadre jurídico y los documentos."
+        },
+        "detencion": {
+          "estado": "NO PROCEDE DETENCIÓN (VALORAR IN SITU)",
+          "nivel": "valorar",
+          "fundamentoLegal": "Aplicar Arts. 490 y 492 LECrim únicamente si existen indicios racionales de delito menos grave o grave.",
+          "garantias": "Identificación proporcional (Art. 16 LOPSC) y constatación objetiva."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "Por determinar según los hechos concretos",
+          "precepto": "Marque los supuestos aplicables en el Checklist.",
+          "detalle": "Las minutas y boletines son totalmente editables."
+        },
+        "protocolo": [
+          "Asegurar la zona e identificar a las personas implicadas.",
+          "Recabar todos los datos objetivos y testigos presentes.",
+          "Seleccionar el bloque de Checklist correspondiente para añadir la infracción o delito exacto."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:14\n\nASUNTO: MINUTA DE INTERVENCIÓN\n\n1. HECHOS:\nInspección y control de Perro Potencialmente Peligroso (PPP) en vía pública o parque de Torrejón de Ardoz.\n\n2. ACTUACIÓN:\n[Completar actuación policial y resultado].\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "NO PROCEDE COMPARECENCIA PENAL (SALVO CONCURRIR DELITO).",
+          "denuncia": "[Complete o seleccione un supuesto en el Checklist para generar el Boletín / Acta.]"
+        }
+      }
+    },
+    {
+      "id": "int-1797585285666",
+      "fecha": "18/12/2026, 10:14",
+      "relato": "Intervención relacionada con animal doméstico o de compañía en Torrejón de Ardoz.",
+      "analisis": {
+        "checklistGroup": "animales",
+        "tituloCorto": "Intervención Genérica / Sin Calificación Automática Específica",
+        "encuadreJuridico": {
+          "tipo": "VALORACIÓN POLICIAL IN SITU",
+          "normativa": "Precise los hechos o seleccione uno de los 11 bloques de Checklist inferior para aplicar la normativa exacta.",
+          "resumen": "El relato introducido no coincide automáticamente con un supuesto tasado. Puede utilizar los 11 Supuestos Rápidos con Checklist para redactar con precisión el encuadre jurídico y los documentos."
+        },
+        "detencion": {
+          "estado": "NO PROCEDE DETENCIÓN (VALORAR IN SITU)",
+          "nivel": "valorar",
+          "fundamentoLegal": "Aplicar Arts. 490 y 492 LECrim únicamente si existen indicios racionales de delito menos grave o grave.",
+          "garantias": "Identificación proporcional (Art. 16 LOPSC) y constatación objetiva."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "Por determinar según los hechos concretos",
+          "precepto": "Marque los supuestos aplicables en el Checklist.",
+          "detalle": "Las minutas y boletines son totalmente editables."
+        },
+        "protocolo": [
+          "Asegurar la zona e identificar a las personas implicadas.",
+          "Recabar todos los datos objetivos y testigos presentes.",
+          "Seleccionar el bloque de Checklist correspondiente para añadir la infracción o delito exacto."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:14\n\nASUNTO: MINUTA DE INTERVENCIÓN\n\n1. HECHOS:\nIntervención relacionada con animal doméstico o de compañía en Torrejón de Ardoz.\n\n2. ACTUACIÓN:\n[Completar actuación policial y resultado].\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "NO PROCEDE COMPARECENCIA PENAL (SALVO CONCURRIR DELITO).",
+          "denuncia": "[Complete o seleccione un supuesto en el Checklist para generar el Boletín / Acta.]"
+        }
+      }
+    },
+    {
+      "id": "int-1797585283386",
+      "fecha": "18/12/2026, 10:14",
+      "relato": "Inspección y control de Perro Potencialmente Peligroso (PPP) en vía pública o parque de Torrejón de Ardoz.",
+      "analisis": {
+        "checklistGroup": "ppp",
+        "tituloCorto": "Intervención Genérica / Sin Calificación Automática Específica",
+        "encuadreJuridico": {
+          "tipo": "VALORACIÓN POLICIAL IN SITU",
+          "normativa": "Precise los hechos o seleccione uno de los 11 bloques de Checklist inferior para aplicar la normativa exacta.",
+          "resumen": "El relato introducido no coincide automáticamente con un supuesto tasado. Puede utilizar los 11 Supuestos Rápidos con Checklist para redactar con precisión el encuadre jurídico y los documentos."
+        },
+        "detencion": {
+          "estado": "NO PROCEDE DETENCIÓN (VALORAR IN SITU)",
+          "nivel": "valorar",
+          "fundamentoLegal": "Aplicar Arts. 490 y 492 LECrim únicamente si existen indicios racionales de delito menos grave o grave.",
+          "garantias": "Identificación proporcional (Art. 16 LOPSC) y constatación objetiva."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "Por determinar según los hechos concretos",
+          "precepto": "Marque los supuestos aplicables en el Checklist.",
+          "detalle": "Las minutas y boletines son totalmente editables."
+        },
+        "protocolo": [
+          "Asegurar la zona e identificar a las personas implicadas.",
+          "Recabar todos los datos objetivos y testigos presentes.",
+          "Seleccionar el bloque de Checklist correspondiente para añadir la infracción o delito exacto."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:14\n\nASUNTO: MINUTA DE INTERVENCIÓN\n\n1. HECHOS:\nInspección y control de Perro Potencialmente Peligroso (PPP) en vía pública o parque de Torrejón de Ardoz.\n\n2. ACTUACIÓN:\n[Completar actuación policial y resultado].\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "NO PROCEDE COMPARECENCIA PENAL (SALVO CONCURRIR DELITO).",
+          "denuncia": "[Complete o seleccione un supuesto en el Checklist para generar el Boletín / Acta.]"
+        }
+      }
+    },
+    {
+      "id": "int-1797585281210",
+      "fecha": "18/12/2026, 10:14",
+      "relato": "Intervención policial con arma blanca, objeto contundente, arma de aire comprimido o arma prohibida en vía pública.",
+      "analisis": {
+        "checklistGroup": "armas",
+        "tituloCorto": "Intervención Genérica / Sin Calificación Automática Específica",
+        "encuadreJuridico": {
+          "tipo": "VALORACIÓN POLICIAL IN SITU",
+          "normativa": "Precise los hechos o seleccione uno de los 11 bloques de Checklist inferior para aplicar la normativa exacta.",
+          "resumen": "El relato introducido no coincide automáticamente con un supuesto tasado. Puede utilizar los 11 Supuestos Rápidos con Checklist para redactar con precisión el encuadre jurídico y los documentos."
+        },
+        "detencion": {
+          "estado": "NO PROCEDE DETENCIÓN (VALORAR IN SITU)",
+          "nivel": "valorar",
+          "fundamentoLegal": "Aplicar Arts. 490 y 492 LECrim únicamente si existen indicios racionales de delito menos grave o grave.",
+          "garantias": "Identificación proporcional (Art. 16 LOPSC) y constatación objetiva."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "Por determinar según los hechos concretos",
+          "precepto": "Marque los supuestos aplicables en el Checklist.",
+          "detalle": "Las minutas y boletines son totalmente editables."
+        },
+        "protocolo": [
+          "Asegurar la zona e identificar a las personas implicadas.",
+          "Recabar todos los datos objetivos y testigos presentes.",
+          "Seleccionar el bloque de Checklist correspondiente para añadir la infracción o delito exacto."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:14\n\nASUNTO: MINUTA DE INTERVENCIÓN\n\n1. HECHOS:\nIntervención policial con arma blanca, objeto contundente, arma de aire comprimido o arma prohibida en vía pública.\n\n2. ACTUACIÓN:\n[Completar actuación policial y resultado].\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "NO PROCEDE COMPARECENCIA PENAL (SALVO CONCURRIR DELITO).",
+          "denuncia": "[Complete o seleccione un supuesto en el Checklist para generar el Boletín / Acta.]"
+        }
+      }
+    },
+    {
+      "id": "int-1797585278055",
+      "fecha": "18/12/2026, 10:14",
+      "relato": "Intervención relacionada con sustancias estupefacientes (tenencia, consumo o presunto tráfico) en Torrejón de Ardoz.",
+      "analisis": {
+        "checklistGroup": "drogas",
+        "tituloCorto": "Presunto Ilícito Penal (Detención Obligatoria)",
+        "encuadreJuridico": {
+          "tipo": "ILÍCITO PENAL (DELITO MENOS GRAVE / GRAVE)",
+          "normativa": "Código Penal vigente (Arts. 563, 570 ter, 368, 550, 237–242 CP) y LECrim.",
+          "resumen": "Los hechos descritos presentan indicios racionales de delito público perseguible de oficio con obligación de detención."
+        },
+        "detencion": {
+          "estado": "PROCEDE DETENCIÓN OBLIGATORIA",
+          "nivel": "detencion",
+          "fundamentoLegal": "Detención conforme al Art. 492 LECrim por indicios racionales de delito (Art. 563 CP Armas Prohibidas / Art. 570 ter CP Grupo Criminal / Art. 368 CP Tráfico Drogas / Art. 550 CP Atentado / Arts. 237–242 CP Robo).",
+          "garantias": "Lectura de derechos del Art. 520.2 LECrim. Si es menor (14–17 años), protocolo LORPM 5/2000 (Fiscalía de Menores y padres/tutores)."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "No procede respecto al delito penal (sí actas LOPSC a acompañantes no penales)",
+          "precepto": "Primacía penal",
+          "detalle": "Asegurar efectos y cadena de custodia."
+        },
+        "protocolo": [
+          "Asegurar la zona y realizar cacheo superficial de seguridad (Art. 20 LOPSC).",
+          "Intervenir efectos/armas preservando la cadena de custodia.",
+          "Proceder a la detención e informar de los derechos del Art. 520.2 LECrim.",
+          "Trasladar detenido y efectos a Comisaría Local del Cuerpo Nacional de Policía de Torrejón de Ardoz (C/ Hilados, 15)."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:14\n\nASUNTO: MINUTA POR INTERVENCIÓN CON DETENIDO\n\n1. HECHOS:\nIntervención relacionada con sustancias estupefacientes (tenencia, consumo o presunto tráfico) en Torrejón de Ardoz.\n\n2. ACTUACIÓN:\nSe procede a la detención, aseguramiento de efectos, lectura de derechos (Art. 520.2 LECrim) y traslado a Comisaría Local del Cuerpo Nacional de Policía de Torrejón de Ardoz (C/ Hilados, 15).\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "COMPARECENCIA DE FUERZA ACTUANTE CON DETENIDO\n\n===================================================================\nMOTIVO DE LA DETENCIÓN Y ENCUADRE JURÍDICO:\nDetención conforme al Art. 492 LECrim por indicios racionales de delito (Art. 563 CP Armas Prohibidas / Art. 570 ter CP Grupo Criminal / Art. 368 CP Tráfico Drogas / Art. 550 CP Atentado / Arts. 237–242 CP Robo).\n===================================================================\n\nEn Comisaría Local del Cuerpo Nacional de Policía de Torrejón de Ardoz (C/ Hilados, 15), siendo las ____ horas del día 18/12/2026, ante el Instructor y Secretario del atestado, COMPARECEN los Agentes de la Policía Local de Torrejón de Ardoz con carnés profesionales 28148724 y 28148723, pertenecientes a Unidad de Atestados, y MANIFIESTAN:\n\nPRIMERO.- Que hallándose de servicio en el indicativo ITE 1 / TURNO NOCHE, intervinieron en los siguientes hechos:\nIntervención relacionada con sustancias estupefacientes (tenencia, consumo o presunto tráfico) en Torrejón de Ardoz.\n\nSEGUNDO.- Que se aseguraron los efectos intervenidos y se procedió a la detención de la persona presuntamente responsable.\n\nQue la persona detenida fue informada de forma inmediata y comprensible de los hechos que se le imputan y de los derechos que le asisten conforme al artículo 520.2 de la Ley de Enjuiciamiento Criminal.\n\nLeída la presente, se ratifican y firman.",
+          "denuncia": "NO PROCEDE BOLETÍN ADMINISTRATIVO SOBRE EL HECHO PENAL."
+        }
+      }
+    },
+    {
+      "id": "int-1797585021715",
+      "fecha": "18/12/2026, 10:10",
+      "relato": "Inspección administrativa en establecimiento de hostelería / ocio nocturno (bar, bar especial o discoteca) en Torrejón de Ardoz.",
+      "analisis": {
+        "checklistGroup": "bares",
+        "tituloCorto": "Intervención Genérica / Sin Calificación Automática Específica",
+        "encuadreJuridico": {
+          "tipo": "VALORACIÓN POLICIAL IN SITU",
+          "normativa": "Precise los hechos o seleccione uno de los 11 bloques de Checklist inferior para aplicar la normativa exacta.",
+          "resumen": "El relato introducido no coincide automáticamente con un supuesto tasado. Puede utilizar los 11 Supuestos Rápidos con Checklist para redactar con precisión el encuadre jurídico y los documentos."
+        },
+        "detencion": {
+          "estado": "NO PROCEDE DETENCIÓN (VALORAR IN SITU)",
+          "nivel": "valorar",
+          "fundamentoLegal": "Aplicar Arts. 490 y 492 LECrim únicamente si existen indicios racionales de delito menos grave o grave.",
+          "garantias": "Identificación proporcional (Art. 16 LOPSC) y constatación objetiva."
+        },
+        "viaAdministrativa": {
+          "procede": false,
+          "organismo": "Por determinar según los hechos concretos",
+          "precepto": "Marque los supuestos aplicables en el Checklist.",
+          "detalle": "Las minutas y boletines son totalmente editables."
+        },
+        "protocolo": [
+          "Asegurar la zona e identificar a las personas implicadas.",
+          "Recabar todos los datos objetivos y testigos presentes.",
+          "Seleccionar el bloque de Checklist correspondiente para añadir la infracción o delito exacto."
+        ],
+        "documentos": {
+          "minuta": "POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: Unidad de Atestados\nINDICATIVO: ITE 1 / TURNO NOCHE | AGENTES: 28148724 (Carlos) y 28148723\nFECHA: 18/12/2026 | HORA: 10:10\n\nASUNTO: MINUTA DE INTERVENCIÓN\n\n1. HECHOS:\nInspección administrativa en establecimiento de hostelería / ocio nocturno (bar, bar especial o discoteca) en Torrejón de Ardoz.\n\n2. ACTUACIÓN:\n[Completar actuación policial y resultado].\n\nEn Torrejón de Ardoz, a 18/12/2026.",
+          "comparecencia": "NO PROCEDE COMPARECENCIA PENAL (SALVO CONCURRIR DELITO).",
+          "denuncia": "[Complete o seleccione un supuesto en el Checklist para generar el Boletín / Acta.]"
+        }
+      }
+    }
+  ]
 }
