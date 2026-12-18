@@ -841,8 +841,16 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
         relato: 'Intervención por episodio de violencia en el ámbito de la pareja o familiar.',
         items: [
           { id: 'vg-genero', titulo: 'Violencia de Género (Hombre → Mujer pareja/expareja)', normativa: 'Art. 153.1 CP / LO 1/2004', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Violencia de Género (detención obligatoria y valoración VioGén).' },
+          { id: 'vg-amenazas', titulo: 'Amenazas leves en ámbito pareja/familiar', normativa: 'Art. 171.4 CP (ViGén) / Art. 171.5 CP (Doméstica)', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Amenazas leves con o sin armas en el ámbito de pareja o familiar.' },
+          { id: 'vg-coacciones', titulo: 'Coacciones leves en ámbito pareja/familiar', normativa: 'Art. 172.2 CP', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Impedir con violencia o intimidación hacer lo que la ley no prohíbe o compeler a efectuar algo.' },
+          { id: 'vg-vejaciones', titulo: 'Injurias o vejaciones injustas leves', normativa: 'Art. 173.4 CP', gravedad: 'DELITO LEVE', texto: 'Vejaciones o insultos leves en el ámbito de pareja o familiar.' },
           { id: 'vg-domestica', titulo: 'Violencia Doméstica / Filio-Parental', normativa: 'Art. 153.2 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Violencia Doméstica o Filio-Parental (detención obligatoria).' },
+          { id: 'vg-habitual', titulo: 'Violencia habitual física o psíquica', normativa: 'Art. 173.2 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Ejercicio habitual de violencia física o psíquica en el ámbito doméstico.' },
+          { id: 'vg-menores', titulo: 'Presencia de menores o maltrato a menores', normativa: 'Art. 153.3 CP (subtipo agravado)', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Hechos cometidos en presencia de menores o con violencia ejercida sobre ellos.' },
+          { id: 'vg-armas', titulo: 'Uso de armas u objetos peligrosos', normativa: 'Art. 153.3 / Art. 148.1 CP', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Agresión o amenaza utilizando armas o instrumentos peligrosos.' },
           { id: 'vg-quebranta', titulo: 'Quebrantamiento de orden de alejamiento', normativa: 'Art. 468.2 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Incumplimiento de medida de alejamiento (Art. 468.2 CP).' },
+          { id: 'vg-protocolo-cero', titulo: 'Protocolo Cero (Víctima no denuncia / duda)', normativa: 'Instrucción SES 5/2021', gravedad: 'OFICIO / VPR', texto: 'Actuación de oficio, recogida de pruebas periféricas y alta VPR en VioGén-2 aunque no denuncie.' },
+          { id: 'vg-lesiones-cuello', titulo: 'Lesiones en cuello (estrangulamiento/sofocación)', normativa: 'Art. 147 / 153 CP + Indicador riesgo VioGén-2', gravedad: 'ALTO RIESGO (Detención)', penalDetencion: true, texto: 'Inspección visual de marcas en el cuello y asistencia sanitaria urgente.' },
         ],
       },
       robos: {
@@ -886,7 +894,7 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
       relato: '',
       currentAnalysis: null,
       activeDocTab: 'minuta',
-      activeChecklistGroup: 'bares',
+      activeChecklistGroup: null,
       checkedItems: {},
       recursos: { bodycam: false, taser: false, lima1: false, summa: false, uvi: false, bomberos: false, gruaG: false },
       editingOrdenId: null,
@@ -1344,7 +1352,7 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
       const docs = {
         minuta: `MINUTA - POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: ${p.unidad} | INDICATIVO: ${p.indicativo}\nAGENTES: TIP ${p.tip} (${p.nombre}) / TIP ${p.compañeroTip}\nFECHA: ${fecha} | HORA: ${hora}\n\nHECHOS LITERALES:\n"${relato}"\n\nENCUADRE: ${encuadre.tipo} (${encuadre.normativa})\nDETENCIÓN: ${detencion.estado}`,
         comparecencia: detencion.nivel === 'detencion'
-          ? `COMPARECENCIA CON DETENIDO\n\n===================================================================\nMOTIVO DE LA DETENCIÓN Y ENCUADRE JURÍDICO:\n• ${tituloCorto} [${encuadre.normativa}]\n===================================================================\n\nHECHOS LITERALES:\n"${relato}"\n\nAGENTES: TIP ${p.tip} y TIP ${p.compañeroTip} (${p.indicativo})`
+          ? `COMPARECENCIA CON DETENIDO\n\n===================================================================\nMOTIVO DE LA DETENCIÓN Y ENCUADRE JURÍDICO:\n• Delito/s imputado/s: ${tituloCorto}\n• Precepto/s penal/es exacto/s: ${encuadre.normativa}\n===================================================================\n\nHECHOS LITERALES:\n"${relato}"\n\nAGENTES: TIP ${p.tip} y TIP ${p.compañeroTip} (${p.indicativo})`
           : `NO PROCEDE COMPARECENCIA CON DETENIDO (${detencion.estado}).\n\nHECHOS LITERALES:\n"${relato}"`,
         denuncia: `ACTA / BOLETÍN - TORREJÓN DE ARDOZ\nFECHA: ${fecha} | HORA: ${hora}\n\nHECHOS LITERALES:\n"${relato}"\n\nPRECEPTO: ${encuadre.normativa}`,
       };
@@ -1382,32 +1390,32 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
         { kws: ['permiso', 'extranjero', 'canje', 'carnet', 'comunitario', 'internacional', 'matrícula extranjera', 'matricula extranjera', 'itv extranjera'], target: ['permiso', 'extranjero', 'canje', 'dgt'] },
       ];
       const relatoTokens = t
-        .replace(/[^a-záéíóúüñ0-9\s]/gi, ' ')
-        .split(/\s+/)
-        .filter((w) => w.length >= 4);
-
-      const criteriosAplicables = state.skills.filter((s) => {
-        if (!s.activa) return false;
-        const hay = `${s.titulo || ''} ${s.categoria || ''} ${s.contenido || ''}`.toLowerCase();
-        // 1) Coincidencia por bloque detectado
-        if (groupId && groupSkillKeywords[groupId] && groupSkillKeywords[groupId].some((kw) => hay.includes(kw))) {
-          return true;
-        }
-        // 2) Coincidencia por detectores temáticos extra (ocupación, permisos extranjeros)
-        if (extraDetectors.some((d) => d.kws.some((k) => t.includes(k)) && d.target.some((tk) => hay.includes(tk)))) {
-          return true;
-        }
-        // 3) Coincidencia directa por palabras relevantes del relato en el título/contenido del criterio
-        const hits = relatoTokens.filter((w) => hay.includes(w));
-        return hits.length >= 2 || (relatoTokens.length === 1 && hay.includes(relatoTokens[0]));
-      });
-
-      if (criteriosAplicables.length > 0) {
-        const bloqueCrit = criteriosAplicables.map((s) => `• [${s.categoria}] ${s.titulo}`).join('\n');
-        docs.minuta += `\n\nCRITERIOS DE ACTUACIÓN APLICADOS:\n${bloqueCrit}`;
-        if (!docs.comparecencia.startsWith('NO PROCEDE')) docs.comparecencia += `\n\nCRITERIOS DE ACTUACIÓN APLICADOS:\n${bloqueCrit}`;
-        docs.denuncia += `\n\nCRITERIOS DE ACTUACIÓN APLICADOS:\n${bloqueCrit}`;
-      }
+      // Seleccionar por similitud SOLO los Criterios activos más relevantes (NO aplicar todos)
+      const criteriosAplicables = state.skills
+        .filter((s) => s.activa)
+        .map((s) => {
+          const titleLower = `${s.titulo || ''} ${s.categoria || ''}`.toLowerCase();
+          const hay = `${titleLower} ${s.contenido || ''}`.toLowerCase();
+          let score = 0;
+          if (groupId && groupSkillKeywords[groupId]) {
+            groupSkillKeywords[groupId].forEach((kw) => {
+              if (titleLower.includes(kw)) score += 5;
+              else if (hay.includes(kw)) score += 2;
+            });
+          }
+          extraDetectors.forEach((d) => {
+            if (d.kws.some((k) => t.includes(k)) && d.target.some((tk) => hay.includes(tk))) score += 6;
+          });
+          relatoTokens.forEach((w) => {
+            if (titleLower.includes(w)) score += 3;
+            else if (hay.includes(w)) score += 1;
+          });
+          return { skill: s, score };
+        })
+        .filter((x) => x.score >= 3)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3)
+        .map((x) => x.skill);
 
       const record = {
         id: `int-${Date.now()}`,
@@ -1740,6 +1748,21 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
       state.checkedItems[grpId] = current.includes(itemId)
         ? current.filter((x) => x !== itemId)
         : [...current, itemId];
+      // Actualizar el motivo exacto de la detención en la Comparecencia según los delitos marcados
+      if (state.currentAnalysis && state.currentAnalysis.analisis?.detencion?.nivel === 'detencion') {
+        const grp = CHECKLIST_GROUPS[grpId];
+        if (grp) {
+          const penalSeleccionados = grp.items.filter((it) => state.checkedItems[grpId].includes(it.id) && it.penalDetencion);
+          const baseComp = state.currentAnalysis.analisis.documentos.comparecencia;
+          const delitosText = penalSeleccionados.length
+            ? penalSeleccionados.map((it) => `• ${it.titulo} [${it.normativa}]`).join('\n')
+            : `• Delito/s imputado/s: ${state.currentAnalysis.analisis.tituloCorto}\n• Precepto/s penal/es exacto/s: ${state.currentAnalysis.analisis.encuadreJuridico.normativa}`;
+          state.currentAnalysis.analisis.documentos.comparecencia = baseComp.replace(
+            /(MOTIVO DE LA DETENCIÓN Y ENCUADRE JURÍDICO:\n)[\s\S]*?(\n={10,})/,
+            `$1${delitosText}$2`
+          );
+        }
+      }
       renderApp();
     }
 
