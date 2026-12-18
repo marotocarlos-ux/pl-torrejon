@@ -970,6 +970,8 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
       ordenAdjuntoNombre: '',
       ordenAdjuntoTipo: '',
       ordenAdjuntoDataUrl: '',
+      isRecording: false,
+      voiceInterim: '',
     };
     if (isCarlosAdmin(state.profile.nombre, state.profile.tip)) state.profile.rol = 'admin';
     else if (!state.profile.rol) state.profile.rol = 'usuario';
@@ -1618,44 +1620,97 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
       }; r.readAsText(f);
     }
     function toggleVoice() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return showBanner('Voz no soportada.', 'warning');
-      const rec = new SR(); rec.lang = 'es-ES'; rec.onresult = (ev) => { state.relato = (state.relato ? state.relato + ' ' : '') + ev.results[0][0].transcript; renderApp(); }; rec.start();
-    }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showBanner('Dictado por voz no soportado en este navegador. Pruebe con Chrome o Edge.', 'warning');
+        return;
+      }
 
-    function esc(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
+      // Si ya está grabando, detener
+      if (state.isRecording && window.__voiceRec) {
+        state.isRecording = false;
+        state.voiceInterim = '';
+        try { window.__voiceRec.stop(); } catch {}
+        renderApp();
+        return;
+      }
 
-    function showBanner(text, type = 'info') {
-      const el = document.getElementById('status-banner');
-      if (!el) return;
-      const cls = type === 'warning'
-        ? 'bg-amber-950/90 border-amber-500/70 text-amber-200'
-        : type === 'success'
-        ? 'bg-emerald-950/90 border-emerald-500/70 text-emerald-200'
-        : 'bg-blue-950/90 border-blue-500/70 text-blue-200';
-      el.className = 'max-w-7xl mx-auto w-full px-4 pt-3 no-print';
-      el.innerHTML = `<div class="px-4 py-2.5 rounded-xl border text-sm flex items-center justify-between gap-3 ${cls}"><span>${esc(text)}</span><button type="button" onclick="document.getElementById('status-banner').classList.add('hidden')" class="text-xs opacity-75 hover:opacity-100">Cerrar</button></div>`;
-      clearTimeout(window.__bannerTimer);
-      window.__bannerTimer = setTimeout(() => el.classList.add('hidden'), 4200);
-    }
+      const rec = new SR();
+      rec.lang = 'es-ES';
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      window.__voiceRec = rec;
 
-    function copyText(text, label = 'Texto') {
+      rec.onstart = () => {
+        state.isRecording = true;
+        state.voiceInterim = '';
+        showBanner('🎙️ Micrófono activo. Hable con claridad; pulse "Detener Dictado" al terminar.', 'info');
+        renderApp();
+      };
+
+      rec.onresult = (ev) => {
+        let finalChunk = '';
+        let interimChunk = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const transcript = ev.results[i][0].transcript;
+          if (ev.results[i].isFinal) {
+            finalChunk += transcript;
+          } else {
+            interimChunk += transcript;
+          }
+        }
+        if (finalChunk) {
+          const sep = state.relato && !/[\s\n]$/.test(state.relato) ? ' ' : '';
+          state.relato += sep + finalChunk.trim();
+        }
+        state.voiceInterim = interimChunk.trim();
+        const ta = document.getElementById('relato-textarea');
+        if (ta) {
+          ta.value = state.relato;
+        }
+        const interimEl = document.getElementById('voice-interim-box');
+        if (interimEl) {
+          if (state.voiceInterim) {
+            interimEl.textContent = 'Escuchando: ' + state.voiceInterim + '...';
+            interimEl.classList.remove('hidden');
+          } else {
+            interimEl.classList.add('hidden');
+          }
+        }
+      };
+
+      rec.onerror = (ev) => {
+        state.isRecording = false;
+        state.voiceInterim = '';
+        if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+          showBanner('Permiso de micrófono denegado. Active el permiso en el navegador.', 'warning');
+        } else if (ev.error === 'no-speech') {
+          showBanner('No se detectó voz. Inténtelo de nuevo más cerca del micrófono.', 'info');
+        } else if (ev.error === 'audio-capture') {
+          showBanner('No se encontró ningún micrófono disponible en el dispositivo.', 'warning');
+        } else {
+          showBanner(`Dictado detenido (${ev.error}).`, 'info');
+        }
+        renderApp();
+      };
+
+      rec.onend = () => {
+        if (state.isRecording) {
+          // En algunos navegadores móviles el reconocimiento se corta solo: lo reanudamos
+          try { rec.start(); return; } catch {}
+        }
+        state.isRecording = false;
+        state.voiceInterim = '';
+        renderApp();
+      };
+
       try {
-        const ta = document.createElement('textarea');
-        ta.value = String(text ?? '');
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showBanner(`${label} copiado al portapapeles.`, 'success');
+        rec.start();
       } catch {
-        showBanner(`No se pudo copiar ${label}.`, 'warning');
+        state.isRecording = false;
+        showBanner('No se pudo iniciar el micrófono. Inténtelo de nuevo.', 'warning');
+        renderApp();
       }
     }
 
@@ -1726,6 +1781,47 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
       setTimeout(() => w.print(), 250);
     }
 
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let __bannerTimer = null;
+    function showBanner(text, type = 'info') {
+      const el = document.getElementById('status-banner');
+      if (!el) return;
+      const cls =
+        type === 'warning'
+          ? 'bg-amber-950/90 border-amber-500/70 text-amber-200'
+          : type === 'success'
+          ? 'bg-emerald-950/90 border-emerald-500/70 text-emerald-200'
+          : 'bg-blue-950/90 border-blue-500/70 text-blue-200';
+      el.innerHTML = `<div class="px-4 py-2.5 rounded-xl border text-sm flex items-center justify-between gap-3 ${cls}"><span>${esc(text)}</span><button type="button" onclick="document.getElementById('status-banner').classList.add('hidden')" class="text-xs opacity-75 hover:opacity-100">Cerrar</button></div>`;
+      el.classList.remove('hidden');
+      if (__bannerTimer) clearTimeout(__bannerTimer);
+      __bannerTimer = setTimeout(() => el.classList.add('hidden'), 4200);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = String(text ?? '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showBanner('Documento copiado al portapapeles.', 'success');
+      } catch {
+        showBanner('No se pudo copiar automáticamente.', 'warning');
+      }
+      document.body.removeChild(ta);
+    }
+
     function renderNavigation() {
       const tabs = [
         { id: 'intervencion', label: 'Intervención', short: 'Actuar' },
@@ -1759,10 +1855,11 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
                 </div>
               </div>
               ${sensitiveFound.length ? `<div class="px-3 py-1.5 rounded-lg bg-amber-950/80 border border-amber-500/60 text-[11px] text-amber-200">⚠️ Posibles datos personales detectados: <strong>${sensitiveFound.join(', ')}</strong>. Pulse "Anonimizar RGPD" antes de compartir.</div>` : ''}
-              <textarea oninput="state.relato=this.value" rows="5" placeholder="Relate o dicte la intervención en Torrejón de Ardoz..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white outline-none focus:border-blue-500">${esc(state.relato)}</textarea>
+              <textarea id="relato-textarea" oninput="state.relato=this.value" rows="5" placeholder="Relate o dicte la intervención en Torrejón de Ardoz..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white outline-none focus:border-blue-500">${esc(state.relato)}</textarea>
+              <div id="voice-interim-box" class="${state.voiceInterim ? '' : 'hidden'} px-3 py-1.5 rounded-lg bg-blue-950/80 border border-blue-500/50 text-xs text-blue-200 italic">Escuchando: ${esc(state.voiceInterim)}...</div>
               <div class="grid grid-cols-2 gap-2.5">
-                <button onclick="toggleVoice()" class="py-3 rounded-xl bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold text-white">Dictado por Voz</button>
-                <button onclick="runAnalysis()" class="py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs sm:text-sm font-extrabold text-white">Analizar Intervención</button>
+                <button type="button" onclick="toggleVoice()" class="py-3 rounded-xl border text-xs sm:text-sm font-bold text-white transition-all ${state.isRecording ? 'bg-red-600 hover:bg-red-500 border-red-400 animate-pulse' : 'bg-slate-800 hover:bg-slate-700 border-slate-700'}">${state.isRecording ? '⏹ Detener Dictado' : '🎙️ Dictado por Voz'}</button>
+                <button type="button" onclick="runAnalysis()" class="py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs sm:text-sm font-extrabold text-white">Analizar Intervención</button>
               </div>
             </div>
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><h3 class="text-xs font-bold uppercase text-slate-300 mb-2">Supuestos Rápidos (11 Bloques)</h3><div class="space-y-2 max-h-[460px] overflow-y-auto">${quickCards}</div></div>
