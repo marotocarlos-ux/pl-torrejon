@@ -116,6 +116,45 @@
 
     const DEFAULT_SKILLS = [
       {
+        id: 'sk-guia-denuncias-vmp-2026',
+        titulo: 'Guía Unificada de Denuncias VMP (Versión Actualizada Julio 2026)',
+        categoria: 'Tráfico / Seguridad Vial',
+        contenido: `GUÍA UNIFICADA DE DENUNCIAS VMP (VERSIÓN ACTUALIZADA JULIO 2026)
+
+1. CONDICIONES TÉCNICAS VMP
+- VEH 22 B-2-5A | No disponer de certificado de circulación | 200€ / 100€ | Inmovilización: NO
+- VEH 22 B-2-5B | No inscribir en el Registro Nacional | 100€ / 50€ | Inmovilización: NO
+- VEH 22 B-2-5C | No disponer/exhibir etiqueta identificativa | 80€ / 40€ | Inmovilización: NO
+- VEH 22 B-2-5D (orig. B-2-50) | Incumplimiento muy grave Anexo XXI (ej. manipulación velocidad, modificación estructural) | 500€ / 250€ | Inmovilización: SÍ (riesgo especialmente grave seguridad vial)
+- VEH 22 B-2-5E | Incumplimiento grave Anexo XXI (ej. sin/no funciona iluminación, ruedas, etc.) | 200€ / 100€ | Inmovilización: SÍ (riesgo especialmente grave seguridad vial)
+- VEH 22 B-2-5F | Incumplimiento leve Anexo XXI (ej. dispositivo sonoro, pata de cabra) | 80€ / 40€ | Inmovilización: NO
+
+2. SEGURO
+- SDA 15A Aseguramiento | Circular vehículo personal ligero sin seguro RC en vigor | 300€ / 150€ | Inmovilización: SÍ (Titular)
+- SDA 15B Aseguramiento | Incumplir propietario obligación de suscribir/mantener seguro RC (VPL) | 200€ / 100€ | Inmovilización: SÍ (Titular)
+- SOA 215N Aseguramiento | Circular vehículo reseñado sin seguro RC en vigor | 800€ / 400€ | Inmovilización: SÍ (Titular)
+- SOA 215O Aseguramiento (orig. 2150) | Incumplir propietario obligación de suscribir/mantener seguro RC | 610€ / 305€ | Inmovilización: SÍ (Titular)
+
+3. CONDUCCIÓN, ALCOHOL Y DROGAS
+- RGCIR 3.1.5.A | Conducción temeraria | 500€ / 250€ | Inmovilización: NO
+- RGCIR 3.1.5.D | Conducción negligente | 200€ / 100€ | Inmovilización: NO
+- RGCIR 9.1.5.E | Transportar pasajero en VMP | 100€ / 50€ | Inmovilización: NO
+- RGCIR 18.2.5.A | Auriculares / móvil | 200€ / 100€ | Inmovilización: NO
+- RGCIR 20.1 (Alcohol):
+  * 0,26 mg/l a 0,50 mg/l (Art. 20.1.5e RGCIR) | 500€ / 250€ | Inmovilización: SÍ
+  * 0,51 mg/l en adelante (Art. 20.1.5i RGCIR) | 1000€ / 500€ | Inmovilización: SÍ
+- RGCIR 21.5F | Negativa de alcohol | 1000€ / 500€ | Inmovilización: SÍ
+- LSV 14.1.5.A / 14.1.5b | Alcohol menores (tasa 0): 0,01 a 0,25 mg/l | 500€ | Inmovilización: SÍ
+- LSV 14.1.5.A | Drogas | 1000€ / 500€ | Inmovilización: SÍ
+- LSV 14.2.5.A | Negativa de drogas | 1000€ / 500€ | Inmovilización: SÍ
+- RGCIR 121.5.5.B | Circular por acera o zona peatonal | 100€ / 50€ | Inmovilización: NO
+
+4. OTRAS INFRACCIONES
+- RGCIR 143.1.5.B | No respetar la luz roja intermitente | 200€ / 100€ | Inmovilización: NO
+- RGCIR 145 2-B 5B | No obedecer señal | 80€ / 40€ | Inmovilización: NO`,
+        activa: true,
+      },
+      {
         id: 'sk-permisos-extranjeros',
         titulo: 'Criterio Operativo: Permisos de Conducir Extranjeros, Vehículos e ITV en España (DGT 26/06/2026)',
         categoria: 'Tráfico / Seguridad Vial',
@@ -908,6 +947,10 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
         if (!loaded.some((s) => s.id === 'sk-permisos-extranjeros')) {
           const pe = DEFAULT_SKILLS.find((s) => s.id === 'sk-permisos-extranjeros');
           if (pe) loaded = [pe, ...loaded];
+        }
+        if (!loaded.some((s) => s.id === 'sk-guia-denuncias-vmp-2026')) {
+          const vmp26 = DEFAULT_SKILLS.find((s) => s.id === 'sk-guia-denuncias-vmp-2026');
+          if (vmp26) loaded = [vmp26, ...loaded];
         }
         return loaded;
       })(),
