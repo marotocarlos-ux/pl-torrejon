@@ -116,6 +116,77 @@
 
     const DEFAULT_SKILLS = [
       {
+        id: 'sk-permisos-extranjeros',
+        titulo: 'Criterio Operativo: Permisos de Conducir Extranjeros, Vehículos e ITV en España (DGT 26/06/2026)',
+        categoria: 'Tráfico / Seguridad Vial',
+        contenido: `PERMISOS Y SU CONDUCCIÓN EN ESPAÑA (DGT - ACTUALIZADO 26/06/2026)
+
+1. PERMISOS DE CONDUCIR EXTRANJEROS
+A) PERMISO COMUNITARIO (Edad exigida en España y dentro de periodo de validez)
+- NO RESIDENTE O - DE 2 AÑOS DE RESIDENCIA:
+  * Vigencia: SÍ -> Infracción: NO -> Sanción: NO
+  * Vigencia: CADUCADO -> ART. 12.4.5B RGCond. -> 200€ (50% -- 100€)
+- +2 AÑOS DE RESIDENCIA:
+  * Vigencia: SÍ -> Infracción: NO -> Sanción: NO
+  * Vigencia: CADUCADO -> ART. 15.4.5B RGCond. -> 200€ (50% -- 100€)
+  * Vigencia: INSCRITO CADUCADO -> ART. 12.4.5B RGCond. -> 200€ (50% -- 100€)
+- PNC VIGENCIA SUP. A 15 AÑOS O VITALICIO (Grupo 1):
+  * Residencia obtenida el 19/01/2013 o antes -> Renovar a partir del 19/01/2015 (ART. 15.4) -> 200€ (50% -- 100€)
+  * Residencia obtenida después del 19/01/2013 -> Renovar +2 años desde la residencia (ART. 15.4.5B RGCond.) -> 200€ (50% -- 100€)
+- TODOS:
+  * Sin permiso / Con pérdida de vigencia -> DELITO 384 CP -> DELITO
+
+B) TITULAR DE PERMISO CON CONVENIO DE CANJE
+(Obligación de residencia legal en España para canjear y no haberlo obtenido siendo residente)
+- -6 MESES DE RESIDENCIA:
+  * Vigencia PNC: SÍ -> Infracción: NO -> Sanción: NO
+  * Vigencia PNC: CADUCADO -> ART. 12.4.5B RGCond. -> 200€ (50% -- 100€)
+- +6 MESES DE RESIDENCIA:
+  * Vigencia PNC: CANJEADO -> Infracción: NO -> Sanción: NO
+  * Vigencia PNC: SIN PNC ESPAÑOL -> ART. 1.1.5B RGCond. -> 200€ (50% -- 100€)
+  * Vigencia PNC: EXPEDIDO POSTERIOR A RESIDENCIA -> ART. 1.1.5E RGCond. -> 500€ (50% -- 250€)
+  * Vigencia PNC: CANJE REVOCADO O ANULADO -> ART. 1.1.5A RGCond. -> 500€ (50% -- 250€)
+
+PAÍSES COMUNITARIOS (UE):
+Alemania (D), Austria (A), Bélgica (B), Bulgaria (BG), Chipre (CY), Croacia (HR), Dinamarca (DK), Eslovaquia (SK), Eslovenia (SL), España (E), Estonia (EE), Finlandia (FIN), Francia (F), Grecia (GR), Hungría (H), Irlanda (IRL), Italia (I), Letonia (LV), Lituania (LT), Luxemburgo (LU), Malta (MT), Países Bajos (NL), Polonia (PL), Portugal (P), Rep. Checa (CZ), Rumanía (RO), Suecia (S).
+
+PAÍSES E.E.E.:
+Islandia (IS), Noruega (N), Liechtenstein (LI).
+
+PAÍSES CON CONVENIO DE CANJE (Actualizado DGT 26/06/2026):
+Andorra (AND), Argelia (DZ), Argentina (AR), Bolivia (BO), Brasil (BR), Chile (CL), Colombia (CO), Corea del Sur (KR), Costa Rica (CR), Ecuador (EC), El Salvador (SV), Filipinas (PH), Georgia (GE), Guatemala (GT), Honduras (HN), Japón (JP), Macedonia del Norte (MK), Marruecos (MA), Moldavia (MO), Mónaco (MC), Nicaragua (NI), Nueva Zelanda (NZ), Panamá (PA), Paraguay (PY), Perú (PE), Reino Unido e Irlanda del Norte (UK), Rep. Dominicana (DO), Serbia (SR), Suiza (CH), Túnez (TN), Turquía (TR), Ucrania (UA), Uruguay (UY).
+
+C) PAÍS SIN CONVENIO DE CANJE
+- -6 MESES DE RESIDENCIA:
+  * Vigencia PNC: SÍ (Acompaña PIC) -> Infracción: NO -> Sanción: NO
+  * Vigencia PNC: CADUCADO -> ART. 12.4.5B RGCond. -> 200€ (50% -- 100€)
+- +6 MESES DE RESIDENCIA:
+  * Vigencia PNC: SIN PNC ESPAÑOL -> ART. 1.1.5E RGCond. -> 500€ (50% -- 250€)
+
+D) PERMISOS DE CONDUCIR INTERNACIONALES
+(3 cuerpos, Convenios Ginebra 1949, Viena 1968 y París 1926)
+- Válidos si acompañan al permiso nacional en vigor y su traducción oficial (art. 21.1.c RGCond.).
+- Expedido por España: 1 año de validez (art. 31 RGCond.). Otros países: 1 a 3 años según Convenio y emisor.
+- NO es válido el Permiso Internacional Interamericano.
+- Precaución con permisos de fantasía tipo tarjeta de plástico.
+
+2. VEHÍCULOS EXTRANJEROS EN ESPAÑA (CIRCULACIÓN Y MATRICULACIÓN)
+- Residente en España (UE/EEE): Uso temporal (estancias cortas). Puede circular con matrícula de origen mientras mantenga residencia en otro Estado UE y no supere 6 meses/año en España (Art. 93 LSV / Directiva 1999/37/CE).
+- Residente en España (terceros países): Debe matricular en España si fija residencia (uso habitual). Puede circular temporalmente en estancias cortas (Art. 93 LSV / RD 2822/1998 RVE).
+- No residente en España: Puede circular con matrícula extranjera (uso temporal). Acreditar seguro, ITV (si procede) y documentación de origen (Art. 94 LSV).
+- Estancias temporales (turismo, vacaciones, etc.): Uso temporal con matrícula extranjera mientras no adquiera condición de residente (Art. 94 LSV).
+- Importación definitiva: Debe matricular en España; presentar documentación aduanera y pagar impuestos (IVA, IEDMT, etc.) (Código Aduanero de la Unión / Regl. UE 952/2013).
+
+3. ITV EN VEHÍCULOS EXTRANJEROS
+- Matriculado en otro país UE/EEE: ITV realizada en el país de matriculación. Puede circular si está en vigor (Directiva 2014/45/UE / RD 920/2017).
+- Terceros países en estancia temporal: No se exige ITV española durante estancia temporal si está matriculado en su país e ITV en vigor (RD 920/2017).
+- Matriculado en España (importado): Debe someterse a la ITV española en los plazos establecidos (RD 920/2017).
+
+NORMATIVA DE REFERENCIA:
+RD 818/2009 (RGCond.) | RDL 6/2015 (LSV) | RD 2822/1998 (RVE) | RD 920/2017 (ITV) | Código Aduanero (UE) 952/2013 | Datos DGT 26/06/2026.`,
+        activa: true,
+      },
+      {
         id: 'sk-ocupacion-inmuebles',
         titulo: 'Criterio Operativo: Ocupación de Bienes Inmuebles (Allanamiento de Morada / Usurpación)',
         categoria: 'Penal / LECrim',
@@ -834,6 +905,10 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
           const oc = DEFAULT_SKILLS.find((s) => s.id === 'sk-ocupacion-inmuebles');
           if (oc) loaded = [oc, ...loaded];
         }
+        if (!loaded.some((s) => s.id === 'sk-permisos-extranjeros')) {
+          const pe = DEFAULT_SKILLS.find((s) => s.id === 'sk-permisos-extranjeros');
+          if (pe) loaded = [pe, ...loaded];
+        }
         return loaded;
       })(),
       ordenes: loadStorage(STORAGE_KEYS.ORDENES, DEFAULT_ORDENES),
@@ -1243,6 +1318,52 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
         docs.denuncia += `\n\nÓRDENES DE SERVICIO APLICABLES:\n${bloqueOs}`;
       }
 
+      // Aplicar automáticamente todos los Criterios activos (Mis Criterios / state.skills) que coincidan con el relato o bloque
+      const groupSkillKeywords = {
+        bares: ['lepar', 'bar', 'hostelería', 'hosteleria', 'ocio', 'terraza', 'aforo'],
+        drogas: ['droga', 'estupefaciente', 'ises 7/2025', 'intcf', 'autoconsumo', '36.16'],
+        armas: ['arma', 'ises 9/2025', 'blanca', 'taser', 'dec', '563'],
+        ppp: ['ppp', 'potencialmente peligroso', 'bozal', '50/1999', '287/2002'],
+        animales: ['animal', 'doméstico', 'domestico', 'antirráb', 'antirrab', 'viopet', 'cer', '7/2023'],
+        vmp: ['vmp', 'patinete', 'movilidad personal', 'ciclomotor'],
+        atentado: ['atentado', 'desobediencia', 'resistencia', 'identificaci', '550', '556'],
+        bandas: ['banda', 'gruvio', 'juvenil', 'lorpm'],
+        viogen: ['violencia de género', 'violencia de genero', 'viogén', 'viogen', 'protocolo cero', 'domicilio'],
+        robos: ['hurto', 'robo', 'sustracci', '495', '234', '237'],
+        molestias: ['molestia', 'ruido', 'acústic', 'acustic', 'sonómetro', 'sonometro', 'lagasca'],
+      };
+      const extraDetectors = [
+        { kws: ['ocupa', 'okupa', 'morada', 'allanamiento', 'usurpaci', '202', '245'], target: ['ocupación', 'ocupacion', 'morada', 'usurpación', 'usurpacion', 'allanamiento'] },
+        { kws: ['permiso', 'extranjero', 'canje', 'carnet', 'comunitario', 'internacional', 'matrícula extranjera', 'matricula extranjera', 'itv extranjera'], target: ['permiso', 'extranjero', 'canje', 'dgt'] },
+      ];
+      const relatoTokens = t
+        .replace(/[^a-záéíóúüñ0-9\s]/gi, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length >= 4);
+
+      const criteriosAplicables = state.skills.filter((s) => {
+        if (!s.activa) return false;
+        const hay = `${s.titulo || ''} ${s.categoria || ''} ${s.contenido || ''}`.toLowerCase();
+        // 1) Coincidencia por bloque detectado
+        if (groupId && groupSkillKeywords[groupId] && groupSkillKeywords[groupId].some((kw) => hay.includes(kw))) {
+          return true;
+        }
+        // 2) Coincidencia por detectores temáticos extra (ocupación, permisos extranjeros)
+        if (extraDetectors.some((d) => d.kws.some((k) => t.includes(k)) && d.target.some((tk) => hay.includes(tk)))) {
+          return true;
+        }
+        // 3) Coincidencia directa por palabras relevantes del relato en el título/contenido del criterio
+        const hits = relatoTokens.filter((w) => hay.includes(w));
+        return hits.length >= 2 || (relatoTokens.length === 1 && hay.includes(relatoTokens[0]));
+      });
+
+      if (criteriosAplicables.length > 0) {
+        const bloqueCrit = criteriosAplicables.map((s) => `• [${s.categoria}] ${s.titulo}`).join('\n');
+        docs.minuta += `\n\nCRITERIOS DE ACTUACIÓN APLICADOS:\n${bloqueCrit}`;
+        if (!docs.comparecencia.startsWith('NO PROCEDE')) docs.comparecencia += `\n\nCRITERIOS DE ACTUACIÓN APLICADOS:\n${bloqueCrit}`;
+        docs.denuncia += `\n\nCRITERIOS DE ACTUACIÓN APLICADOS:\n${bloqueCrit}`;
+      }
+
       const record = {
         id: `int-${Date.now()}`,
         fecha: `${fecha} ${hora}`,
@@ -1252,6 +1373,7 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
           confianza,
           preguntasRapidas,
           ordenesAplicadas: ordenesAplicables.map((o) => ({ id: o.id, numero: o.numero, titulo: o.titulo, adjuntoNombre: o.adjuntoNombre || '' })),
+          criteriosAplicados: criteriosAplicables.map((s) => ({ id: s.id, titulo: s.titulo, categoria: s.categoria, contenido: s.contenido })),
           encuadreJuridico: encuadre,
           detencion,
           documentos: docs,
@@ -1672,6 +1794,23 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
                     <p class="font-bold text-blue-300 uppercase">Órdenes de Servicio Aplicables (${a.analisis.ordenesAplicadas.length})</p>
                     <div class="flex flex-wrap gap-1.5">
                       ${a.analisis.ordenesAplicadas.map((os) => `<span class="px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">${esc(os.numero)}: ${esc(os.titulo)}${os.adjuntoNombre ? ` 📎 ${esc(os.adjuntoNombre)}` : ''}</span>`).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+
+                ${(a.analisis.criteriosAplicados || []).length ? `
+                  <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/40 space-y-2 text-xs">
+                    <p class="font-bold text-emerald-300 uppercase">Criterios Activos Aplicados (${a.analisis.criteriosAplicados.length})</p>
+                    <div class="space-y-1.5">
+                      ${a.analisis.criteriosAplicados.map((c) => `
+                        <details class="rounded-lg bg-slate-900 border border-slate-800 overflow-hidden">
+                          <summary class="px-3 py-2 cursor-pointer font-semibold text-slate-100 hover:bg-slate-800/80 flex items-center justify-between gap-2">
+                            <span class="truncate">${esc(c.titulo)}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/50 shrink-0">${esc(c.categoria)}</span>
+                          </summary>
+                          <div class="px-3 py-2.5 border-t border-slate-800 text-[11px] text-slate-300 whitespace-pre-line leading-relaxed max-h-60 overflow-y-auto">${esc(c.contenido)}</div>
+                        </details>
+                      `).join('')}
                     </div>
                   </div>
                 ` : ''}
