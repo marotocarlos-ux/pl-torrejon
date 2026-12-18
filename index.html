@@ -116,6 +116,62 @@
 
     const DEFAULT_SKILLS = [
       {
+        id: 'sk-ocupacion-inmuebles',
+        titulo: 'Criterio Operativo: Ocupación de Bienes Inmuebles (Allanamiento de Morada / Usurpación)',
+        categoria: 'Penal / LECrim',
+        contenido: `ACTUACIÓN OPERATIVA ANTE SUPUESTOS DE OCUPACIÓN DE BIENES INMUEBLES
+
+1. MORADA (Vivienda legal habitual o segunda/s vivienda/s, en propiedad o alquiler)
+- Delito: ALLANAMIENTO DE MORADA (arts. 202 y 203 CP). Persona física o jurídica.
+- Actuación:
+  * ENTRADA por delito flagrante (si no abren voluntariamente la puerta).
+  * DETENCIÓN de los autores.
+  * Recopilación de PRUEBAS: vídeo y fotografías de la escena, especialmente del acceso (puerta, cerraduras, etc.); constatar extremos que reflejen que es morada de sus legítimos propietarios.
+  * Revisar inmueble para verificar si faltan enseres de los legítimos moradores.
+  * RESTITUCIÓN de la propiedad al titular (si no se presenta durante la intervención, PRECINTAR).
+
+2. NO ES MORADA (Inmueble sin uso o dedicado al alquiler sin inquilinos, conocimiento previo)
+- Delito: USURPACIÓN (art. 245 CP).
+PRIMERO: ACTUACIÓN (Identificación de autores)
+¿Se está cometiendo con violencia o intimidación?
+- SÍ: ENTRADA por delito flagrante, DETENCIÓN de los autores, recopilación de PRUEBAS (vídeo/fotos del acceso) y RESTITUCIÓN al titular (si no se presenta, precintar).
+- NO: ¿Abren la puerta de acceso?
+  * SÍ: FILIACIÓN plena (DNI, NIE, Pasaporte) — continuar en punto Segundo. Si CARECEN de filiación, DETENCIÓN (art. 495 LECrim) — continuar en punto Segundo.
+  * NO: La LECrim exige identificación; si no abren se niegan, cometiendo delito flagrante de DESOBEDIENCIA GRAVE A AGENTE DE LA AUTORIDAD. Procede ENTRADA por delito flagrante (desobediencia grave y usurpación) y DETENCIÓN de autores.
+
+SEGUNDO: RESTITUCIÓN PROPIEDAD AL TITULAR (con independencia de lo actuado en Primero)
+¿Los autores desarrollan plenamente su vida en el inmueble? (Sin plazos temporales)
+- NO (todavía no es su morada): DESALOJAR y restituir al titular, PRECINTAR inmueble y ordenar no volver a ocupar (en caso de nueva ocupación, proceder por DESOBEDIENCIA GRAVE).
+- SÍ: No desalojar. Prima su derecho a la inviolabilidad del domicilio sobre el derecho de propiedad.
+
+3. SE DESCONOCE (No consta con certeza si es o no morada)
+Comprobaciones previas:
+1º Titularidad del inmueble (única persona que asegura si es morada; vecinos solo dan indicios).
+2º Existencia o no de autorización para la estancia.
+3º Existencia o no de título legítimo en la ocupación.
+- Si se obtiene información -> actuar como ALLANAMIENTO o USURPACIÓN.
+- Si NO se obtiene -> ENTRADA por delito flagrante (posible allanamiento, usurpación u otro delito: robo con fuerza/violencia, secuestro...). Una vez asegurada la escena y recabada información, actuar según el delito.
+
+REQUISITOS DE LA FLAGRANCIA DELICTIVA:
+- Inmediatez temporal (allanamiento y usurpación son continuados).
+- Presencia del autor en el momento de la actuación.
+- Consecución de pruebas (estar dentro es prueba de haber entrado/ocupado/mantenerse).
+- Necesidad urgente de intervención.
+
+FASE DOCUMENTAL (COMPARECENCIA):
+- Daños en inmueble/zonas comunes (fotos/vídeo), instalación de cerraduras o cadenas.
+- Listar bienes sustraídos a la propiedad.
+- Existencia o no de enseres personales (tanto del titular como de los autores).
+- Amenazas o coacciones hacia el titular o vecinos.
+- Desobediencia grave, resistencia y/o atentado.
+
+NOTAS ACLARATORIAS:
+(1) Morada (= domicilio): Espacio apto para desarrollar vida privada (STC 94/1999), incluye dependencias comunicadas interiormente, caravana, barco, tienda... Independiente del tiempo que se resida; requiere disponibilidad de uso (enseres personales). 1ª o 2ª vivienda (STS 852/2014).
+(2) Usurpación (CP y STS 800/2014): No es morada, vocación de permanencia, titular ejerce posesión (no abandono/ruina), sin título jurídico, contra voluntad del titular y conocimiento de la ajenidad.
+NOTA: NO existen plazos temporales (ni 48 horas ni ningún otro) para que un inmueble usurpado pueda considerarse morada.`,
+        activa: true,
+      },
+      {
         id: 'sk-molestias-domicilio-torrejon',
         titulo: 'Criterio Actuación y Resolución: Molestias en Domicilios (Torrejón de Ardoz y CAM / STSJ Madrid 291/2024)',
         categoria: 'Ordenanza Municipal',
@@ -773,6 +829,10 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
         if (!loaded.some((s) => s.id === 'sk-molestias-domicilio-torrejon')) {
           const md = DEFAULT_SKILLS.find((s) => s.id === 'sk-molestias-domicilio-torrejon');
           if (md) loaded = [md, ...loaded];
+        }
+        if (!loaded.some((s) => s.id === 'sk-ocupacion-inmuebles')) {
+          const oc = DEFAULT_SKILLS.find((s) => s.id === 'sk-ocupacion-inmuebles');
+          if (oc) loaded = [oc, ...loaded];
         }
         return loaded;
       })(),
@@ -1448,6 +1508,57 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
       const pq = a?.analisis?.preguntasRapidas?.[idx];
       if (!pq) return;
       runAnalysis(pq.prompt);
+    }
+
+    function toggleRecurso(k) {
+      state.recursos[k] = !state.recursos[k];
+      renderApp();
+    }
+
+    function toggleChecklistItem(grpId, itemId) {
+      const current = state.checkedItems[grpId] || [];
+      state.checkedItems[grpId] = current.includes(itemId)
+        ? current.filter((x) => x !== itemId)
+        : [...current, itemId];
+      renderApp();
+    }
+
+    function buildUnifiedExportText() {
+      const a = state.currentAnalysis;
+      if (!a) return '';
+      return [
+        buildParteRapido(a),
+        '===================================================================',
+        a.analisis.documentos.minuta || '',
+        '===================================================================',
+        a.analisis.documentos.comparecencia || '',
+        '===================================================================',
+        a.analisis.documentos.denuncia || '',
+      ].join('\n\n');
+    }
+
+    function downloadUnifiedTxt() {
+      const a = state.currentAnalysis;
+      if (!a) return;
+      const blob = new Blob([buildUnifiedExportText()], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `PL_Torrejon_${a.id}.txt`;
+      link.click();
+      URL.revokeObjectURL(url);
+      showBanner('Archivo .TXT descargado.', 'success');
+    }
+
+    function openCompletePdfPrint() {
+      const a = state.currentAnalysis;
+      if (!a) return;
+      const w = window.open('', '_blank');
+      if (!w) { showBanner('Permita las ventanas emergentes para imprimir/guardar en PDF.', 'warning'); return; }
+      w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${esc(a.analisis.tituloCorto)}</title><style>body{font-family:monospace;white-space:pre-wrap;padding:24px;line-height:1.45;color:#111;}</style></head><body>${esc(buildUnifiedExportText())}</body></html>`);
+      w.document.close();
+      w.focus();
+      setTimeout(() => w.print(), 250);
     }
 
     function renderNavigation() {
