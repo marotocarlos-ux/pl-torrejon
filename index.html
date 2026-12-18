@@ -116,6 +116,46 @@
 
     const DEFAULT_SKILLS = [
       {
+        id: 'sk-hurto-robo-madrid',
+        titulo: 'Criterio Actuación y Resolución: Sustracción de Efectos (Hurto o Robo) en Establecimiento o Vía Pública (CAM)',
+        categoria: 'Penal / LECrim',
+        contenido: `CRITERIOS DE ACTUACIÓN Y RESOLUCIÓN POLICIAL POR SUSTRACCIÓN DE EFECTOS (HURTO O ROBO) EN ESTABLECIMIENTO O VÍA PÚBLICA EN LA COMUNIDAD DE MADRID
+
+Marco normativo: Título XIII del Código Penal (CP), Ley de Enjuiciamiento Criminal (LECrim) y protocolos operativos vigentes en la Comunidad de Madrid.
+
+1. CRITERIO DE DECISIÓN OPERATIVA: DETENCIÓN FRENTE A CITACIÓN
+A) Valoración de los medios ejecutivos (Robo vs. Hurto)
+- Robo (fuerza en las cosas o violencia/intimidación): Si concurre fuerza en las cosas (fracturas, llaves falsas, escalo) o violencia/intimidación sobre personas (arts. 237, 238 y 242 CP), no existe modalidad leve. Procede detención obligatoria (arts. 490 y 492 LECrim) con independencia de la cuantía.
+- Hurto (sin fuerza ni violencia): Se califica como hurto (art. 234 CP) según valor económico y agravantes/multirreincidencia.
+
+B) Valoración de la cuantía (umbral 400 €) y circunstancias del autor
+- Hurto menos grave o agravado (> 400 €): Prisión de 6 a 18 meses (art. 234.1 CP). También con agravantes del art. 235 CP o multirreincidencia penal activa. Procede detención y tramitación por Juicio Rápido (art. 795 LECrim).
+- Hurto leve (<= 400 € sin agravantes ni multirreincidencia): Delito leve (art. 234.2 CP, multa 1 a 3 meses). Prohibición legal de detener del art. 495 LECrim salvo falta de domicilio conocido o fianza bastante:
+  * Con domicilio acreditado y filiación idónea: NO se detiene; atestado por delito leve flagrante y cédula de citación directa para juicio inmediato ante Juzgado de Guardia (art. 962 LECrim), apercibiendo de celebración en ausencia.
+  * Sin domicilio conocido, indocumentado, datos falsos o negativa a identificarse: Procede detención penal (art. 495 LECrim) o traslado para identificación (LO 4/2015).
+
+Resumen rápido:
+- Hurto leve flagrante (<= 400 €) con domicilio acreditado -> Citación in situ para Juicio Inmediato (arts. 495 y 962 LECrim).
+- Hurto leve flagrante (<= 400 €) sin domicilio o indocumentado -> Detención o traslado para identificación (art. 495 LECrim / LO 4/2015).
+- Hurto multirreincidente -> Detención y conducción a dependencias (art. 234.2 CP / art. 492 LECrim).
+- Hurto menos grave (> 400 €) -> Detención preventiva / Juicio Rápido (art. 234.1 CP / art. 795 LECrim).
+- Robo con fuerza o violencia/intimidación -> Detención obligatoria en todo caso (arts. 490 y 492 LECrim / art. 237 CP).
+
+2. PROTOCOLOS ESPECÍFICOS EN LA COMUNIDAD DE MADRID
+- Protocolo Coordinación CNP - Policía Municipal de Madrid (Policía Judicial): Actuación autónoma en 1) delitos leves de hurto en comercios o vía pública; 2) sustracción/uso indebido de vehículos sin redes organizadas; y 3) delitos menos graves contra el patrimonio con aprehensión in situ.
+- Protocolo de Denuncia Telemática "In Situ" en Establecimientos Comerciales:
+  1) Retención por Seguridad Privada (Ley 5/2014): retienen in fraganti, aseguran mercancía e imágenes CCTV y entregan sin interrogar.
+  2) Verificación policial: filiación, antecedentes (PERPOL/SIGO) y requisitorias.
+  3) Formalización telemática: el comercio registra la denuncia en sede electrónica con valoración y disponibilidad de grabaciones.
+  4) Citación directa o detención: si es delito leve con domicilio conocido, citación para Juzgado de Guardia sin traslado a comisaría; si hay multirreincidencia o indocumentación, detención física.
+
+3. ATESTADO, TASACIÓN IN SITU Y GARANTÍAS
+- Valoración económica provisional: Precisar si supera 400 € mediante justificantes, tiques o valoraciones oficiales para evitar detenciones improcedentes o nulidades (art. 495 LECrim).
+- Atestado y cadena de custodia: El atestado tiene valor de denuncia (art. 297 LECrim); constataciones objetivas (inspección ocular, actas de aprensión, grabaciones CCTV, instrumentos) son prueba documental/pericial ratificable con rigurosa cadena de custodia.
+- Registro y detención: Registro superficial inmediato respetando la dignidad, fuerza mínima/proporcionada ante resistencia, y tiempo imprescindible dentro del máximo legal de 72 horas.`,
+        activa: true,
+      },
+      {
         id: 'sk-vmp-madrid',
         titulo: 'Criterio Actuación y Resolución: Interceptación de VMP (Patinete Eléctrico - CAM / SSTS 944 y 5337/2025)',
         categoria: 'Tráfico / Seguridad Vial',
@@ -656,6 +696,10 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
         if (!loaded.some((s) => s.id === 'sk-vmp-madrid')) {
           const vmp = DEFAULT_SKILLS.find((s) => s.id === 'sk-vmp-madrid');
           if (vmp) loaded = [vmp, ...loaded];
+        }
+        if (!loaded.some((s) => s.id === 'sk-hurto-robo-madrid')) {
+          const hr = DEFAULT_SKILLS.find((s) => s.id === 'sk-hurto-robo-madrid');
+          if (hr) loaded = [hr, ...loaded];
         }
         return loaded;
       })(),
