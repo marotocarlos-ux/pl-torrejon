@@ -495,7 +495,7 @@
       { concept: 'Bares, locales de ocio y terrazas (LEPAR)', terms: ['bar', 'cafeteria', 'copas', 'discoteca', 'pub', 'ocio nocturno', 'lepar', 'aforo', 'horario', 'terraza', 'velador', 'salida de emergencia', 'seguro rc'] },
       { concept: 'Hurto, robo y sustracción patrimonial', terms: ['hurto', 'robo', 'sustraccion', 'tienda', 'supermercado', '400', 'cuantia', 'fuerza', 'fractura', 'violencia', 'domicilio conocido'] },
       { concept: 'Molestias y ruidos en domicilios', terms: ['ruido', 'musica', 'fiesta', 'molestia', 'descanso', 'vecino', 'domicilio', 'sonometro', 'acustica'] },
-      { concept: 'Atentado, desobediencia y resistencia', terms: ['atentado', 'acomet', 'desobediencia', 'resistencia', 'forcejeo', 'negativa a identificarse', 'datos falsos', 'falta de respeto', '550', '556', '36.6', '37.4'] },
+      { concept: 'Atentado, desobediencia y resistencia', terms: ['atentado', 'acomet', 'desobediencia', 'resistencia', 'forcejeo', 'negativa a identificarse', 'datos falsos', 'falta de respeto', 'increpar', 'increpa', 'insult', 'menosprecio', 'tomar por culo', 'mierda', 'gilipollas', 'hijo de puta', 'cabron', 'subnormal', 'no valemos', '550', '556', '36.6', '37.4'] },
       { concept: 'Bandas juveniles violentas (Plan GRUVIO)', terms: ['banda', 'juvenil', 'trinitario', 'ddp', 'simbologia', 'gruvio', 'menor', 'lorpm'] },
     ];
 
@@ -711,6 +711,13 @@
           { id: 'vg-lesiones', finalidad: 'actuacion', texto: '¿Presenta la víctima lesiones visibles o requiere asistencia sanitaria?', relevancia: 'Indicador VioGén-2 y traslado sanitario.', tipo: 'yesno', opciones: [] },
           { id: 'vg-orden', finalidad: 'actuacion', texto: '¿Consta orden de alejamiento en vigor entre las partes?', relevancia: 'Si está en vigor, concurre Art. 468.2 CP.', tipo: 'yesno', opciones: [] },
         );
+      } else if (/atentado|desobediencia|resistencia|falta de respeto|37\.4|36\.6|550|556/.test(hay)) {
+        pool.push(
+          { id: 'at-ident', finalidad: 'actuacion', texto: '¿El conductor se ha identificado correctamente (DNI/permiso) o se ha negado?', relevancia: 'Si se niega a identificarse, escala de falta de respeto (Art. 37.4 LOPSC) a desobediencia/negativa grave (Art. 36.6 LOPSC) y permite traslado máx. 6h (Art. 16.2 LOPSC).', tipo: 'multichoice', opciones: ['Sí, se identificó correctamente', 'Se negó / dio datos falsos (Art. 36.6 LOPSC)', 'Pendiente de comprobar'] },
+          { id: 'at-acata', finalidad: 'actuacion', texto: '¿Acató las órdenes de los agentes (cesar insultos, esperar, bajar del vehículo) o desobedeció reiteradamente?', relevancia: 'Permite valorar Art. 36.6 LOPSC (infracción grave) frente a Art. 556.1 CP (delito de desobediencia/resistencia grave).', tipo: 'multichoice', opciones: ['Sí, se calmó / acató', 'Desobediencia leve/reiterada (Art. 36.6 LOPSC)', 'Desobediencia o resistencia grave (Art. 556.1 CP)'] },
+          { id: 'at-agresion', finalidad: 'actuacion', texto: '¿Ha habido amenazas graves, intento de agresión, acometimiento o contacto físico hacia los agentes?', relevancia: 'Si es SÍ, concurre delito de atentado (Art. 550 CP) con detención obligatoria.', tipo: 'yesno', opciones: [] },
+          { id: 'at-bodycam', finalidad: 'documentacion', texto: '¿Se han recogido las expresiones literales y/o grabado la escena con Bodycam Axon?', relevancia: 'Refuerza la carga probatoria para el acta del Art. 37.4 / 36.6 LOPSC o atestado.', tipo: 'yesno', opciones: [] },
+        );
       } else {
         pool.push(
           { id: 'gen-estado', finalidad: 'actuacion', texto: '¿Cuál es la situación actual en el lugar (normalizado, persiste, heridos)?', relevancia: 'Determina medidas urgentes adicionales.', tipo: 'text', opciones: [] },
@@ -916,7 +923,7 @@
         else if (/ppp|pitbull|rottweiler|staffordshire|bozal/.test(t)) groupId = 'ppp';
         else if (/perro|animal|gato|mascota|cpa/.test(t)) groupId = 'animales';
         else if (/vmp|patinete/.test(t)) groupId = 'vmp';
-        else if (/atentado|negativa a identificar|desobediencia|resistencia|acomet|agente/.test(t)) groupId = 'atentado';
+        else if (/atentado|negativa a identificar|desobediencia|resistencia|acomet|agente|increp|insult|falta de respeto|menosprec|tomar por culo|mierda|gilipollas|cabr[oó]n|subnormal|hijo de puta|no valemos|nos dice/.test(t)) groupId = 'atentado';
         else if (/banda|trinitario|ddp|juvenil/.test(t)) groupId = 'bandas';
         else if (/hurto|robo|sustra/.test(t)) groupId = 'robos';
         else if (/ruido|m[uú]sica|fiesta|molestia/.test(t)) groupId = 'molestias';
@@ -925,21 +932,81 @@
 
       let tituloCorto = 'Intervención Policial General';
       let encuadre = { tipo: 'REVISIÓN MANUAL', normativa: 'Sin encaje automático cerrado.', resumen: 'Revise los criterios o seleccione un supuesto.' };
-      let detencion = { estado: 'VALORAR MANUALMENTE', nivel: 'no_detencion', fundamentoLegal: 'Arts. 490, 492 y 495 LECrim.' };
+      let detencion = {
+        estado: 'VALORAR MANUALMENTE',
+        nivel: 'no_detencion',
+        fundamentoLegal: 'Referencia LECrim: Art. 490 (detención por cualquier persona en delito flagrante), Art. 492 (obligación policial de detener en delitos menos graves o graves) y Art. 495 (prohibición de detener en delitos leves salvo falta de domicilio conocido y de fianza bastante).',
+      };
 
-      if (groupId === 'lesiones') {
+      if (groupId === 'atentado') {
+        const hayAgresion = /agred|acomet|golpe|pu[ñn]etaz|patada|empuj|forceje|mordi/.test(t);
+        const hayNegativa = /niega|negativa|no se identifica|datos falsos|no quiere dar|desobedec/.test(t);
+        if (hayAgresion) {
+          tituloCorto = 'Posible Delito de Atentado a Agentes de la Autoridad (Art. 550 CP)';
+          encuadre = {
+            tipo: 'ILÍCITO PENAL — ATENTADO / ACOMETIMIENTO',
+            normativa: 'Art. 550 CP (Atentado a Agentes) • Valorar Art. 556.1 CP (Resistencia grave) • Art. 37.4 LOPSC (insultos previos)',
+            resumen: 'Asegurar la zona, solicitar apoyo si es necesario, activar Bodycam Axon y proceder a la detención si existe agresión o acometimiento.',
+          };
+          detencion = {
+            estado: 'PROCEDE DETENCIÓN (ART. 550 CP)',
+            nivel: 'detencion',
+            fundamentoLegal: 'Art. 492 LECrim: obligación de detener ante delito menos grave de atentado a agentes de la autoridad (Art. 550 CP).',
+          };
+        } else {
+          tituloCorto = hayNegativa
+            ? 'Falta de Respeto y Desobediencia / Negativa a Identificarse (Arts. 37.4 y 36.6 LOPSC)'
+            : 'Falta de Respeto y Consideración a Agentes de la Autoridad (Art. 37.4 LOPSC)';
+          encuadre = {
+            tipo: 'INFRACCIÓN ADMINISTRATIVA (LOPSC 4/2015) — VALORAR ESCALADO PENAL',
+            normativa: 'Mínimo: Art. 37.4 LOPSC (leve: faltas de respeto/insultos) • Art. 36.6 LOPSC (grave: negativa a identificarse/desobediencia) • Art. 556.1 CP (si resistencia/desobediencia grave) • Art. 550 CP (si acometimiento/agresión)',
+            resumen: 'Recoger literalmente los insultos o expresiones proferidas, comprobar si el conductor acata órdenes y se identifica, y activar Bodycam Axon si procede.',
+          };
+          detencion = {
+            estado: 'NO PROCEDE DETENCIÓN (VÍA ADMINISTRATIVA LOPSC)',
+            nivel: 'no_detencion',
+            fundamentoLegal: 'No procede detención por simples insultos o falta de respeto (Art. 37.4 LOPSC es sanción administrativa leve). Art. 495 LECrim prohíbe detener en hechos leves si el autor tiene domicilio conocido. Solo si se niega a identificarse cabe traslado a dependencias máx. 6h (Art. 16.2 LOPSC), o detención (Art. 492 LECrim) si escala a desobediencia grave (Art. 556 CP) o atentado (Art. 550 CP).',
+          };
+        }
+      } else if (groupId === 'lesiones') {
         const esGrave = /brecha|sangr|cabeza|abundant|botellaz|arma|objeto|inconsciente|fractura|puntos/.test(t);
-        tituloCorto = esGrave ? 'Posible Delito de Lesiones (Art. 147.1 / 148 CP) con Herido Sangrante' : 'Pelea / Posible Delito de Lesiones (Art. 147 CP)';
-        encuadre = { tipo: 'ILÍCITO PENAL — DELITO DE LESIONES', normativa: esGrave ? 'Art. 147.1 / 148.1 / 154 CP' : 'Art. 147.1 / 147.2 CP', resumen: 'Prioridad: asistencia sanitaria urgente (Lima 1 / SUMMA 112 / UVI Móvil) y parte de lesiones.' };
-        detencion = { estado: esGrave ? 'PROCEDE DETENCIÓN (SI AUTOR LOCALIZADO)' : 'VALORAR DETENCIÓN', nivel: esGrave ? 'detencion' : 'no_detencion', fundamentoLegal: 'Art. 492 LECrim si requiere tratamiento médico o quirúrgico.' };
-      } else if (groupId === 'viogen') {
-        tituloCorto = /quebrant|alejamiento|468/.test(t) ? 'Quebrantamiento de Orden de Alejamiento (Art. 468.2 CP)' : 'Violencia de Género / Doméstica (Arts. 153.1 / 153.2 CP)';
-        encuadre = { tipo: 'DELITO EN EL ÁMBITO DE LA PAREJA O FAMILIAR', normativa: 'Arts. 153.1 / 153.2 / 468.2 CP', resumen: 'Protección inmediata de la víctima, traslado sanitario si precisa y valoración VioGén.' };
-        detencion = { estado: 'PROCEDE DETENCIÓN OBLIGATORIA', nivel: 'detencion', fundamentoLegal: 'Art. 492 LECrim por delito menos grave público.' };
+        const enLocal = /bar|copas|discoteca|pub/.test(t);
+        tituloCorto = esGrave
+          ? 'Posible Delito de Lesiones (Art. 147.1 / 148 CP) con Herido Sangrante'
+          : 'Pelea / Posible Delito de Lesiones (Art. 147 CP)';
+        encuadre = {
+          tipo: esGrave ? 'ILÍCITO PENAL — DELITO DE LESIONES (URGENCIA SANITARIA)' : 'POSIBLE ILÍCITO PENAL — LESIONES / RIÑA',
+          normativa: esGrave
+            ? 'Art. 147.1 CP (lesiones que requieren tratamiento médico/quirúrgico, p. ej. sutura por brecha) • Art. 148.1 CP (si hubo arma/objeto peligroso) • Art. 154 CP (si riña tumultuaria)'
+            : 'Art. 147.1 / 147.2 CP (lesiones menos graves o leves) • Art. 154 CP (riña tumultuaria)',
+          resumen: `${esGrave ? 'Prioridad absoluta: asistencia sanitaria urgente (Lima 1 / SUMMA 112 / UVI Móvil) para contener hemorragia y traslado al Hospital Universitario de Torrejón para parte facultativo de lesiones.' : 'Valorar lesiones, solicitar asistencia sanitaria si procede e identificar a todas las partes.'}${enLocal ? ' El hecho de ocurrir en un establecimiento de ocio (discoteca/bar) es secundario frente al delito de lesiones; solo inspeccionar el local después si existen infracciones LEPAR.' : ''}`,
+        };
+        detencion = {
+          estado: esGrave ? 'PROCEDE DETENCIÓN (SI AUTOR IDENTIFICADO / LOCALIZADO)' : 'VALORAR DETENCIÓN SEGÚN LESIONES Y DOMICILIO',
+          nivel: esGrave ? 'detencion' : 'no_detencion',
+          fundamentoLegal: esGrave
+            ? 'Art. 492 LECrim: si las lesiones requieren tratamiento médico o quirúrgico (puntos de sutura por brecha en cabeza), se trata de delito menos grave del Art. 147.1 CP (detención del presunto autor). Si el autor ha huido, difundir descripción por Sala.'
+            : 'Art. 492 / 495 LECrim: confirmar si las lesiones requieren asistencia o tratamiento médico.',
+        };
       } else if (groupId === 'bares') {
         tituloCorto = 'Inspección Establecimiento / Ocio Nocturno (LEPAR 17/1997)';
-        encuadre = { tipo: 'INFRACCIÓN ADMINISTRATIVA (LEPAR)', normativa: 'Ley 17/1997 • Orden 42/2017', resumen: 'Control de horario, aforo, salidas, seguro RC y cartel.' };
-        detencion = { estado: 'NO PROCEDE DETENCIÓN', nivel: 'no_detencion', fundamentoLegal: 'Actuación administrativa (Art. 30.2 LEPAR).' };
+        encuadre = {
+          tipo: 'INFRACCIÓN ADMINISTRATIVA (LEPAR / ORDEN 42/2017)',
+          normativa: 'LEPAR 17/1997 • Decreto 184/1998 • Orden 42/2017 • Ord. Terrazas 27/08/2025',
+          resumen: 'Verificar licencia/epígrafe, aforo, salidas de emergencia, horarios, seguro RC, cartel identificativo y presencia de menores.',
+        };
+      } else if (groupId === 'viogen') {
+        tituloCorto = 'Violencia de Género / Doméstica (Protocolo Cero / VioGén-2)';
+        encuadre = {
+          tipo: 'ILÍCITO PENAL — VIOLENCIA DE GÉNERO / DOMÉSTICA',
+          normativa: 'Art. 153.1 / 153.2 CP • LO 1/2004 • ISES 5/2021 (Protocolo Cero) • Art. 468.2 CP (si quebrantamiento)',
+          resumen: 'Separar y proteger a la víctima, activar actuación de oficio aunque no denuncie, comprobar lesiones y órdenes de alejamiento en vigor, y realizar valoración VPR en VioGén-2.',
+        };
+        detencion = {
+          estado: 'DETENCIÓN OBLIGATORIA (VIOLENCIA DE GÉNERO / DOMÉSTICA)',
+          nivel: 'detencion',
+          fundamentoLegal: 'Art. 492 LECrim: obligación de detener al presunto agresor por delito de violencia de género/doméstica (Arts. 153.1 / 153.2 / 468.2 CP).',
+        };
       }
 
       const docs = {
@@ -952,13 +1019,13 @@
 
       const criteriosSemanticos = searchCriteriaSemantically(relato);
       const analisisIA = await runIndependentAIAnalysis(relato, {
-        resumenHechos: `Hechos descritos: "${relato}"`,
+        resumenHechos: relato,
         contextoEIntencion: encuadre.resumen,
         actuacionPropuesta: `${tituloCorto}. ${detencion.estado}.`,
         fundamentacion: `${encuadre.tipo} (${encuadre.normativa}). ${detencion.fundamentoLegal}`,
         procedeDetencionIA: detencion.estado,
-        alternativas: ['Comprobar filiación, antecedentes y posibles requisitorias.', 'Recabar testigos, grabaciones o partes médicos.'],
-        ambiguedadesYFaltas: [!(/\b\d{1,2}:\d{2}\b/.test(relato)) ? 'No se especifica hora exacta.' : ''].filter(Boolean),
+        alternativas: [],
+        ambiguedadesYFaltas: [],
       });
       const validacionCruzada = computeCrossValidation(analisisIA, criteriosSemanticos);
       const auditoriaCritica = runCriticalAuditor(relato, analisisIA, criteriosSemanticos, validacionCruzada);
@@ -1126,6 +1193,34 @@
       }; r.readAsText(f);
     }
 
+    function saveCurrentProfileToList() {
+      const p = state.profile;
+      const id = `${String(p.tip || '').replace(/[^0-9a-zA-Z]/g, '') || 'tip'}-${Date.now()}`;
+      const existingIdx = state.savedProfiles.findIndex((x) => x.tip === p.tip && x.nombre === p.nombre);
+      const entry = { ...p, id: existingIdx >= 0 ? state.savedProfiles[existingIdx].id : id };
+      if (existingIdx >= 0) state.savedProfiles[existingIdx] = entry;
+      else state.savedProfiles.push(entry);
+      saveStorage(STORAGE_KEYS.PROFILES_LIST, state.savedProfiles);
+      showBanner(`Perfil de ${p.nombre} (TIP ${p.tip}) guardado en la lista.`, 'success');
+      renderApp();
+    }
+
+    function loadProfileFromList(id) {
+      const found = state.savedProfiles.find((x) => x.id === id);
+      if (!found) return;
+      state.profile = { ...DEFAULT_PROFILE, ...found };
+      if (isCarlosAdmin(state.profile.nombre, state.profile.tip)) state.profile.rol = 'admin';
+      saveStorage(STORAGE_KEYS.PROFILE, state.profile);
+      showBanner(`Perfil activo cambiado a ${state.profile.nombre}.`, 'info');
+      renderApp();
+    }
+
+    function deleteProfileFromList(id) {
+      state.savedProfiles = state.savedProfiles.filter((x) => x.id !== id);
+      saveStorage(STORAGE_KEYS.PROFILES_LIST, state.savedProfiles);
+      renderApp();
+    }
+
     function renderNavigation() {
       const tabs = [
         { id: 'intervencion', label: 'Intervención', short: 'Actuar' },
@@ -1223,7 +1318,66 @@
 
     function renderPerfil() {
       const p = state.profile;
-      return `<div class="max-w-xl bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"><h2 class="text-base font-bold text-white">Perfil del Agente y Copia de Seguridad</h2><div class="grid grid-cols-2 gap-3"><div><label class="text-xs text-slate-400">Nombre</label><input value="${esc(p.nombre)}" oninput="state.profile.nombre=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/></div><div><label class="text-xs text-slate-400">TIP</label><input value="${esc(p.tip)}" oninput="state.profile.tip=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white font-mono"/></div><div><label class="text-xs text-slate-400">TIP Compañero</label><input value="${esc(p.compañeroTip)}" oninput="state.profile.compañeroTip=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white font-mono"/></div><div><label class="text-xs text-slate-400">Indicativo</label><input value="${esc(p.indicativo)}" oninput="state.profile.indicativo=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/></div></div><div class="grid grid-cols-2 gap-2 pt-2"><button onclick="exportBackupJson()" class="py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-white">Exportar .JSON</button><label class="py-2.5 rounded-xl bg-blue-950 text-xs font-bold text-blue-200 text-center cursor-pointer">Importar .JSON<input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden"/></label></div></div>`;
+      const gh = state.github || {};
+      return `<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Perfil del Agente</h2>
+              <p class="text-xs text-slate-400">Datos operativos utilizados en minutas, comparecencias, actas y partes rápidos.</p>
+            </div>
+            <span class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full ${p.rol === 'admin' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-300 border border-slate-700'}">${p.rol === 'admin' ? 'Administrador' : 'Usuario'}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="text-xs text-slate-400">Nombre</label><input value="${esc(p.nombre)}" oninput="state.profile.nombre=this.value;state.profile.rol=isCarlosAdmin(this.value,state.profile.tip)?'admin':state.profile.rol;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/></div>
+            <div><label class="text-xs text-slate-400">TIP</label><input value="${esc(p.tip)}" oninput="state.profile.tip=this.value;state.profile.rol=isCarlosAdmin(state.profile.nombre,this.value)?'admin':state.profile.rol;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white font-mono"/></div>
+            <div><label class="text-xs text-slate-400">TIP Compañero</label><input value="${esc(p.compañeroTip)}" oninput="state.profile.compañeroTip=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white font-mono"/></div>
+            <div><label class="text-xs text-slate-400">Indicativo</label><input value="${esc(p.indicativo)}" oninput="state.profile.indicativo=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/></div>
+            <div class="sm:col-span-2"><label class="text-xs text-slate-400">Unidad</label><input value="${esc(p.unidad)}" oninput="state.profile.unidad=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/></div>
+          </div>
+          <div class="pt-3 border-t border-slate-800 space-y-3">
+            <h3 class="text-xs font-bold uppercase text-amber-400">Referencias Operativas de Torrejón de Ardoz</h3>
+            <div class="grid grid-cols-1 gap-2.5">
+              <div><label class="text-[11px] text-slate-400">Comisaría de referencia</label><input value="${esc(p.comisariaRef)}" oninput="state.profile.comisariaRef=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/></div>
+              <div><label class="text-[11px] text-slate-400">Juzgado de Guardia</label><input value="${esc(p.juzgadoRef)}" oninput="state.profile.juzgadoRef=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/></div>
+              <div><label class="text-[11px] text-slate-400">Hospital de referencia</label><input value="${esc(p.hospitalRef)}" oninput="state.profile.hospitalRef=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div><label class="text-[11px] text-slate-400">Ambulancia Municipal</label><input value="${esc(p.ambulanciaMunicipal)}" oninput="state.profile.ambulanciaMunicipal=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/></div>
+                <div><label class="text-[11px] text-slate-400">Grúa Municipal</label><input value="${esc(p.gruaMunicipal)}" oninput="state.profile.gruaMunicipal=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/></div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase text-slate-300">Perfiles guardados (${state.savedProfiles.length})</h3>
+              <button type="button" onclick="saveCurrentProfileToList()" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-[11px] font-bold text-white">+ Guardar perfil actual</button>
+            </div>
+            ${state.savedProfiles.length === 0 ? `<p class="text-[11px] text-slate-500">No hay perfiles adicionales guardados.</p>` : `<div class="space-y-1.5">${state.savedProfiles.map((sp) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs"><div><p class="font-bold text-white">${esc(sp.nombre)} <span class="text-amber-400 font-mono">(${esc(sp.tip)})</span></p><p class="text-[10px] text-slate-400">${esc(sp.unidad)} • ${esc(sp.indicativo)}</p></div><div class="flex gap-1.5"><button type="button" onclick="loadProfileFromList('${esc(sp.id)}')" class="px-2.5 py-1 rounded bg-blue-950 text-blue-300 font-bold text-[11px]">Usar</button><button type="button" onclick="deleteProfileFromList('${esc(sp.id)}')" class="px-2.5 py-1 rounded bg-red-950 text-red-300 font-bold text-[11px]">Borrar</button></div></div>`).join('')}</div>`}
+          </div>
+        </div>
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h2 class="text-base font-bold text-white">Copia de Seguridad (.JSON)</h2>
+            <p class="text-xs text-slate-400">Exporta o restaura tu perfil, criterios, órdenes de servicio e historial completo.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="exportBackupJson()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">Exportar .JSON</button>
+              <label class="py-2.5 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-700/60 text-xs font-bold text-blue-200 text-center cursor-pointer">Importar .JSON<input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden"/></label>
+            </div>
+            ${state.hasUnsyncedChanges ? `<p class="text-[11px] text-amber-300">⚠️ Hay cambios locales recientes sin exportar.</p>` : ''}
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h2 class="text-base font-bold text-white">Configuración GitHub (Opcional)</h2>
+            <p class="text-xs text-slate-400">Datos del repositorio para sincronización o despliegue manual.</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="text-[11px] text-slate-400">Usuario / Owner</label><input value="${esc(gh.owner||'')}" oninput="state.github.owner=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="tu-usuario" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/></div>
+              <div><label class="text-[11px] text-slate-400">Repositorio</label><input value="${esc(gh.repo||'pl-torrejon')}" oninput="state.github.repo=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/></div>
+              <div><label class="text-[11px] text-slate-400">Archivo</label><input value="${esc(gh.path||'index.html')}" oninput="state.github.path=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/></div>
+              <div><label class="text-[11px] text-slate-400">Rama</label><input value="${esc(gh.branch||'main')}" oninput="state.github.branch=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/></div>
+              <div class="col-span-2"><label class="text-[11px] text-slate-400">Token (solo local)</label><input type="password" value="${esc(gh.token||'')}" oninput="state.github.token=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="ghp_..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/></div>
+            </div>
+          </div>
+        </div>
+      </div>`;
     }
 
     function renderApp() {
