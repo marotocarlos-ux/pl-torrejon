@@ -1503,9 +1503,11 @@ Devuelve un JSON válido con esta estructura exacta.`;
       showBanner('Analizando intervención (IA independiente + búsqueda semántica en criterios)...', 'info');
 
       let groupId = forcedGroupId || null;
+      const hasPeleaLesiones = /pelea|ri[ñn]a|reyerta|agresi|brecha|sangr|herid|pu[ñn]etaz|patada|lesi[oó]n|golpe|botellaz|traumatismo/.test(t);
       if (!groupId) {
-        if (/bar|copas|discoteca|pub|lepar|aforo|terraza|velador/.test(t)) groupId = 'bares';
-        else if (/g[eé]nero|viog[eé]n|dom[eé]stica|alejamiento|marido|esposo|esposa|pareja|expareja|exmarido|exmujer|novio|novia|maltrato|filio|familiar|padre|madre|hijo|hija/.test(t)) groupId = 'viogen';
+        if (/g[eé]nero|viog[eé]n|dom[eé]stica|alejamiento|marido|esposo|esposa|pareja|expareja|exmarido|exmujer|novio|novia|maltrato|filio|familiar|padre|madre|hijo|hija/.test(t)) groupId = 'viogen';
+        else if (hasPeleaLesiones) groupId = 'lesiones';
+        else if (/bar|copas|discoteca|pub|lepar|aforo|terraza|velador/.test(t)) groupId = 'bares';
         else if (/droga|marihuana|hach[ií]s|coca[ií]na|tr[aá]fico|estupefaciente/.test(t)) groupId = 'drogas';
         else if (/arma|navaja|machete|pu[ñn]al|cuchillo|bat|contundente/.test(t)) groupId = 'armas';
         else if (/ppp|pitbull|rottweiler|staffordshire|bozal/.test(t)) groupId = 'ppp';
@@ -1534,7 +1536,27 @@ Devuelve un JSON válido con esta estructura exacta.`;
         fundamentoLegal: 'No procede detención automática sin tipificación penal clara (Arts. 490, 492 y 495 LECrim).',
       };
 
-      if (groupId === 'bares') {
+      if (groupId === 'lesiones') {
+        const esGrave = /brecha|sangr|cabeza|abundant|botellaz|arma|objeto|inconsciente|fractura|puntos/.test(t);
+        const enLocal = /bar|copas|discoteca|pub/.test(t);
+        tituloCorto = esGrave
+          ? 'Posible Delito de Lesiones (Art. 147.1 / 148 CP) con Herido Sangrante'
+          : 'Pelea / Posible Delito de Lesiones (Art. 147 CP)';
+        encuadre = {
+          tipo: esGrave ? 'ILÍCITO PENAL — DELITO DE LESIONES (URGENCIA SANITARIA)' : 'POSIBLE ILÍCITO PENAL — LESIONES / RIÑA',
+          normativa: esGrave
+            ? 'Art. 147.1 CP (lesiones que requieren tratamiento médico/quirúrgico, p. ej. sutura por brecha) • Art. 148.1 CP (si hubo arma/objeto peligroso) • Art. 154 CP (si riña tumultuaria)'
+            : 'Art. 147.1 / 147.2 CP (lesiones menos graves o leves) • Art. 154 CP (riña tumultuaria)',
+          resumen: `${esGrave ? 'Prioridad absoluta: asistencia sanitaria urgente (Lima 1 / SUMMA 112 / UVI Móvil) para contener hemorragia y traslado al Hospital Universitario de Torrejón para parte facultativo de lesiones.' : 'Valorar lesiones, solicitar asistencia sanitaria si procede e identificar a todas las partes.'}${enLocal ? ' El hecho de ocurrir en un establecimiento de ocio (discoteca/bar) es secundario frente al delito de lesiones; solo inspeccionar el local después si existen infracciones LEPAR.' : ''}`,
+        };
+        detencion = {
+          estado: esGrave ? 'PROCEDE DETENCIÓN (SI AUTOR IDENTIFICADO / LOCALIZADO)' : 'VALORAR DETENCIÓN SEGÚN LESIONES Y DOMICILIO',
+          nivel: esGrave ? 'detencion' : 'no_detencion',
+          fundamentoLegal: esGrave
+            ? 'Art. 492 LECrim: si las lesiones requieren tratamiento médico o quirúrgico (puntos de sutura por brecha en cabeza), se trata de delito menos grave del Art. 147.1 CP (detención del presunto autor). Si el autor ha huido, difundir descripción por Sala.'
+            : 'Art. 492 / 495 LECrim: confirmar si las lesiones requieren asistencia o tratamiento médico.',
+        };
+      } else if (groupId === 'bares') {
         tituloCorto = 'Inspección Establecimiento / Ocio Nocturno (LEPAR 17/1997)';
         encuadre = {
           tipo: 'INFRACCIÓN ADMINISTRATIVA (LEPAR / ORDEN 42/2017 CAM)',
