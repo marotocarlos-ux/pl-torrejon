@@ -339,6 +339,10 @@
           { id: 'b-salidas', titulo: 'Salidas de emergencia bloqueadas o con llave', normativa: 'Art. 37.3 / 37.4 LEPAR 17/1997', gravedad: 'Muy Grave', texto: 'Mantener la salida de emergencia obstaculizada o cerrada con llave.' },
           { id: 'b-seguro', titulo: 'Falta de Seguro RC o recibo vigente', normativa: 'Art. 37.11 LEPAR 17/1997', gravedad: 'Muy Grave', texto: 'No acreditar la vigencia del Seguro obligatorio de Responsabilidad Civil.' },
           { id: 'b-cartel', titulo: 'Ausencia de Cartel Identificativo exterior', normativa: 'Arts. 13 y 39.2 LEPAR 17/1997', gravedad: 'Leve', texto: 'Carecer de cartel identificativo exterior con titular, epígrafe, aforo y horario.' },
+          { id: 'b-menores', titulo: 'Venta/consumo de alcohol o entrada de menores', normativa: 'Art. 38.10 LEPAR 17/1997 / Ley 5/2002 CAM', gravedad: 'Grave / Muy Grave', texto: 'Permitir el acceso o servir bebidas alcohólicas a menores de 18 años.' },
+          { id: 'b-hojas', titulo: 'Carecer o negar Hojas de Reclamaciones', normativa: 'Art. 38.14 LEPAR 17/1997', gravedad: 'Grave', texto: 'No disponer de hojas de reclamaciones o negarse a facilitarlas.' },
+          { id: 'b-extintores', titulo: 'Extintores caducados, ocultos o insuficientes', normativa: 'Art. 37.4 / 38.9 LEPAR 17/1997', gravedad: 'Muy Grave / Grave', texto: 'Deficiencias en medios de protección contra incendios.' },
+          { id: 'b-licencia', titulo: 'Ejercer actividad distinta o sin licencia (epígrafe)', normativa: 'Art. 37.1 LEPAR 17/1997', gravedad: 'Muy Grave', texto: 'Desarrollar actividad no amparada por la licencia (ej. bar cafetería operando como discoteca).' },
         ],
       },
       drogas: {
@@ -348,7 +352,11 @@
           { id: 'd-tenencia', titulo: 'Tenencia / consumo en vía pública (autoconsumo)', normativa: 'Art. 36.16 LOPSC 4/2015', gravedad: 'Grave', texto: 'Portar o consumir droga tóxica/estupefaciente en vía o lugar público.' },
           { id: 'd-trafico', titulo: 'Presunto Tráfico de Drogas (dosis, báscula, dinero)', normativa: 'Art. 368 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Portar sustancia preparada en dosis, báscula o dinero fraccionado con indicios de tráfico ilícito (Art. 368 CP).' },
           { id: 'd-ises7', titulo: 'Comprobar excepción ISES 7/2025 (vehículo estacionado)', normativa: 'ISES 7/2025', gravedad: 'Control', texto: 'Sin proyección pública y sin indicios de tráfico, valorar exclusión de sanción.' },
+          { id: 'd-menores', titulo: 'Consumo o tenencia por menor de edad', normativa: 'Art. 36.16 LOPSC / Comunicación padres', gravedad: 'Grave', texto: 'Identificar y notificar a padres/tutores legales; posible suspensión de sanción por programa de deshabituación.' },
+          { id: 'd-abandono', titulo: 'Abandono de instrumentos/útiles de consumo en lugar público', normativa: 'Art. 36.17 LOPSC 4/2015', gravedad: 'Grave', texto: 'Dejar jeringuillas u otros utensilios de consumo en vía pública o zonas infantiles.' },
+          { id: 'd-tolerancia', titulo: 'Tolerancia al consumo ilegal en local público/bar', normativa: 'Art. 36.19 LOPSC 4/2015', gravedad: 'Grave', texto: 'Responsabilidad del titular/encargado por tolerar el tráfico o consumo de drogas en el establecimiento.' },
           { id: 'd-peso', titulo: 'Pesar y precintar sustancia (cadena de custodia)', normativa: 'Protocolo INTCF', gravedad: 'Diligencia', texto: 'Reseñar color, envoltorio y peso aproximado en acta.' },
+          { id: 'd-test', titulo: 'Test de drogas en conducción (si iba al volante)', normativa: 'Art. 14.1.5.A LSV / Art. 379.2 CP', gravedad: '1.000 € / Penal', texto: 'Valorar prueba indiciaria y de confirmación si el portador conducía un vehículo.' },
         ],
       },
       armas: {
@@ -357,6 +365,10 @@
         items: [
           { id: 'a-navaja', titulo: 'Navaja simple (<11 cm) / objeto contundente', normativa: 'Art. 36.10 LOPSC 4/2015', gravedad: 'Grave', texto: 'Portar arma blanca no prohibida penalmente u objeto contundente en lugar público.' },
           { id: 'a-prohibida', titulo: 'Arma prohibida penal (automática, puñal, machete)', normativa: 'Art. 563 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Tenencia en vía pública de arma prohibida por el Reglamento de Armas (Art. 563 CP).' },
+          { id: 'a-fuego', titulo: 'Arma de fuego sin licencia / guía', normativa: 'Art. 564 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Tenencia ilícita de arma de fuego reglamentada.' },
+          { id: 'a-exhibicion', titulo: 'Exhibición temeraria / intimidatoria de arma', normativa: 'Art. 36.10 LOPSC / Art. 169 CP', gravedad: 'Grave / Penal', texto: 'Valorar si se usó para amenazar o intimidar a personas.' },
+          { id: 'a-aire', titulo: 'Aire comprimido / réplica / airsoft en vía pública', normativa: 'Art. 36.10 LOPSC / RD 137/1993', gravedad: 'Grave', texto: 'Verificar tarjeta de armas municipal y prohibición de porte fuera de zonas autorizadas.' },
+          { id: 'a-ises9', titulo: 'Valorar peligrosidad concreta (criterio ISES 9/2025)', normativa: 'ISES 9/2025', gravedad: 'Control', texto: 'Evaluar actitud del portador, lugar de ocio/aglomeración y justificación laboral o deportiva.' },
           { id: 'a-precinto', titulo: 'Fotografiar, medir hoja y precintar evidencia', normativa: 'Cadena de Custodia', gravedad: 'Diligencia', texto: 'Guardar en sobre/caja de evidencias con identificación del agente.' },
         ],
       },
@@ -367,6 +379,10 @@
           { id: 'p-licencia', titulo: 'Carecer de Licencia Municipal PPP', normativa: 'Art. 13.1.b Ley 50/1999', gravedad: 'Muy Grave', texto: 'Tener o pasear un PPP careciendo de Licencia Municipal.' },
           { id: 'p-bozal', titulo: 'Sin bozal o correa extensible / > 2 m', normativa: 'Art. 13.2.d Ley 50/1999', gravedad: 'Grave', texto: 'Hallarse un PPP en lugar público sin bozal o sin correa no extensible inferior a 2 m.' },
           { id: 'p-seguro', titulo: 'Seguro RC obligatorio >= 120.000 €', normativa: 'RD 287/2002', gravedad: 'Grave', texto: 'Exigir póliza y recibo de pago en vigor.' },
+          { id: 'p-dos', titulo: 'Llevar más de un PPP por persona', normativa: 'Art. 8.4 RD 287/2002', gravedad: 'Grave', texto: 'Prohibido conducir más de un perro potencialmente peligroso a la vez.' },
+          { id: 'p-chip', titulo: 'Falta de microchip o inscripción en Registro PPP', normativa: 'Art. 13.2.b Ley 50/1999', gravedad: 'Grave', texto: 'Verificar lectura de microchip y alta en el registro municipal.' },
+          { id: 'p-suelto', titulo: 'PPP suelto o sin control en vía/parque público', normativa: 'Art. 13.1.a Ley 50/1999', gravedad: 'Muy Grave', texto: 'Valorar intervención cautelar inmediata si existe riesgo para las personas.' },
+          { id: 'p-mordedura', titulo: 'Ataque o mordedura a persona o animal', normativa: 'Observación veterinaria 14 días', gravedad: 'Urgente', texto: 'Asistencia sanitaria, filiación de perjudicado y orden de observación antirrábica.' },
         ],
       },
       animales: {
@@ -375,7 +391,10 @@
         items: [
           { id: 'an-suelto', titulo: 'Perro suelto / no recoger deyecciones', normativa: 'Ord. Animales / Medio Amb. 2025', gravedad: 'Leve / Grave', texto: 'Llevar perro suelto o no recoger deyecciones en vía pública.' },
           { id: 'an-maltrato', titulo: 'Maltrato animal grave con lesiones o muerte', normativa: 'Art. 340 bis Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Causar lesiones graves o muerte a un animal doméstico (Art. 340 bis CP).' },
+          { id: 'an-abandono', titulo: 'Abandono de animal en condiciones de peligro', normativa: 'Art. 340 ter CP / Ley 7/2023', gravedad: 'Penal / Grave', texto: 'Dejar al animal abandonado poniendo en peligro su vida o integridad.' },
           { id: 'an-chip', titulo: 'Lectura de microchip e identificación RIAC', normativa: 'Ley 7/2023', gravedad: 'Diligencia', texto: 'Comprobar titularidad y vacunación antirrábica.' },
+          { id: 'an-mordedura', titulo: 'Mordedura: observación veterinaria 14 días', normativa: 'Normativa Antirrábica CAM', gravedad: 'Obligatorio', texto: 'Prohibido vacunar, trasladar o eutanasiar al animal durante los 14 días naturales.' },
+          { id: 'an-cpa', titulo: 'Aviso a CPA / recogida municipal (herido o fallecido)', normativa: 'Protocolo Municipal Torrejón', gravedad: 'Operativo', texto: 'Animal vivo suelto o herido: avisar CPA. Animal fallecido: recogida municipal.' },
         ],
       },
       vmp: {
@@ -385,6 +404,11 @@
           { id: 'v-acera', titulo: 'Circular por acera o zona peatonal', normativa: 'Ord. Tráfico 28/11/2024 / Art. 121.4 RGC', gravedad: 'Grave', texto: 'Circular con VMP por zona peatonal.' },
           { id: 'v-casco', titulo: 'Circular sin casco / dos personas en VMP', normativa: 'Ord. Tráfico Torrejón 28/11/2024', gravedad: 'Grave', texto: 'Conducir VMP sin casco homologado o transportando dos personas.' },
           { id: 'v-truc', titulo: 'Manipulación técnica (>25 km/h o >1.000 W)', normativa: 'VEH 22 B-2-5D / Art. 384.2 CP', gravedad: 'Inmovilización / Penal', texto: 'Valorar reclasificación como ciclomotor L1e-B.' },
+          { id: 'v-seguro', titulo: 'Carecer de seguro RC obligatorio (VPL)', normativa: 'SDA 15A / SDA 15B', gravedad: 'Inmovilización', texto: 'Comprobar póliza en vigor y proceder a inmovilización cautelar.' },
+          { id: 'v-cert', titulo: 'Sin certificado de circulación / registro / etiqueta', normativa: 'VEH 22 B-2-5A / B / C', gravedad: 'Administrativa', texto: 'Verificar placa de marcaje, inscripción VPL y documentación técnica.' },
+          { id: 'v-movil', titulo: 'Uso de auriculares o teléfono móvil', normativa: 'RGCIR 18.2.5.A', gravedad: '200 € / 100 €', texto: 'Conducir utilizando auriculares o manipulando dispositivos.' },
+          { id: 'v-alcohol', titulo: 'Prueba de alcohol o drogas (si síntomas)', normativa: 'RGCIR 20.1 / LSV 14.1.5.A', gravedad: '500–1.000 € / Inmov.', texto: 'Inmovilización cautelar si arroja resultado positivo.' },
+          { id: 'v-menor', titulo: 'Conductor menor de 18 años (responsabilidad padres)', normativa: 'Art. 82.b LSV', gravedad: 'Garantía Legal', texto: 'Responsabilidad solidaria de padres o tutores legales.' },
         ],
       },
       atentado: {
@@ -408,6 +432,9 @@
           { id: 'bj-armas', titulo: 'Porte de armas prohibidas (machete, automática)', normativa: 'Art. 563 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Aprehensión de arma prohibida en grupo juvenil violento (Art. 563 CP).' },
           { id: 'bj-objetos', titulo: 'Objetos contundentes no penales', normativa: 'Art. 36.10 LOPSC 4/2015', gravedad: 'Grave', texto: 'Acta de aprehensión de bates/objetos peligrosos.' },
           { id: 'bj-menor', titulo: 'Menor <14 años (prohibida detención) / 14-17 (máx. 24h)', normativa: 'LORPM 5/2000', gravedad: 'Garantía Legal', texto: 'Comunicar a Fiscalía de Menores y padres/tutores.' },
+          { id: 'bj-simbologia', titulo: 'Documentar simbología, vestimenta e indumentaria', normativa: 'Plan GRUVIO / ISES 8/2022', gravedad: 'Diligencia', texto: 'Anotar pañuelos, collares, colores o gestos de pertenencia sin perfilado étnico.' },
+          { id: 'bj-sala', titulo: 'Comprobar requisitorias y alertas en Sala', normativa: 'Art. 16 LOPSC', gravedad: 'Operativo', texto: 'Verificar prohibiciones de aproximación, medidas judiciales o búsquedas en vigor.' },
+          { id: 'bj-cacheo', titulo: 'Cacheo superficial de seguridad', normativa: 'Art. 20 LOPSC 4/2015', gravedad: 'Garantía Legal', texto: 'Por agente del mismo sexo y con respeto a la dignidad e intimidad.' },
         ],
       },
       viogen: {
@@ -432,7 +459,12 @@
         relato: 'Intervención por sustracción de efectos (hurto o robo).',
         items: [
           { id: 'rh-leve-dom', titulo: 'Hurto leve (<400 €) con domicilio conocido', normativa: 'Art. 234.2 CP / Art. 495 LECrim', gravedad: 'DELITO LEVE (NO det.)', texto: 'Hurto <400 € con domicilio conocido (NO procede detención).' },
+          { id: 'rh-leve-sindom', titulo: 'Hurto leve (<400 €) sin domicilio ni fianza', normativa: 'Art. 495 LECrim', gravedad: 'DETENCIÓN POSIBLE', penalDetencion: true, texto: 'Excepción legal del Art. 495 LECrim.' },
           { id: 'rh-menosgrave', titulo: 'Hurto ≥400 € / Robo fuerza o violencia', normativa: 'Arts. 234.1 / 237 / 242 CP', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Sustracción ≥400 € o mediando fuerza/violencia.' },
+          { id: 'rh-multi', titulo: 'Multirreincidencia (3+ condenas previas ≤400 €)', normativa: 'Art. 234.2 párrafo 2º CP', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Comprobar antecedentes penales por delitos patrimoniales.' },
+          { id: 'rh-tique', titulo: 'Acreditar valor económico (tique / factura / PVP)', normativa: 'Diligencia', gravedad: 'Prueba', texto: 'Adjuntar justificante de valor de los efectos sustraídos.' },
+          { id: 'rh-cctv', titulo: 'Preservar cámaras CCTV y filiar testigos', normativa: 'Cadena de Custodia', gravedad: 'Diligencia', texto: 'Solicitar conservación de grabaciones al establecimiento.' },
+          { id: 'rh-devolucion', titulo: 'Acta de recuperación y entrega de efectos', normativa: 'Diligencia', gravedad: 'Trámite', texto: 'Recoger firma del perjudicado/responsable del local.' },
         ],
       },
       molestias: {
