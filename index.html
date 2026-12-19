@@ -46,6 +46,57 @@
   <main id="app-main" class="max-w-7xl mx-auto w-full px-4 py-5"></main>
   <nav id="mobile-nav" style="padding-bottom: max(0.45rem, env(safe-area-inset-bottom));" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 grid grid-cols-6 pt-1.5 px-1 shadow-2xl no-print"></nav>
 
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'pl-torrejon-app';
+    let db = null;
+    let auth = null;
+    let cloudInitPromise = null;
+
+    async function ensureCloudReady() {
+      if (cloudInitPromise) return cloudInitPromise;
+      cloudInitPromise = (async () => {
+        if (typeof __firebase_config === 'undefined') return null;
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        return auth.currentUser;
+      })();
+      return cloudInitPromise;
+    }
+
+    window.__cloudSaveUserData = async function (tipKey, payload) {
+      const user = await ensureCloudReady();
+      if (!user || !db) throw new Error('Servicio en la nube no disponible en este entorno.');
+      const safeKey = String(tipKey || user.uid).replace(/[^0-9a-zA-Z_-]/g, '') || user.uid;
+      const ref = doc(db, 'artifacts', appId, 'public', 'data', 'user_backups', safeKey);
+      await setDoc(ref, {
+        ...payload,
+        updatedAt: new Date().toISOString(),
+        ownerUid: user.uid,
+      });
+      return safeKey;
+    };
+
+    window.__cloudLoadUserData = async function (tipKey) {
+      const user = await ensureCloudReady();
+      if (!user || !db) throw new Error('Servicio en la nube no disponible en este entorno.');
+      const safeKey = String(tipKey || user.uid).replace(/[^0-9a-zA-Z_-]/g, '') || user.uid;
+      const ref = doc(db, 'artifacts', appId, 'public', 'data', 'user_backups', safeKey);
+      const snap = await getDoc(ref);
+      return snap.exists() ? snap.data() : null;
+    };
+  </script>
+
   <script>
     const STORAGE_KEYS = {
       HISTORY: 'pl_torrejon_html_history_v3',
@@ -54,6 +105,7 @@
       SKILLS: 'pl_torrejon_html_skills_v3',
       ORDENES: 'pl_torrejon_html_ordenes_v3',
       GITHUB: 'pl_torrejon_html_github_v1',
+      BOE_CHECK: 'pl_torrejon_boe_last_check_v1',
     };
 
     const DEFAULT_PROFILE = {
@@ -295,6 +347,8 @@
         items: [
           { id: 'd-tenencia', titulo: 'Tenencia / consumo en vía pública (autoconsumo)', normativa: 'Art. 36.16 LOPSC 4/2015', gravedad: 'Grave', texto: 'Portar o consumir droga tóxica/estupefaciente en vía o lugar público.' },
           { id: 'd-trafico', titulo: 'Presunto Tráfico de Drogas (dosis, báscula, dinero)', normativa: 'Art. 368 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Portar sustancia preparada en dosis, báscula o dinero fraccionado con indicios de tráfico ilícito (Art. 368 CP).' },
+          { id: 'd-ises7', titulo: 'Comprobar excepción ISES 7/2025 (vehículo estacionado)', normativa: 'ISES 7/2025', gravedad: 'Control', texto: 'Sin proyección pública y sin indicios de tráfico, valorar exclusión de sanción.' },
+          { id: 'd-peso', titulo: 'Pesar y precintar sustancia (cadena de custodia)', normativa: 'Protocolo INTCF', gravedad: 'Diligencia', texto: 'Reseñar color, envoltorio y peso aproximado en acta.' },
         ],
       },
       armas: {
@@ -303,6 +357,7 @@
         items: [
           { id: 'a-navaja', titulo: 'Navaja simple (<11 cm) / objeto contundente', normativa: 'Art. 36.10 LOPSC 4/2015', gravedad: 'Grave', texto: 'Portar arma blanca no prohibida penalmente u objeto contundente en lugar público.' },
           { id: 'a-prohibida', titulo: 'Arma prohibida penal (automática, puñal, machete)', normativa: 'Art. 563 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Tenencia en vía pública de arma prohibida por el Reglamento de Armas (Art. 563 CP).' },
+          { id: 'a-precinto', titulo: 'Fotografiar, medir hoja y precintar evidencia', normativa: 'Cadena de Custodia', gravedad: 'Diligencia', texto: 'Guardar en sobre/caja de evidencias con identificación del agente.' },
         ],
       },
       ppp: {
@@ -311,6 +366,7 @@
         items: [
           { id: 'p-licencia', titulo: 'Carecer de Licencia Municipal PPP', normativa: 'Art. 13.1.b Ley 50/1999', gravedad: 'Muy Grave', texto: 'Tener o pasear un PPP careciendo de Licencia Municipal.' },
           { id: 'p-bozal', titulo: 'Sin bozal o correa extensible / > 2 m', normativa: 'Art. 13.2.d Ley 50/1999', gravedad: 'Grave', texto: 'Hallarse un PPP en lugar público sin bozal o sin correa no extensible inferior a 2 m.' },
+          { id: 'p-seguro', titulo: 'Seguro RC obligatorio >= 120.000 €', normativa: 'RD 287/2002', gravedad: 'Grave', texto: 'Exigir póliza y recibo de pago en vigor.' },
         ],
       },
       animales: {
@@ -319,6 +375,7 @@
         items: [
           { id: 'an-suelto', titulo: 'Perro suelto / no recoger deyecciones', normativa: 'Ord. Animales / Medio Amb. 2025', gravedad: 'Leve / Grave', texto: 'Llevar perro suelto o no recoger deyecciones en vía pública.' },
           { id: 'an-maltrato', titulo: 'Maltrato animal grave con lesiones o muerte', normativa: 'Art. 340 bis Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Causar lesiones graves o muerte a un animal doméstico (Art. 340 bis CP).' },
+          { id: 'an-chip', titulo: 'Lectura de microchip e identificación RIAC', normativa: 'Ley 7/2023', gravedad: 'Diligencia', texto: 'Comprobar titularidad y vacunación antirrábica.' },
         ],
       },
       vmp: {
@@ -327,14 +384,21 @@
         items: [
           { id: 'v-acera', titulo: 'Circular por acera o zona peatonal', normativa: 'Ord. Tráfico 28/11/2024 / Art. 121.4 RGC', gravedad: 'Grave', texto: 'Circular con VMP por zona peatonal.' },
           { id: 'v-casco', titulo: 'Circular sin casco / dos personas en VMP', normativa: 'Ord. Tráfico Torrejón 28/11/2024', gravedad: 'Grave', texto: 'Conducir VMP sin casco homologado o transportando dos personas.' },
+          { id: 'v-truc', titulo: 'Manipulación técnica (>25 km/h o >1.000 W)', normativa: 'VEH 22 B-2-5D / Art. 384.2 CP', gravedad: 'Inmovilización / Penal', texto: 'Valorar reclasificación como ciclomotor L1e-B.' },
         ],
       },
       atentado: {
         id: 'atentado', numero: '7', titulo: 'Atentado, Desobediencia y Resistencia', subtitulo: 'Arts. 550/556 CP vs LOPSC 36.6/37.4',
-        relato: 'Intervención por negativa a identificarse, desobediencia o atentado.',
+        relato: 'Intervención por falta de respeto, negativa a identificarse, desobediencia o atentado.',
         items: [
+          { id: 'at-respeto', titulo: 'Falta de respeto y consideración a Agentes de la Autoridad', normativa: 'Art. 37.4 LOPSC 4/2015', gravedad: 'Leve', texto: 'Anotar literalmente los insultos, improperios o menosprecios proferidos y testigos presentes.' },
+          { id: 'at-negativa', titulo: 'Negativa a identificarse / datos falsos', normativa: 'Arts. 16 y 36.6 LOPSC 4/2015', gravedad: 'Grave', texto: 'Requerimiento expreso de DNI/NIE; advertir de las consecuencias legales.' },
+          { id: 'at-traslado', titulo: 'Traslado a dependencias para identificación (máx. 6 horas)', normativa: 'Art. 16.2 LOPSC 4/2015', gravedad: 'Garantía Legal', texto: 'Solo cuando no sea posible identificar en el lugar; extender volante acreditativo.' },
+          { id: 'at-desob-leve', titulo: 'Desobediencia leve/administrativa a orden directa', normativa: 'Art. 36.6 LOPSC 4/2015', gravedad: 'Grave', texto: 'Documentar orden concreta, repeticiones e incumplimiento.' },
+          { id: 'at-desob-grave', titulo: 'Desobediencia o resistencia grave a la autoridad', normativa: 'Art. 556.1 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Negativa contumaz y reiterada que menoscabe gravemente el principio de autoridad.' },
           { id: 'at-atentado', titulo: 'Atentado a Agentes (agresión / acometimiento)', normativa: 'Art. 550 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Agredir o acometer contra agentes de la autoridad (Art. 550 CP).' },
-          { id: 'at-negativa', titulo: 'Negativa a identificarse / desobediencia leve', normativa: 'Arts. 16 y 36.6 LOPSC 4/2015', gravedad: 'Grave', texto: 'Negarse a identificarse o desobedecer órdenes legítimas.' },
+          { id: 'at-bodycam', titulo: 'Preservar grabación Bodycam Axon', normativa: 'Cadena de Custodia', gravedad: 'Diligencia', texto: 'Etiquetar vídeo en Evidence con número de intervención/atestado.' },
+          { id: 'at-lesiones', titulo: 'Parte facultativo de lesiones (agentes y detenido)', normativa: 'Art. 520 LECrim', gravedad: 'Diligencia', texto: 'Asistencia en Hospital Universitario de Torrejón si hubo contacto físico.' },
         ],
       },
       bandas: {
@@ -343,6 +407,7 @@
         items: [
           { id: 'bj-armas', titulo: 'Porte de armas prohibidas (machete, automática)', normativa: 'Art. 563 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Aprehensión de arma prohibida en grupo juvenil violento (Art. 563 CP).' },
           { id: 'bj-objetos', titulo: 'Objetos contundentes no penales', normativa: 'Art. 36.10 LOPSC 4/2015', gravedad: 'Grave', texto: 'Acta de aprehensión de bates/objetos peligrosos.' },
+          { id: 'bj-menor', titulo: 'Menor <14 años (prohibida detención) / 14-17 (máx. 24h)', normativa: 'LORPM 5/2000', gravedad: 'Garantía Legal', texto: 'Comunicar a Fiscalía de Menores y padres/tutores.' },
         ],
       },
       viogen: {
@@ -371,10 +436,14 @@
         ],
       },
       molestias: {
-        id: 'molestias', numero: '11', titulo: 'Molestias en Domicilio', subtitulo: 'Ord. Acústica 2025 / Medio Amb. / LOPSC',
+        id: 'molestias', numero: '11', titulo: 'Molestias en Domicilio', subtitulo: 'Art. 18.2 CE / Ord. Acústica 2025 / LOPSC',
         relato: 'Requerimiento vecinal por molestias en domicilio particular.',
         items: [
+          { id: 'm-inviol', titulo: 'Respetar inviolabilidad del domicilio (sin entrada sin permiso)', normativa: 'Art. 18.2 CE', gravedad: 'Garantía Constitucional', texto: 'Prohibido acceder sin consentimiento expreso, flagrante delito o auto judicial.' },
           { id: 'm-musica', titulo: 'Música o fiesta nocturna (22:00–08:00h)', normativa: 'Ord. Contaminación Acústica 2025', gravedad: 'Grave / Leve', texto: 'Música o fiesta que perturba el descanso vecinal.' },
+          { id: 'm-constat', titulo: 'Constatación sensorial directa desde rellano o vía pública', normativa: 'Ord. Acústica Torrejón', gravedad: 'Diligencia', texto: 'Describir tipo de ruido, duración y alcance a vecinos.' },
+          { id: 'm-sonometro', titulo: 'Medición con sonómetro calibrado (si procede)', normativa: 'Decreto 55/2012 CM', gravedad: 'Prueba Técnica', texto: 'Anotar modelo, fecha de calibración y dBA medidos.' },
+          { id: 'm-id', titulo: 'Identificación del responsable o constancia si no abren', normativa: 'Art. 36.6 LOPSC 4/2015', gravedad: 'Administrativa', texto: 'Dejar constancia en acta/minuta para expediente.' },
           { id: 'm-persiste', titulo: 'Persistencia tras requerimiento policial', normativa: 'Art. 36.6 LOPSC 4/2015', gravedad: 'Grave', texto: 'Hacer caso omiso al requerimiento de cese.' },
         ],
       },
@@ -428,6 +497,7 @@
       searchHistory: '',
       hasUnsyncedChanges: false,
       showBoeUpdateForm: false,
+      boeLastCheck: loadStorage(STORAGE_KEYS.BOE_CHECK, 'Sin revisar'),
       ordenAdjuntoNombre: '',
       ordenAdjuntoTipo: '',
       ordenAdjuntoDataUrl: '',
@@ -683,17 +753,20 @@
       if (!state.currentAnalysis) return;
       const motivoEl = document.getElementById('feedback-motivo-input');
       const motivo = motivoEl ? motivoEl.value.trim() : '';
-      state.feedbackLog.unshift({
+      const entry = {
         id: `fb-${Date.now()}`,
         fecha: new Date().toLocaleString('es-ES'),
         intervencionId: state.currentAnalysis.id,
         titulo: state.currentAnalysis.analisis.tituloCorto,
         calificacion,
         motivo: motivo || 'Sin observaciones adicionales.',
-      });
+      };
+      state.feedbackLog.unshift(entry);
       saveStorage('pl_torrejon_feedback_log_v1', state.feedbackLog);
+      state.currentAnalysis.feedbackGuardado = entry;
       showBanner(`Evaluación supervisada registrada: "${calificacion}".`, 'success');
       if (motivoEl) motivoEl.value = '';
+      renderApp();
     }
 
     function buildLocalGuidedQuestionPool(criterion, relato) {
@@ -1221,6 +1294,167 @@
       renderApp();
     }
 
+    function createCompanionProfile(e) {
+      e.preventDefault();
+      const nombre = (document.getElementById('cp-nombre')?.value || '').trim();
+      const tip = (document.getElementById('cp-tip')?.value || '').trim();
+      const indicativo = (document.getElementById('cp-ind')?.value || '').trim();
+      const unidad = (document.getElementById('cp-unidad')?.value || '').trim();
+      const rol = document.getElementById('cp-rol')?.value || 'usuario';
+      if (!nombre || !tip) {
+        showBanner('Indique al menos Nombre y TIP para crear el perfil.', 'warning');
+        return;
+      }
+      const entry = {
+        ...DEFAULT_PROFILE,
+        id: `prof-${Date.now()}`,
+        nombre,
+        tip,
+        indicativo: indicativo || 'PATRULLA',
+        unidad: unidad || 'Seguridad Ciudadana',
+        rol,
+      };
+      state.savedProfiles.push(entry);
+      saveStorage(STORAGE_KEYS.PROFILES_LIST, state.savedProfiles);
+      showBanner(`Perfil de ${nombre} (TIP ${tip}) creado correctamente.`, 'success');
+      renderApp();
+    }
+
+    function handleGhHtmlFileSelect(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        state.ghFileContent = String(ev.target?.result || '');
+        state.ghFileName = f.name;
+        showBanner(`Archivo seleccionado: ${f.name}`, 'info');
+        renderApp();
+      };
+      r.readAsText(f);
+    }
+
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(String(str || ''));
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function fromBase64Utf8(b64) {
+      const bin = atob(String(b64 || '').replace(/\s/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function publishHtmlToGitHub() {
+      const gh = state.github || {};
+      if (!gh.owner || !gh.repo || !gh.path || !gh.token) {
+        showBanner('Complete Usuario GitHub, Repositorio, Archivo y Token GitHub.', 'warning');
+        return;
+      }
+      if (!state.ghFileContent) {
+        showBanner('Primero seleccione el archivo .HTML descargado.', 'warning');
+        return;
+      }
+      const branch = gh.branch || 'main';
+      const url = `https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/contents/${gh.path.split('/').map(encodeURIComponent).join('/')}`;
+      const headers = {
+        Authorization: `token ${gh.token}`,
+        Accept: 'application/vnd.github.v3+json',
+        'Content-Type': 'application/json',
+      };
+      try {
+        let sha = null;
+        const checkRes = await fetch(`${url}?ref=${encodeURIComponent(branch)}`, { headers });
+        if (checkRes.ok) {
+          const checkData = await checkRes.json();
+          sha = checkData.sha || null;
+        }
+        const body = {
+          message: `Actualización web ${state.ghFileName || gh.path} (${new Date().toLocaleString('es-ES')})`,
+          content: toBase64Utf8(state.ghFileContent),
+          branch,
+        };
+        if (sha) body.sha = sha;
+        const putRes = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(body) });
+        if (!putRes.ok) {
+          const err = await putRes.json().catch(() => ({}));
+          showBanner(`Error al publicar en GitHub: ${err.message || putRes.status}`, 'warning');
+          return;
+        }
+        showBanner(`Publicado correctamente en ${gh.owner}/${gh.repo} (${branch}).`, 'success');
+      } catch (err) {
+        showBanner('No se pudo conectar con la API de GitHub.', 'warning');
+      }
+    }
+
+    async function saveBackupToCloud() {
+      const tipKey = (state.profile.tip || state.profile.nombre || 'agente').replace(/[^0-9a-zA-Z_-]/g, '');
+      showBanner(`Guardando los datos del TIP ${state.profile.tip} en la nube...`, 'info');
+      try {
+        if (typeof window.__cloudSaveUserData !== 'function') {
+          showBanner('El servicio de nube aún se está iniciando. Inténtalo en un segundo.', 'warning');
+          return;
+        }
+        const payload = {
+          profile: state.profile,
+          savedProfiles: state.savedProfiles,
+          skills: state.skills,
+          ordenes: state.ordenes,
+          history: state.history,
+          feedbackLog: state.feedbackLog,
+          boeLastCheck: state.boeLastCheck,
+        };
+        await window.__cloudSaveUserData(tipKey, payload);
+        state.hasUnsyncedChanges = false;
+        showBanner(`Datos guardados en tu nube (TIP ${state.profile.tip}). Ya puedes cargarlos en otro dispositivo.`, 'success');
+        renderApp();
+      } catch (err) {
+        showBanner(`No se pudo guardar en la nube: ${err?.message || 'error de conexión'}.`, 'warning');
+      }
+    }
+
+    async function loadBackupFromCloud() {
+      const tipKey = (state.profile.tip || state.profile.nombre || 'agente').replace(/[^0-9a-zA-Z_-]/g, '');
+      showBanner(`Buscando copia guardada del TIP ${state.profile.tip}...`, 'info');
+      try {
+        if (typeof window.__cloudLoadUserData !== 'function') {
+          showBanner('El servicio de nube aún se está iniciando. Inténtalo en un segundo.', 'warning');
+          return;
+        }
+        const parsed = await window.__cloudLoadUserData(tipKey);
+        if (!parsed) {
+          showBanner(`No se encontró ninguna copia en la nube para el TIP ${state.profile.tip}.`, 'warning');
+          return;
+        }
+        if (parsed.profile) {
+          state.profile = { ...DEFAULT_PROFILE, ...parsed.profile };
+          if (isCarlosAdmin(state.profile.nombre, state.profile.tip)) state.profile.rol = 'admin';
+          saveStorage(STORAGE_KEYS.PROFILE, state.profile);
+        }
+        if (Array.isArray(parsed.savedProfiles)) { state.savedProfiles = parsed.savedProfiles; saveStorage(STORAGE_KEYS.PROFILES_LIST, state.savedProfiles); }
+        if (Array.isArray(parsed.skills)) { state.skills = parsed.skills; saveStorage(STORAGE_KEYS.SKILLS, state.skills); }
+        if (Array.isArray(parsed.ordenes)) { state.ordenes = parsed.ordenes; saveStorage(STORAGE_KEYS.ORDENES, state.ordenes); }
+        if (Array.isArray(parsed.history)) { state.history = parsed.history; saveStorage(STORAGE_KEYS.HISTORY, state.history); }
+        if (Array.isArray(parsed.feedbackLog)) { state.feedbackLog = parsed.feedbackLog; saveStorage('pl_torrejon_feedback_log_v1', state.feedbackLog); }
+        if (typeof parsed.boeLastCheck === 'string') { state.boeLastCheck = parsed.boeLastCheck; saveStorage(STORAGE_KEYS.BOE_CHECK, state.boeLastCheck); }
+        state.hasUnsyncedChanges = false;
+        showBanner(`Datos del TIP ${state.profile.tip} cargados correctamente desde tu nube.`, 'success');
+        renderApp();
+      } catch (err) {
+        showBanner(`Error al cargar desde la nube: ${err?.message || 'error de conexión'}.`, 'warning');
+      }
+    }
+
+    function markBoeReviewedToday() {
+      const today = new Date().toLocaleDateString('es-ES');
+      state.boeLastCheck = today;
+      saveStorage(STORAGE_KEYS.BOE_CHECK, today);
+      showBanner(`Monitor BOE / BOCM marcado como revisado hoy (${today}).`, 'success');
+      renderApp();
+    }
+
     function renderNavigation() {
       const tabs = [
         { id: 'intervencion', label: 'Intervención', short: 'Actuar' },
@@ -1230,9 +1464,18 @@
         { id: 'criterios', label: 'Mis Criterios', short: 'Criterios' },
         { id: 'perfil', label: 'Perfil / Backup', short: 'Perfil' },
       ];
-      document.getElementById('header-meta').innerHTML = `${esc(state.profile.nombre)} • <span class="text-amber-400 font-mono font-semibold">TIP ${esc(state.profile.tip)}</span> • ${esc(state.profile.indicativo)}`;
-      document.getElementById('desktop-nav').innerHTML = tabs.map((t) => `<button onclick="state.activeTab='${t.id}';renderApp()" class="px-3 py-2 rounded-lg text-xs font-semibold ${state.activeTab === t.id ? 'bg-blue-700 text-white' : 'text-slate-400 hover:text-white'}">${t.label}</button>`).join('');
-      document.getElementById('mobile-nav').innerHTML = tabs.map((t) => `<button onclick="state.activeTab='${t.id}';renderApp()" class="flex flex-col items-center py-2 text-[10px] font-semibold ${state.activeTab === t.id ? 'text-amber-400' : 'text-slate-400'}">${t.short}</button>`).join('');
+      const headerMeta = document.getElementById('header-meta');
+      if (headerMeta) {
+        headerMeta.innerHTML = `${esc(state.profile.nombre)} • <span class="text-amber-400 font-mono font-semibold">TIP ${esc(state.profile.tip)}</span> • ${esc(state.profile.indicativo)}${state.profile.rol === 'admin' ? ' • <span class="text-amber-300 font-bold uppercase">Admin</span>' : ''}`;
+      }
+      const desktopNav = document.getElementById('desktop-nav');
+      if (desktopNav) {
+        desktopNav.innerHTML = tabs.map((t) => `<button onclick="state.activeTab='${t.id}';renderApp()" class="px-3 py-2 rounded-lg text-xs font-semibold ${state.activeTab === t.id ? 'bg-blue-700 text-white' : 'text-slate-400 hover:text-white'}">${t.label}</button>`).join('');
+      }
+      const mobileNav = document.getElementById('mobile-nav');
+      if (mobileNav) {
+        mobileNav.innerHTML = tabs.map((t) => `<button onclick="state.activeTab='${t.id}';renderApp()" class="flex flex-col items-center py-2 text-[10px] font-semibold ${state.activeTab === t.id ? 'text-amber-400' : 'text-slate-400'}">${t.short}</button>`).join('');
+      }
     }
 
     function renderIntervencion() {
@@ -1277,7 +1520,7 @@
               </div>
               ${renderGuidedPanel()}
               ${a.analisis.validacionCruzada ? `<div class="p-4 rounded-xl border space-y-1.5 text-xs ${a.analisis.validacionCruzada.colorCls}"><div class="flex justify-between"><p class="font-extrabold uppercase">3. Validación cruzada</p><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${a.analisis.validacionCruzada.badgeCls}">${esc(a.analisis.validacionCruzada.etiqueta)}</span></div><p>${esc(a.analisis.validacionCruzada.explicacion)}</p></div>` : ''}
-              ${a.analisis.auditoriaCritica ? `<div class="p-4 rounded-xl bg-slate-950 border border-slate-700 space-y-2 text-xs"><div class="flex justify-between"><p class="font-extrabold text-amber-300 uppercase">4. Auditor crítico y fiabilidad</p><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${a.analisis.auditoriaCritica.badgeCls}">${esc(a.analisis.auditoriaCritica.clasificacionFiabilidad)}</span></div><p class="text-[11px] text-slate-400">Criterios indexados: ${a.analisis.auditoriaCritica.totalCriteriosIndexados} • Recuperados: ${a.analisis.auditoriaCritica.totalCriteriosRecuperados}</p><div class="pt-2 border-t border-slate-800 space-y-1.5"><p class="text-[11px] font-bold text-slate-300">Evaluación supervisada (sin auto-incorporación):</p><p class="text-[10px] text-slate-400">Registra si el análisis fue acertado para revisión del administrador; <strong>no modifica automáticamente</strong> tus criterios.</p><input id="feedback-motivo-input" type="text" placeholder="Motivo u observaciones..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-white"/><div class="flex flex-wrap gap-1.5"><button type="button" onclick="submitSupervisedFeedback('Correcto')" class="px-2.5 py-1 rounded bg-emerald-800 text-white text-[11px] font-bold">Correcto</button><button type="button" onclick="submitSupervisedFeedback('Parcialmente correcto')" class="px-2.5 py-1 rounded bg-amber-700 text-white text-[11px] font-bold">Parcialmente correcto</button><button type="button" onclick="submitSupervisedFeedback('Incorrecto')" class="px-2.5 py-1 rounded bg-red-800 text-white text-[11px] font-bold">Incorrecto</button></div></div></div>` : ''}
+              ${a.analisis.auditoriaCritica ? `<div class="p-4 rounded-xl bg-slate-950 border border-slate-700 space-y-2 text-xs"><div class="flex justify-between"><p class="font-extrabold text-amber-300 uppercase">4. Auditor crítico y fiabilidad</p><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${a.analisis.auditoriaCritica.badgeCls}">${esc(a.analisis.auditoriaCritica.clasificacionFiabilidad)}</span></div><p class="text-[11px] text-slate-400">Criterios indexados: ${a.analisis.auditoriaCritica.totalCriteriosIndexados} • Recuperados: ${a.analisis.auditoriaCritica.totalCriteriosRecuperados}</p><div class="pt-2 border-t border-slate-800 space-y-1.5"><p class="text-[11px] font-bold text-slate-300">Evaluación supervisada (sin auto-incorporación):</p><p class="text-[10px] text-slate-400">Registra si el análisis fue acertado para revisión del administrador; <strong>no modifica automáticamente</strong> tus criterios.</p><input id="feedback-motivo-input" type="text" placeholder="Motivo u observaciones..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-white"/><div class="flex flex-wrap gap-1.5"><button type="button" onclick="submitSupervisedFeedback('Correcto')" class="px-2.5 py-1 rounded bg-emerald-800 hover:bg-emerald-700 text-white text-[11px] font-bold">Correcto</button><button type="button" onclick="submitSupervisedFeedback('Parcialmente correcto')" class="px-2.5 py-1 rounded bg-amber-700 hover:bg-amber-600 text-white text-[11px] font-bold">Parcialmente correcto</button><button type="button" onclick="submitSupervisedFeedback('Incorrecto')" class="px-2.5 py-1 rounded bg-red-800 hover:bg-red-700 text-white text-[11px] font-bold">Incorrecto</button></div>${(() => { const fb = a.feedbackGuardado || state.feedbackLog.find((x) => x.intervencionId === a.id); return fb ? `<div class="mt-2 p-2 rounded-lg border text-[11px] ${fb.calificacion === 'Correcto' ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200' : fb.calificacion === 'Incorrecto' ? 'bg-red-950/60 border-red-500/50 text-red-200' : 'bg-amber-950/60 border-amber-500/50 text-amber-200'}"><strong>✓ Registrado (${esc(fb.fecha)}):</strong> ${esc(fb.calificacion)} — ${esc(fb.motivo)} <span class="opacity-75">(${state.feedbackLog.length} evaluaciones guardadas en total)</span></div>` : `<p class="text-[10px] text-slate-500">Evaluaciones registradas en este navegador: ${state.feedbackLog.length}</p>`; })()}</div></div>` : ''}
               <div class="p-3.5 rounded-xl border text-xs ${a.analisis.detencion.nivel === 'detencion' ? 'bg-red-950/70 border-red-500/70 text-red-100' : 'bg-emerald-950/60 border-emerald-500/60 text-emerald-100'}"><p class="font-extrabold">${esc(a.analisis.detencion.estado)}</p><p class="mt-1 opacity-90">${esc(a.analisis.detencion.fundamentoLegal)}</p></div>
               <div class="flex flex-wrap gap-2">${recBtn('bodycam', 'Bodycam Axon', 'bg-blue-950 border-blue-400 text-blue-200')}${recBtn('taser', 'TASER Axon', 'bg-yellow-950 border-yellow-400 text-yellow-200')}${recBtn('lima1', 'Lima 1', 'bg-emerald-950 border-emerald-400 text-emerald-200')}${recBtn('summa', 'SUMMA 112', 'bg-emerald-950 border-emerald-400 text-emerald-200')}${recBtn('uvi', 'UVI Móvil', 'bg-emerald-950 border-emerald-400 text-emerald-200')}${recBtn('bomberos', 'Bomberos CAM', 'bg-red-950 border-red-400 text-red-200')}${recBtn('gruaG', 'Grúa La G', 'bg-amber-950 border-amber-400 text-amber-200')}</div>
               ${grp ? `<div class="p-3.5 rounded-xl bg-slate-950 border border-amber-500/40 space-y-2"><p class="text-xs font-bold text-amber-400 uppercase">Checklist: ${esc(grp.titulo)} (${checked.length}/${grp.items.length})</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${grp.items.map((it) => { const isOn = checked.includes(it.id); return `<button type="button" onclick="toggleChecklistItem('${grp.id}','${it.id}')" class="text-left p-2.5 rounded-xl border text-xs ${isOn ? 'bg-amber-950/60 border-amber-400 text-amber-100' : 'bg-slate-900 border-slate-800 text-slate-300'}"><p class="font-bold">${isOn ? '☑ ' : '☐ '}${esc(it.titulo)}</p><p class="text-[10px] text-amber-300 mt-0.5">${esc(it.normativa)}</p></button>`; }).join('')}</div></div>` : ''}
@@ -1303,8 +1546,65 @@
 
     function renderOrdenanzas() {
       const q = (state.searchOrdenanzas || '').toLowerCase();
-      const filtered = ORDENANZAS_TORREJON.filter((o) => !q || o.titulo.toLowerCase().includes(q) || o.materia.toLowerCase().includes(q));
-      return `<div class="space-y-4"><input type="text" value="${esc(state.searchOrdenanzas)}" oninput="state.searchOrdenanzas=this.value;renderApp()" placeholder="Buscar en ordenanzas..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/><div class="grid grid-cols-1 md:grid-cols-2 gap-4">${filtered.map((o)=>`<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2"><div class="flex justify-between text-[11px]"><span class="px-2 py-0.5 rounded bg-blue-950 text-blue-300">${esc(o.materia)}</span><span class="text-amber-400 font-mono">${esc(o.ref)}</span></div><h3 class="text-sm font-bold text-white">${esc(o.titulo)}</h3><ul class="text-xs text-slate-300 space-y-1">${o.items.map((it)=>`<li>• ${esc(it)}</li>`).join('')}</ul></div>`).join('')}</div></div>`;
+      const filtered = ORDENANZAS_TORREJON.filter((o) => !q || o.titulo.toLowerCase().includes(q) || o.materia.toLowerCase().includes(q) || (o.items || []).some((it) => it.toLowerCase().includes(q)));
+      const horariosCards = [
+        { titulo: 'Bares/Cafeterías', horario: 'L-J/D: 02:00h | V,S,Vísp: 02:30h' },
+        { titulo: 'Bares Especiales/Copas', horario: 'L-J/D: 03:00h | V,S,Vísp: 03:30h' },
+        { titulo: 'Discotecas/Salas Baile', horario: 'L-J/D: 05:30h | V,S,Vísp: 06:00h' },
+        { titulo: 'Terrazas Veladores', horario: 'Inv: 01:00h | Ver: 01:30h' },
+      ];
+      return `<div class="space-y-5">
+        <div class="bg-slate-900 border border-blue-500/40 rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-blue-300 flex items-center gap-1.5"><span>📡</span><span>Monitor de Actualizaciones (BOE / BOCM / Torrejón de Ardoz)</span></h3>
+              <p class="text-xs text-slate-400 mt-0.5">Última comprobación manual: <span class="text-amber-300 font-semibold">${esc(state.boeLastCheck || 'Sin revisar')}</span></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="state.showBoeUpdateForm=!state.showBoeUpdateForm;renderApp()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">+ Actualizar App con Novedad</button>
+              <button type="button" onclick="markBoeReviewedToday()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition">✓ Marcar como revisado hoy</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <a href="https://www.bocm.es/search?text=Torrej%C3%B3n+de+Ardoz" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500 transition flex items-center justify-between gap-2 text-slate-100 font-semibold">
+              <span>BOCM • Torrejón</span>
+              <span class="text-amber-400">↗</span>
+            </a>
+            <a href="https://www.bocm.es/search?text=LEPAR+espect%C3%A1culos+p%C3%BAblicos" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500 transition flex items-center justify-between gap-2 text-slate-100 font-semibold">
+              <span>BOCM • LEPAR / Bares</span>
+              <span class="text-amber-400">↗</span>
+            </a>
+            <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2015-3442" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500 transition flex items-center justify-between gap-2 text-slate-100 font-semibold">
+              <span>BOE • LOPSC / Penal</span>
+              <span class="text-amber-400">↗</span>
+            </a>
+            <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2015-11722" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500 transition flex items-center justify-between gap-2 text-slate-100 font-semibold">
+              <span>BOE • Tráfico / VMP</span>
+              <span class="text-amber-400">↗</span>
+            </a>
+          </div>
+          ${state.showBoeUpdateForm ? `<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
+            <p class="text-xs text-slate-300">Para incorporar una reforma, ordenanza o nueva circular al motor de análisis, añádela en la pestaña <strong>Mis Criterios</strong> indicando fecha, fuente oficial y artículos afectados.</p>
+            <button type="button" onclick="state.activeTab='criterios';state.showBoeUpdateForm=false;renderApp()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">Ir a Mis Criterios →</button>
+          </div>` : ''}
+        </div>
+
+        <div class="bg-slate-900 border border-amber-500/50 rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <h3 class="text-sm font-extrabold text-amber-400">Horarios Oficiales de Cierre CAM (Orden 42/2017 y LEPAR 17/1997)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            ${horariosCards.map((h) => `<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+              <p class="text-xs font-bold text-white">${esc(h.titulo)}</p>
+              <p class="text-[11px] font-mono text-amber-300">${esc(h.horario)}</p>
+            </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5">
+          <input type="text" value="${esc(state.searchOrdenanzas)}" oninput="state.searchOrdenanzas=this.value;renderApp()" placeholder="Buscar en ordenanzas (petardos, bozal, 01:30, acera...)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-400 outline-none focus:border-blue-500"/>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${filtered.map((o)=>`<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2.5"><div class="flex justify-between items-center text-[11px] gap-2"><span class="px-2.5 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800/60 font-semibold">${esc(o.materia)}</span><span class="text-amber-400 font-mono font-semibold">${esc(o.ref)}</span></div><h3 class="text-sm font-bold text-white">${esc(o.titulo)}</h3><ul class="text-xs text-slate-300 space-y-1">${o.items.map((it)=>`<li>• ${esc(it)}</li>`).join('')}</ul></div>`).join('')}</div>
+      </div>`;
     }
 
     function renderHistorial() {
@@ -1320,61 +1620,75 @@
       const p = state.profile;
       const gh = state.github || {};
       return `<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-bold text-white">Perfil del Agente</h2>
-              <p class="text-xs text-slate-400">Datos operativos utilizados en minutas, comparecencias, actas y partes rápidos.</p>
-            </div>
-            <span class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full ${p.rol === 'admin' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-300 border border-slate-700'}">${p.rol === 'admin' ? 'Administrador' : 'Usuario'}</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="text-xs text-slate-400">Nombre</label><input value="${esc(p.nombre)}" oninput="state.profile.nombre=this.value;state.profile.rol=isCarlosAdmin(this.value,state.profile.tip)?'admin':state.profile.rol;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/></div>
-            <div><label class="text-xs text-slate-400">TIP</label><input value="${esc(p.tip)}" oninput="state.profile.tip=this.value;state.profile.rol=isCarlosAdmin(state.profile.nombre,this.value)?'admin':state.profile.rol;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white font-mono"/></div>
-            <div><label class="text-xs text-slate-400">TIP Compañero</label><input value="${esc(p.compañeroTip)}" oninput="state.profile.compañeroTip=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white font-mono"/></div>
-            <div><label class="text-xs text-slate-400">Indicativo</label><input value="${esc(p.indicativo)}" oninput="state.profile.indicativo=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/></div>
-            <div class="sm:col-span-2"><label class="text-xs text-slate-400">Unidad</label><input value="${esc(p.unidad)}" oninput="state.profile.unidad=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/></div>
-          </div>
-          <div class="pt-3 border-t border-slate-800 space-y-3">
-            <h3 class="text-xs font-bold uppercase text-amber-400">Referencias Operativas de Torrejón de Ardoz</h3>
-            <div class="grid grid-cols-1 gap-2.5">
-              <div><label class="text-[11px] text-slate-400">Comisaría de referencia</label><input value="${esc(p.comisariaRef)}" oninput="state.profile.comisariaRef=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/></div>
-              <div><label class="text-[11px] text-slate-400">Juzgado de Guardia</label><input value="${esc(p.juzgadoRef)}" oninput="state.profile.juzgadoRef=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/></div>
-              <div><label class="text-[11px] text-slate-400">Hospital de referencia</label><input value="${esc(p.hospitalRef)}" oninput="state.profile.hospitalRef=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/></div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div><label class="text-[11px] text-slate-400">Ambulancia Municipal</label><input value="${esc(p.ambulanciaMunicipal)}" oninput="state.profile.ambulanciaMunicipal=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/></div>
-                <div><label class="text-[11px] text-slate-400">Grúa Municipal</label><input value="${esc(p.gruaMunicipal)}" oninput="state.profile.gruaMunicipal=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/></div>
+        <div class="lg:col-span-6 space-y-5">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h2 class="text-base font-extrabold text-white">Perfil del Agente (Local)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">Nombre</label>
+                <input value="${esc(p.nombre)}" oninput="state.profile.nombre=this.value;state.profile.rol=isCarlosAdmin(this.value,state.profile.tip)?'admin':state.profile.rol;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-blue-500"/>
+              </div>
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">TIP</label>
+                <input value="${esc(p.tip)}" oninput="state.profile.tip=this.value;state.profile.rol=isCarlosAdmin(state.profile.nombre,this.value)?'admin':state.profile.rol;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono outline-none focus:border-blue-500"/>
+              </div>
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">TIP Compañero</label>
+                <input value="${esc(p.compañeroTip)}" oninput="state.profile.compañeroTip=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono outline-none focus:border-blue-500"/>
+              </div>
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">Indicativo</label>
+                <input value="${esc(p.indicativo)}" oninput="state.profile.indicativo=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-blue-500"/>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="text-xs text-slate-400 block mb-1">Unidad</label>
+                <input value="${esc(p.unidad)}" oninput="state.profile.unidad=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-blue-500"/>
               </div>
             </div>
-          </div>
-          <div class="pt-3 border-t border-slate-800 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-bold uppercase text-slate-300">Perfiles guardados (${state.savedProfiles.length})</h3>
-              <button type="button" onclick="saveCurrentProfileToList()" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-[11px] font-bold text-white">+ Guardar perfil actual</button>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button type="button" onclick="exportBackupJson()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition">Exportar .JSON</button>
+              <label class="py-2.5 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-800/70 text-xs font-bold text-blue-200 text-center cursor-pointer transition">Importar .JSON<input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden"/></label>
             </div>
-            ${state.savedProfiles.length === 0 ? `<p class="text-[11px] text-slate-500">No hay perfiles adicionales guardados.</p>` : `<div class="space-y-1.5">${state.savedProfiles.map((sp) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs"><div><p class="font-bold text-white">${esc(sp.nombre)} <span class="text-amber-400 font-mono">(${esc(sp.tip)})</span></p><p class="text-[10px] text-slate-400">${esc(sp.unidad)} • ${esc(sp.indicativo)}</p></div><div class="flex gap-1.5"><button type="button" onclick="loadProfileFromList('${esc(sp.id)}')" class="px-2.5 py-1 rounded bg-blue-950 text-blue-300 font-bold text-[11px]">Usar</button><button type="button" onclick="deleteProfileFromList('${esc(sp.id)}')" class="px-2.5 py-1 rounded bg-red-950 text-red-300 font-bold text-[11px]">Borrar</button></div></div>`).join('')}</div>`}
+            <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-800">
+              <button type="button" onclick="saveBackupToCloud()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">☁️ Guardar en mi Nube</button>
+              <button type="button" onclick="loadBackupFromCloud()" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white transition">☁️ Cargar de mi Nube</button>
+            </div>
           </div>
+
+          <form onsubmit="createCompanionProfile(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3.5">
+            <h3 class="text-sm font-extrabold text-white">Crear Perfiles de Compañeros (Solo Admin)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="cp-nombre" placeholder="Nombre" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-blue-500"/>
+              <input id="cp-tip" placeholder="TIP" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 font-mono outline-none focus:border-blue-500"/>
+              <input id="cp-ind" placeholder="Indicativo" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-blue-500"/>
+              <input id="cp-unidad" placeholder="Unidad" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-blue-500"/>
+              <select id="cp-rol" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-blue-500">
+                <option value="usuario">Permiso: Usuario</option>
+                <option value="admin">Permiso: Admin</option>
+              </select>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-extrabold text-white transition">Crear Perfil</button>
+            </div>
+            ${state.savedProfiles.length ? `<div class="space-y-1.5 pt-2 border-t border-slate-800">${state.savedProfiles.map((sp) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs"><div><p class="font-bold text-white">${esc(sp.nombre)} <span class="text-amber-400 font-mono">(${esc(sp.tip)})</span></p><p class="text-[10px] text-slate-400">${esc(sp.unidad)} • ${esc(sp.indicativo)} • ${sp.rol === 'admin' ? 'ADMIN' : 'USUARIO'}</p></div><div class="flex gap-1.5"><button type="button" onclick="loadProfileFromList('${esc(sp.id)}')" class="px-2.5 py-1 rounded bg-blue-950 text-blue-300 font-bold text-[11px]">Usar</button><button type="button" onclick="deleteProfileFromList('${esc(sp.id)}')" class="px-2.5 py-1 rounded bg-red-950 text-red-300 font-bold text-[11px]">Borrar</button></div></div>`).join('')}</div>` : ''}
+          </form>
         </div>
-        <div class="lg:col-span-5 space-y-4">
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-            <h2 class="text-base font-bold text-white">Copia de Seguridad (.JSON)</h2>
-            <p class="text-xs text-slate-400">Exporta o restaura tu perfil, criterios, órdenes de servicio e historial completo.</p>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="exportBackupJson()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">Exportar .JSON</button>
-              <label class="py-2.5 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-700/60 text-xs font-bold text-blue-200 text-center cursor-pointer">Importar .JSON<input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden"/></label>
+
+        <div class="lg:col-span-6">
+          <div class="bg-slate-900 border border-amber-500/60 rounded-2xl p-5 space-y-3.5">
+            <h2 class="text-base font-extrabold text-white">Actualizar Web en GitHub</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input value="${esc(gh.owner||'')}" oninput="state.github.owner=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="Usuario GitHub" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 font-mono outline-none focus:border-amber-500"/>
+              <input value="${esc(gh.repo||'pl-torrejon')}" oninput="state.github.repo=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="pl-torrejon" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 font-mono outline-none focus:border-amber-500"/>
+              <input value="${esc(gh.path||'index.html')}" oninput="state.github.path=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="index.html" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 font-mono outline-none focus:border-amber-500"/>
+              <input value="${esc(gh.branch||'main')}" oninput="state.github.branch=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="main" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 font-mono outline-none focus:border-amber-500"/>
+              <div class="sm:col-span-2">
+                <input type="password" value="${esc(gh.token||'')}" oninput="state.github.token=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="Token GitHub" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 font-mono outline-none focus:border-amber-500"/>
+              </div>
             </div>
-            ${state.hasUnsyncedChanges ? `<p class="text-[11px] text-amber-300">⚠️ Hay cambios locales recientes sin exportar.</p>` : ''}
-          </div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-            <h2 class="text-base font-bold text-white">Configuración GitHub (Opcional)</h2>
-            <p class="text-xs text-slate-400">Datos del repositorio para sincronización o despliegue manual.</p>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div><label class="text-[11px] text-slate-400">Usuario / Owner</label><input value="${esc(gh.owner||'')}" oninput="state.github.owner=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="tu-usuario" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/></div>
-              <div><label class="text-[11px] text-slate-400">Repositorio</label><input value="${esc(gh.repo||'pl-torrejon')}" oninput="state.github.repo=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/></div>
-              <div><label class="text-[11px] text-slate-400">Archivo</label><input value="${esc(gh.path||'index.html')}" oninput="state.github.path=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/></div>
-              <div><label class="text-[11px] text-slate-400">Rama</label><input value="${esc(gh.branch||'main')}" oninput="state.github.branch=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/></div>
-              <div class="col-span-2"><label class="text-[11px] text-slate-400">Token (solo local)</label><input type="password" value="${esc(gh.token||'')}" oninput="state.github.token=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="ghp_..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/></div>
-            </div>
+            <label class="block w-full py-3 rounded-xl bg-slate-950 border border-dashed border-amber-500/70 hover:border-amber-400 text-center text-xs font-bold text-amber-300 cursor-pointer transition">
+              ${state.ghFileName ? `✓ Seleccionado: ${esc(state.ghFileName)}` : '1. Seleccionar .HTML Descargado'}
+              <input type="file" accept=".html,.htm" onchange="handleGhHtmlFileSelect(event)" class="hidden"/>
+            </label>
+            <button type="button" onclick="publishHtmlToGitHub()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-extrabold transition">2. Publicar Nuevo HTML en GitHub</button>
           </div>
         </div>
       </div>`;
