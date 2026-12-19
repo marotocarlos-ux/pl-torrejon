@@ -1182,7 +1182,314 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
     }
 
     // MOTOR LOCAL DETERMINISTA: ANÁLISIS DE INTERVENCIÓN (SOLO NORMATIVA VERIFICADA)
-    function runAnalysis(customText, forcedGroupId) {
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function splitSentences(str) {
+      return String(str || '')
+        .split(/(?<=[.!?;:\n])\s+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 4);
+    }
+
+    // Diccionario semántico: sinónimos, equivalencias técnicas/coloquiales y familias léxicas
+    const SEMANTIC_CONCEPT_GROUPS = [
+      {
+        concept: 'Violencia de género / pareja / doméstica',
+        terms: ['violencia de genero', 'viogen', 'domestica', 'maltrato', 'agrede', 'agredio', 'agresion', 'pega', 'pego', 'golpea', 'golpeo', 'empuja', 'empujo', 'bofeton', 'bofetada', 'aranazo', 'amenaza', 'amenazo', 'coaccion', 'vejacion', 'insulta', 'marido', 'esposo', 'esposa', 'mujer', 'pareja', 'expareja', 'exmarido', 'exmujer', 'novio', 'novia', 'conyuge', 'orden de alejamiento', 'quebrantamiento', 'alejamiento', 'filioparental', 'cuello', 'estrangulamiento', 'protocolo cero'],
+      },
+      {
+        concept: 'Ocupación de inmuebles (allanamiento / usurpación)',
+        terms: ['ocupa', 'okupa', 'ocupacion', 'okupacion', 'allanamiento', 'usurpacion', 'morada', 'vivienda', 'piso', 'casa', 'inmueble', 'cerradura', 'bombin', 'cambiado la cerradura', 'entrado sin permiso', 'se han metido', 'no quieren salir', 'segunda residencia', 'desalojo', 'precinto', 'flagrante'],
+      },
+      {
+        concept: 'VMP / Patinete eléctrico y circulación',
+        terms: ['vmp', 'patinete', 'patin', 'patinete electrico', 'movilidad personal', 'vpl', 'vehiculo personal ligero', 'acera', 'zona peatonal', 'casco', 'dos personas', 'pasajero', 'auriculares', 'trucado', 'limitador', 'certificado de circulacion', 'etiqueta identificativa', 'seguro', 'silla', 'sillin', 'potencia'],
+      },
+      {
+        concept: 'Permisos extranjeros, canje y vehículos extranjeros',
+        terms: ['permiso', 'carnet', 'licencia de conducir', 'pnc', 'pic', 'extranjero', 'comunitario', 'ue', 'eee', 'canje', 'convenio', 'residencia', 'residente', 'caducado', 'no residente', 'internacional', 'matricula extranjera', 'itv extranjera', 'importado', 'turista'],
+      },
+      {
+        concept: 'Drogas / Estupefacientes (LOPSC vs tráfico)',
+        terms: ['droga', 'estupefaciente', 'sustancia', 'marihuana', 'yerba', 'hierba', 'maria', 'hachis', 'costo', 'chocolate', 'porro', 'canuto', 'cocaina', 'perico', 'farlopa', 'heroina', 'mdma', 'extasis', 'pastilla', 'anfetamina', 'speed', 'lsd', 'papelina', 'dosis', 'bascula', 'balanza', 'trafico', 'venta', 'autoconsumo', 'intcf', 'ises 7/2025'],
+      },
+      {
+        concept: 'Armas blancas, prohibidas e instrumentos peligrosos',
+        terms: ['arma', 'armas', 'navaja', 'automatica', 'mariposa', 'inercia', 'cuchillo', 'machete', 'punal', 'estilete', 'catana', 'katana', 'bate', 'barra', 'cadena', 'puno americano', 'llave de pugilato', 'spray', 'defensa extensible', 'tonfa', 'taser', 'dec', 'aire comprimido', 'carabina', 'pistola', 'perdigon', '563', 'ises 9/2025'],
+      },
+      {
+        concept: 'Perros Potencialmente Peligrosos (PPP)',
+        terms: ['ppp', 'potencialmente peligroso', 'pitbull', 'pit bull', 'rottweiler', 'staffordshire', 'amstaff', 'american', 'dogo argentino', 'fila brasileiro', 'tosa inu', 'akita inu', 'bozal', 'correa', 'cadena', 'extensible', 'licencia ppp', '50/1999', '287/2002'],
+      },
+      {
+        concept: 'Animales domésticos, maltrato, mordeduras y colonias',
+        terms: ['perro', 'gato', 'huron', 'animal', 'mascota', 'canido', 'microchip', 'mordedura', 'mordio', 'ataque animal', 'rabia', 'antirrabica', '14 dias', 'observacion veterinaria', 'maltrato animal', 'abandono animal', 'cpa', 'colonia felina', 'cer', 'viopet', 'deyeccion', 'excremento', 'suelto', 'muerto', 'vivo'],
+      },
+      {
+        concept: 'Bares, locales de ocio nocturno y terrazas (LEPAR)',
+        terms: ['bar', 'bares', 'cafeteria', 'cafe-bar', 'copas', 'bar especial', 'discoteca', 'sala de baile', 'pub', 'ocio nocturno', 'lepar', 'aforo', 'exceso de aforo', 'horario de cierre', 'cerrado tarde', 'terraza', 'velador', 'veladores', 'mesas', 'sillas', 'salida de emergencia', 'extintor', 'seguro rc', 'cartel identificativo', 'musica sin licencia', 'puertas abiertas', 'limitador'],
+      },
+      {
+        concept: 'Hurto, robo y sustracción patrimonial',
+        terms: ['hurto', 'hurta', 'robo', 'roba', 'robaron', 'sustra', 'sustraccion', 'llevo', 'llevaron', 'apropio', 'tienda', 'comercio', 'supermercado', 'centro comercial', 'vigilante', 'alarma', 'caja', '400', 'cuantia', 'multirreincidencia', 'fuerza', 'fractura', 'escalo', 'llave falsa', 'violencia', 'intimidacion', 'domicilio conocido', 'indocumentado'],
+      },
+      {
+        concept: 'Molestias y ruidos en domicilios',
+        terms: ['ruido', 'ruidos', 'musica', 'fiesta', 'botellon', 'gritos', 'vocerio', 'molestia', 'molestias', 'descanso', 'vecino', 'vecinos', 'piso', 'domicilio', 'rellano', 'patio', 'sonometro', 'decibelio', 'db', 'nocturno', '22:00', 'acustica', 'lagasca', '291/2024', 'no abre', 'no quiere abrir'],
+      },
+      {
+        concept: 'Atentado, desobediencia, resistencia e identificación',
+        terms: ['atentado', 'acomet', 'embest', 'agrede al agente', 'golpea al agente', 'desobediencia', 'desobedece', 'resistencia', 'resiste', 'forcejeo', 'zafarse', 'negativa a identificarse', 'no se identifica', 'datos falsos', 'falta de respeto', 'insulto', 'traslado', '6 horas', '550', '556', '36.6', '37.4'],
+      },
+      {
+        concept: 'Bandas juveniles violentas (Plan GRUVIO)',
+        terms: ['banda', 'bandas', 'juvenil', 'juveniles', 'trinitario', 'trinitarios', 'ddp', 'latin', 'simbologia', 'bandana', 'collar de cuentas', 'gruvio', 'menor', 'menores', '14 anos', '14-17', 'lorpm', 'fiscalia de menores', 'grupo criminal'],
+      },
+    ];
+
+    function hasNegationNear(normText, term) {
+      const idx = normText.indexOf(term);
+      if (idx === -1) return false;
+      const before = normText.slice(Math.max(0, idx - 26), idx);
+      return /\b(no|ni|sin|nunca|tampoco|ningun|ninguna|carece|carecen|negando|niego|falso)\s*$/.test(before);
+    }
+
+    function extractRecommendedActionFromCriterion(skill) {
+      const lines = String(skill.contenido || '').split('\n').map((l) => l.trim()).filter(Boolean);
+      const actionLine = lines.find((l) => /detenci|acta|denuncia|inmoviliz|desaloj|precint|filiaci|citaci|traslad|atestado|observaci|viogen|no desalojar|procede/i.test(l));
+      return actionLine ? actionLine.replace(/^[-*•]\s*/, '') : (lines[1] || lines[0] || 'Aplicar las pautas recogidas en el criterio.');
+    }
+
+    // 2. BÚSQUEDA SEMÁNTICA EXHAUSTIVA SOBRE TODOS LOS CRITERIOS REALES ALMACENADOS
+    function searchCriteriaSemantically(relato) {
+      const normRelato = normalizeText(relato);
+      const sentences = splitSentences(relato);
+      const stopWords = new Set(['para', 'como', 'esta', 'este', 'esto', 'pero', 'porque', 'cuando', 'donde', 'desde', 'hasta', 'entre', 'sobre', 'hacia', 'tiene', 'tienen', 'manifesta', 'manifiesta', 'recibe', 'llamada', 'lugar', 'marchado', 'habia', 'sido', 'siendo', 'puede', 'pueden', 'todo', 'toda', 'todos', 'todas', 'unos', 'unas', 'cada', 'otro', 'otra', 'mismo', 'misma', 'estaba', 'estaban', 'despues', 'antes', 'durante', 'mediante', 'segun']);
+      const relatoTokens = normRelato.split(' ').filter((w) => w.length >= 4 && !stopWords.has(w));
+      const activeSkills = (state.skills || []).filter((s) => s.activa);
+
+      const matches = [];
+      for (const skill of activeSkills) {
+        const normTitle = normalizeText(skill.titulo);
+        const normCat = normalizeText(skill.categoria);
+        const normBody = normalizeText(skill.contenido);
+        const normAll = `${normTitle} ${normCat} ${normBody}`;
+
+        let score = 0;
+        const literalHits = [];
+        const semanticHits = [];
+        const contextualHits = [];
+        const negationWarnings = [];
+
+        // A) Coincidencias literales de palabras del relato en el criterio (título + contenido completo)
+        for (const tok of relatoTokens) {
+          const stem = tok.slice(0, 5);
+          if (normTitle.includes(tok)) {
+            score += 5;
+            literalHits.push(tok);
+          } else if (normBody.includes(tok)) {
+            score += 2;
+            literalHits.push(tok);
+          } else if (stem.length >= 5 && normAll.includes(stem)) {
+            score += 1.5;
+            semanticHits.push(`${tok} (raíz "${stem}")`);
+          }
+        }
+
+        // B) Coincidencias por grupos semánticos (sinónimos, expresiones equivalentes, coloquial/técnico)
+        for (const grp of SEMANTIC_CONCEPT_GROUPS) {
+          const relatoTerms = grp.terms.filter((tr) => normRelato.includes(normalizeText(tr)));
+          const skillTerms = grp.terms.filter((tr) => normAll.includes(normalizeText(tr)));
+          if (relatoTerms.length > 0 && skillTerms.length > 0) {
+            const groupInTitle = grp.terms.some((tr) => normTitle.includes(normalizeText(tr)));
+            const boost = groupInTitle ? 12 : 4;
+            score += boost + Math.min(relatoTerms.length * 3, 9);
+            relatoTerms.forEach((rt) => {
+              if (hasNegationNear(normRelato, normalizeText(rt))) {
+                negationWarnings.push(`Posible negación o excepción cerca de "${rt}"`);
+                score -= 2;
+              }
+            });
+            contextualHits.push(`${grp.concept} (relato: ${relatoTerms.slice(0, 3).join(', ')})`);
+          }
+        }
+
+        const uniqueLiteral = Array.from(new Set(literalHits));
+        const uniqueSemantic = Array.from(new Set(semanticHits));
+        const uniqueContext = Array.from(new Set(contextualHits));
+
+        if (score >= 10) {
+          let tipo = 'contextual';
+          if (uniqueLiteral.length >= 2 && uniqueContext.length === 0) tipo = 'literal';
+          else if (uniqueContext.length > 0 && uniqueLiteral.length <= 2) tipo = 'semántica / contextual';
+          else if (uniqueContext.length > 0 && uniqueLiteral.length > 2) tipo = 'literal + semántica';
+
+          const relevanciaPct = Math.min(99, Math.round((score / 38) * 100));
+          const nivelRelevancia = relevanciaPct >= 75 ? 'Alta' : relevanciaPct >= 45 ? 'Media' : 'Baja';
+
+          // Fragmento más representativo del relato
+          let bestFragment = sentences[0] || relato.slice(0, 180);
+          let bestFragScore = -1;
+          for (const sent of sentences) {
+            const ns = normalizeText(sent);
+            let fs = 0;
+            uniqueLiteral.forEach((l) => { if (ns.includes(l)) fs += 2; });
+            SEMANTIC_CONCEPT_GROUPS.forEach((g) => {
+              if (uniqueContext.some((c) => c.startsWith(g.concept))) {
+                g.terms.forEach((tr) => { if (ns.includes(normalizeText(tr))) fs += 3; });
+              }
+            });
+            if (fs > bestFragScore) {
+              bestFragScore = fs;
+              bestFragment = sent;
+            }
+          }
+
+          const motivoParts = [];
+          if (uniqueLiteral.length) motivoParts.push(`Términos coincidentes: ${uniqueLiteral.slice(0, 5).join(', ')}`);
+          if (uniqueSemantic.length) motivoParts.push(`Variaciones: ${uniqueSemantic.slice(0, 3).join(', ')}`);
+          if (uniqueContext.length) motivoParts.push(`Equivalencia temática: ${uniqueContext.slice(0, 2).join(' | ')}`);
+          if (negationWarnings.length) motivoParts.push(`⚠️ Revisar negación: ${negationWarnings[0]}`);
+
+          matches.push({
+            id: skill.id,
+            titulo: skill.titulo,
+            categoria: skill.categoria,
+            contenido: skill.contenido,
+            score,
+            relevanciaPct,
+            nivelRelevancia,
+            tipo,
+            fragmento: bestFragment,
+            motivo: motivoParts.join(' • '),
+            actuacionRecomendada: extractRecommendedActionFromCriterion(skill),
+            fundamentacion: `Aplicable por coincidencia ${tipo} (${nivelRelevancia}, ${relevanciaPct}%) con el criterio activo almacenado en la categoría "${skill.categoria}".`,
+            negationWarnings,
+          });
+        }
+      }
+
+      return matches.sort((a, b) => b.score - a.score).slice(0, 4);
+    }
+
+    // 1. ANÁLISIS INDEPENDIENTE BASADO EN CONOCIMIENTOS DE LA IA (SIN CRITERIOS REGISTRADOS)
+    async function runIndependentAIAnalysis(relato, fallbackLocal) {
+      const apiKey = '';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const systemPrompt = `Eres un experto jurídico-policial español (Código Penal, LECrim, LOPSC 4/2015, LSV, RGC, LEPAR y Derecho Administrativo).
+Analiza el siguiente relato de intervención EXCLUSIVAMENTE con tus propios conocimientos especializados. NO hagas referencia a criterios internos de ninguna aplicación.
+Devuelve un JSON válido con esta estructura exacta.`;
+      const payload = {
+        contents: [{ parts: [{ text: `Relato de la intervención:\n"${relato}"` }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              resumenHechos: { type: 'STRING' },
+              contextoEIntencion: { type: 'STRING' },
+              actuacionPropuesta: { type: 'STRING' },
+              fundamentacion: { type: 'STRING' },
+              procedeDetencionIA: { type: 'STRING' },
+              alternativas: { type: 'ARRAY', items: { type: 'STRING' } },
+              ambiguedadesYFaltas: { type: 'ARRAY', items: { type: 'STRING' } },
+            },
+            required: ['resumenHechos', 'contextoEIntencion', 'actuacionPropuesta', 'fundamentacion', 'procedeDetencionIA', 'alternativas', 'ambiguedadesYFaltas'],
+          },
+        },
+      };
+      try {
+        const res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!txt) throw new Error('Sin texto');
+        return { ...JSON.parse(txt), fuente: 'IA Gemini (análisis independiente)' };
+      } catch {
+        // Respaldo estructurado local (no condicionado a state.skills)
+        return {
+          resumenHechos: fallbackLocal.resumenHechos,
+          contextoEIntencion: fallbackLocal.contextoEIntencion,
+          actuacionPropuesta: fallbackLocal.actuacionPropuesta,
+          fundamentacion: fallbackLocal.fundamentacion,
+          procedeDetencionIA: fallbackLocal.procedeDetencionIA,
+          alternativas: fallbackLocal.alternativas,
+          ambiguedadesYFaltas: fallbackLocal.ambiguedadesYFaltas,
+          fuente: 'Motor Jurídico Independiente (sin conexión a API IA)',
+        };
+      }
+    }
+
+    // 3. COMPARACIÓN Y VALIDACIÓN CRUZADA ENTRE ANÁLISIS IA Y CRITERIOS REGISTRADOS
+    function computeCrossValidation(aiRes, criteriaMatches) {
+      if (!criteriaMatches || criteriaMatches.length === 0) {
+        return {
+          estado: 'sin_criterios',
+          etiqueta: 'Sin criterios aplicables',
+          colorCls: 'bg-slate-900 border-slate-600 text-slate-200',
+          badgeCls: 'bg-slate-700 text-slate-100',
+          explicacion: 'Existe una recomendación independiente del análisis de IA, pero no se ha encontrado ningún criterio suficientemente relacionado en la base de datos local para contrastarla.',
+          conclusionFinal: aiRes.actuacionPropuesta,
+          advertencias: 'Al no existir criterio interno aplicable, verifique la normativa vigente y consulte con el mando de servicio antes de adoptar medidas restrictivas de derechos.',
+        };
+      }
+
+      const aiText = normalizeText(`${aiRes.actuacionPropuesta} ${aiRes.procedeDetencionIA} ${aiRes.fundamentacion}`);
+      const topCrit = criteriaMatches[0];
+      const critText = normalizeText(`${topCrit.titulo} ${topCrit.actuacionRecomendada} ${topCrit.contenido}`);
+
+      const aiSaysDetencion = /\b(detencion|detener|procede detencion)\b/.test(aiText) && !/no procede detencion/.test(aiText);
+      const critSaysDetencion = /\b(detencion|detener|detencion obligatoria)\b/.test(critText) && !/no detenci|no procede detencion|prohibicion legal de detener/.test(critText);
+      const aiSaysNoDet = /no procede detencion|administrativ|boletin|acta/.test(aiText);
+      const critSaysNoDet = /no procede detencion|administrativ|boletin|acta|no desalojar/.test(critText);
+
+      const hasNegationRisk = criteriaMatches.some((m) => (m.negationWarnings || []).length > 0);
+
+      if ((aiSaysDetencion && critSaysNoDet && !critSaysDetencion) || (aiSaysNoDet && critSaysDetencion && !aiSaysDetencion)) {
+        return {
+          estado: 'discrepancia',
+          etiqueta: 'Discrepancia',
+          colorCls: 'bg-red-950/75 border-red-500/80 text-red-100',
+          badgeCls: 'bg-red-600 text-white',
+          explicacion: `Los análisis recomiendan actuaciones diferentes: el análisis de IA indica "${aiRes.procedeDetencionIA}", mientras que el criterio "${topCrit.titulo}" apunta en sentido distinto (${topCrit.actuacionRecomendada}).`,
+          conclusionFinal: 'Se recomienda detener la decisión automática, contrastar los hechos concretos (cuantía, domicilio, flagrancia o negaciones en el relato) y priorizar el criterio específico vigente en la unidad o consultar con el mando.',
+          advertencias: 'Discrepancia relevante detectada. No interprete el resultado sin revisar personalmente los preceptos penales o administrativos aplicables.',
+        };
+      }
+
+      if (hasNegationRisk || criteriaMatches.length > 1 || topCrit.nivelRelevancia !== 'Alta') {
+        return {
+          estado: 'parcial',
+          etiqueta: 'Concordancia parcial',
+          colorCls: 'bg-amber-950/75 border-amber-500/80 text-amber-100',
+          badgeCls: 'bg-amber-500 text-slate-950',
+          explicacion: `Ambos análisis coinciden en la orientación general, pero existen matices o múltiples criterios (${criteriaMatches.length}) / posibles negaciones que conviene verificar antes de cerrar el encuadre.`,
+          conclusionFinal: `${aiRes.actuacionPropuesta} — Contrastar especialmente con "${topCrit.titulo}".`,
+          advertencias: 'La coincidencia parcial exige confirmar los datos ambiguos o faltantes detectados en el relato. Nunca se considera garantía absoluta de corrección.',
+        };
+      }
+
+      return {
+        estado: 'alta',
+        etiqueta: 'Concordancia alta',
+        colorCls: 'bg-emerald-950/75 border-emerald-500/80 text-emerald-100',
+        badgeCls: 'bg-emerald-600 text-white',
+        explicacion: `Tanto el análisis independiente de la IA como el criterio registrado "${topCrit.titulo}" (${topCrit.relevanciaPct}% relevancia) recomiendan sustancialmente la misma línea de actuación.`,
+        conclusionFinal: `${aiRes.actuacionPropuesta} — Respaldada por el criterio interno "${topCrit.titulo}".`,
+        advertencias: 'La coincidencia entre ambos análisis refuerza el respaldo de la recomendación, pero no sustituye la valoración profesional del agente ni constituye garantía absoluta de veracidad.',
+      };
+    }
+
+    async function runAnalysis(customText, forcedGroupId) {
       const relato = (typeof customText === 'string' ? customText : state.relato).trim();
       if (!relato) {
         showBanner('Escriba o dicte primero el relato de la intervención.', 'warning');
@@ -1193,18 +1500,19 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
       const fecha = new Date().toLocaleDateString('es-ES');
       const hora = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
       const p = state.profile;
+      showBanner('Analizando intervención (IA independiente + búsqueda semántica en criterios)...', 'info');
 
       let groupId = forcedGroupId || null;
       if (!groupId) {
         if (/bar|copas|discoteca|pub|lepar|aforo|terraza|velador/.test(t)) groupId = 'bares';
+        else if (/g[eé]nero|viog[eé]n|dom[eé]stica|alejamiento|marido|esposo|esposa|pareja|expareja|exmarido|exmujer|novio|novia|maltrato|filio|familiar|padre|madre|hijo|hija/.test(t)) groupId = 'viogen';
         else if (/droga|marihuana|hach[ií]s|coca[ií]na|tr[aá]fico|estupefaciente/.test(t)) groupId = 'drogas';
         else if (/arma|navaja|machete|pu[ñn]al|cuchillo|bat|contundente/.test(t)) groupId = 'armas';
         else if (/ppp|pitbull|rottweiler|staffordshire|bozal/.test(t)) groupId = 'ppp';
         else if (/perro|animal|gato|mascota|cpa/.test(t)) groupId = 'animales';
         else if (/vmp|patinete/.test(t)) groupId = 'vmp';
-        else if (/atentado|agred|negativa a identificar|desobediencia|resistencia/.test(t)) groupId = 'atentado';
+        else if (/atentado|negativa a identificar|desobediencia|resistencia|acomet|agente/.test(t)) groupId = 'atentado';
         else if (/banda|trinitario|ddp|juvenil/.test(t)) groupId = 'bandas';
-        else if (/g[eé]nero|viog[eé]n|dom[eé]stica|alejamiento|esposa|maltrato|filio/.test(t)) groupId = 'viogen';
         else if (/hurto|robo|sustra/.test(t)) groupId = 'robos';
         else if (/ruido|m[uú]sica|fiesta|molestia/.test(t)) groupId = 'molestias';
       }
@@ -1364,12 +1672,7 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
         if (kws.length === 0) return false;
         return kws.some((kw) => t.includes(kw));
       });
-      if (ordenesAplicables.length > 0) {
-        const bloqueOs = ordenesAplicables.map((o) => `• [${o.numero}] ${o.titulo}: ${o.plantillaRedaccion || o.instruccionActuacion}`).join('\n');
-        docs.minuta += `\n\nÓRDENES DE SERVICIO APLICABLES:\n${bloqueOs}`;
-        if (!docs.comparecencia.startsWith('NO PROCEDE')) docs.comparecencia += `\n\nÓRDENES DE SERVICIO APLICABLES:\n${bloqueOs}`;
-        docs.denuncia += `\n\nÓRDENES DE SERVICIO APLICABLES:\n${bloqueOs}`;
-      }
+      // Las Órdenes de Servicio aplicables se conservan en el análisis, pero NO se añaden a minutas, comparecencias ni actas.
 
       // Aplicar automáticamente todos los Criterios activos (Mis Criterios / state.skills) que coincidan con el relato o bloque
       const groupSkillKeywords = {
@@ -1381,7 +1684,7 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
         vmp: ['vmp', 'patinete', 'movilidad personal', 'ciclomotor'],
         atentado: ['atentado', 'desobediencia', 'resistencia', 'identificaci', '550', '556'],
         bandas: ['banda', 'gruvio', 'juvenil', 'lorpm'],
-        viogen: ['violencia de género', 'violencia de genero', 'viogén', 'viogen', 'protocolo cero', 'domicilio'],
+        viogen: ['violencia de género', 'violencia de genero', 'viogén', 'viogen', 'protocolo cero', 'domicilio', 'doméstica', 'domestica'],
         robos: ['hurto', 'robo', 'sustracci', '495', '234', '237'],
         molestias: ['molestia', 'ruido', 'acústic', 'acustic', 'sonómetro', 'sonometro', 'lagasca'],
       };
@@ -1389,36 +1692,26 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
         { kws: ['ocupa', 'okupa', 'morada', 'allanamiento', 'usurpaci', '202', '245'], target: ['ocupación', 'ocupacion', 'morada', 'usurpación', 'usurpacion', 'allanamiento'] },
         { kws: ['permiso', 'extranjero', 'canje', 'carnet', 'comunitario', 'internacional', 'matrícula extranjera', 'matricula extranjera', 'itv extranjera'], target: ['permiso', 'extranjero', 'canje', 'dgt'] },
       ];
-      const relatoTokens = t
-        .replace(/[^a-záéíóúüñ0-9\s]/gi, ' ')
-        .split(/\s+/)
-        .filter((w) => w.length >= 4);
-      // Seleccionar por similitud SOLO los Criterios activos más relevantes (NO aplicar todos)
-      const criteriosAplicables = state.skills
-        .filter((s) => s.activa)
-        .map((s) => {
-          const titleLower = `${s.titulo || ''} ${s.categoria || ''}`.toLowerCase();
-          const hay = `${titleLower} ${s.contenido || ''}`.toLowerCase();
-          let score = 0;
-          if (groupId && groupSkillKeywords[groupId]) {
-            groupSkillKeywords[groupId].forEach((kw) => {
-              if (titleLower.includes(kw)) score += 5;
-              else if (hay.includes(kw)) score += 2;
-            });
-          }
-          extraDetectors.forEach((d) => {
-            if (d.kws.some((k) => t.includes(k)) && d.target.some((tk) => hay.includes(tk))) score += 6;
-          });
-          relatoTokens.forEach((w) => {
-            if (titleLower.includes(w)) score += 3;
-            else if (hay.includes(w)) score += 1;
-          });
-          return { skill: s, score };
-        })
-        .filter((x) => x.score >= 3)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 3)
-        .map((x) => x.skill);
+      // Búsqueda semántica exhaustiva sobre TODOS los criterios activos reales (sin limitar a 3 ni solo a títulos)
+      const criteriosSemanticos = searchCriteriaSemantically(relato);
+      const fallbackAI = {
+        resumenHechos: `Hechos descritos: "${relato.slice(0, 260)}${relato.length > 260 ? '...' : ''}"`,
+        contextoEIntencion: encuadre.resumen,
+        actuacionPropuesta: `${tituloCorto}. ${detencion.estado}.`,
+        fundamentacion: `${encuadre.tipo} (${encuadre.normativa}). ${detencion.fundamentoLegal}`,
+        procedeDetencionIA: detencion.estado,
+        alternativas: [
+          'Comprobar identificación completa, antecedentes y posibles requisitorias antes de cerrar la intervención.',
+          'Recabar testigos, grabaciones o partes médicos para reforzar la carga probatoria.',
+        ],
+        ambiguedadesYFaltas: [
+          ...(!/\b\d{1,2}:\d{2}\b/.test(relato) ? ['No se especifica la hora exacta de los hechos.'] : []),
+          ...(!/dni|nie|pasaporte|identificad/i.test(relato) ? ['No consta si las partes han sido identificadas documentalmente.'] : []),
+          ...(!/lesion|herid|parte m[eé]dico|da[ñn]o/i.test(relato) ? ['No se detallan lesiones concretas ni daños materiales.'] : []),
+        ],
+      };
+      const analisisIA = await runIndependentAIAnalysis(relato, fallbackAI);
+      const validacionCruzada = computeCrossValidation(analisisIA, criteriosSemanticos);
 
       const record = {
         id: `int-${Date.now()}`,
@@ -1429,7 +1722,10 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
           confianza,
           preguntasRapidas,
           ordenesAplicadas: ordenesAplicables.map((o) => ({ id: o.id, numero: o.numero, titulo: o.titulo, adjuntoNombre: o.adjuntoNombre || '' })),
-          criteriosAplicados: criteriosAplicables.map((s) => ({ id: s.id, titulo: s.titulo, categoria: s.categoria, contenido: s.contenido })),
+          criteriosAplicados: criteriosSemanticos.map((s) => ({ id: s.id, titulo: s.titulo, categoria: s.categoria, contenido: s.contenido })),
+          analisisIA,
+          criteriosSemanticos,
+          validacionCruzada,
           encuadreJuridico: encuadre,
           detencion,
           documentos: docs,
@@ -1921,63 +2217,63 @@ Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile 
               </div>
             ` : `
               <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
-                  <span class="text-xs font-mono text-slate-400">${esc(a.fecha)} • ${esc(state.profile.indicativo)}</span>
-                  <div class="flex items-center gap-2">
-                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-amber-300">${esc(a.analisis.confianza?.texto || '')}</span>
-                    <button type="button" onclick="saveCurrentAsCriterion()" class="text-[11px] font-bold text-blue-300 hover:underline">Guardar como Criterio</button>
-                  </div>
-                </div>
-                <h2 class="text-lg font-extrabold text-white">${esc(a.analisis.tituloCorto)}</h2>
-
-                ${a.analisis.confianza?.nivel === 'ninguna' ? `
-                  <div class="p-3.5 rounded-xl bg-slate-950 border border-blue-500/40 space-y-2">
-                    <p class="text-xs font-bold text-blue-300">Asistente rápido (1 toque):</p>
-                    <div class="flex flex-wrap gap-2">
-                      ${Object.entries(QUICK_TEMPLATES).map(([k, v]) => `<button type="button" onclick="applyQuickTemplate('${k}')" class="px-3 py-1.5 rounded-lg bg-blue-950 hover:bg-blue-800 border border-blue-700 text-xs font-bold text-white">${esc(v.label)}</button>`).join('')}
+                ${a.analisis.analisisIA ? `
+                  <div class="grid grid-cols-1 gap-3">
+                    <!-- 1. ANÁLISIS INDEPENDIENTE DE LA IA -->
+                    <div class="p-4 rounded-xl bg-blue-950/35 border border-blue-500/50 space-y-2 text-xs">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="font-extrabold text-blue-300 uppercase">1. Análisis basado en conocimientos de la IA</p>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-blue-900/70 text-blue-200 border border-blue-600/50">${esc(a.analisis.analisisIA.fuente || 'Independiente')}</span>
+                      </div>
+                      <p class="text-slate-200"><strong class="text-blue-200">Hechos y contexto:</strong> ${esc(a.analisis.analisisIA.resumenHechos)} ${esc(a.analisis.analisisIA.contextoEIntencion)}</p>
+                      <p class="text-slate-100"><strong class="text-blue-200">Actuación propuesta:</strong> ${esc(a.analisis.analisisIA.actuacionPropuesta)}</p>
+                      <p class="text-slate-300"><strong class="text-blue-200">Fundamentación:</strong> ${esc(a.analisis.analisisIA.fundamentacion)}</p>
+                      ${(a.analisis.analisisIA.alternativas || []).length ? `<div><strong class="text-blue-200">Alternativas:</strong><ul class="list-disc pl-4 mt-0.5 text-slate-300 space-y-0.5">${a.analisis.analisisIA.alternativas.map((alt) => `<li>${esc(alt)}</li>`).join('')}</ul></div>` : ''}
+                      ${(a.analisis.analisisIA.ambiguedadesYFaltas || []).length ? `<div><strong class="text-amber-300">Información insuficiente / ambigüedades:</strong><ul class="list-disc pl-4 mt-0.5 text-amber-200/90 space-y-0.5">${a.analisis.analisisIA.ambiguedadesYFaltas.map((amb) => `<li>${esc(amb)}</li>`).join('')}</ul></div>` : ''}
                     </div>
-                  </div>
-                ` : ''}
 
-                ${(a.analisis.preguntasRapidas || []).length ? `
-                  <div class="p-3 rounded-xl bg-amber-950/40 border border-amber-500/50 space-y-2">
-                    <p class="text-xs font-bold text-amber-300">Confirmación rápida:</p>
-                    <div class="flex flex-wrap gap-2">
-                      ${a.analisis.preguntasRapidas.map((pq, idx) => `<button type="button" onclick="runQuickPrompt(${idx})" class="px-3 py-1.5 rounded-lg bg-amber-600 text-slate-950 text-xs font-extrabold">${esc(pq.label)}</button>`).join('')}
+                    <!-- 2. ANÁLISIS BASADO EN CRITERIOS REGISTRADOS (BÚSQUEDA SEMÁNTICA) -->
+                    <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/40 space-y-2.5 text-xs">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="font-extrabold text-emerald-300 uppercase">2. Análisis basado en criterios registrados (Búsqueda semántica)</p>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/50">${(a.analisis.criteriosSemanticos || []).length} encontrados</span>
+                      </div>
+                      ${(a.analisis.criteriosSemanticos || []).length === 0 ? `
+                        <p class="text-slate-400 italic">No se ha encontrado ningún criterio suficientemente relacionado en la base de datos local. No se han forzado coincidencias.</p>
+                      ` : `
+                        <div class="space-y-2">
+                          ${a.analisis.criteriosSemanticos.map((c) => `
+                            <details class="rounded-lg bg-slate-900 border border-slate-800 overflow-hidden">
+                              <summary class="px-3 py-2 cursor-pointer font-semibold text-slate-100 hover:bg-slate-800/80 flex items-center justify-between gap-2">
+                                <span class="truncate">${esc(c.titulo)}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/50 shrink-0">${esc(c.nivelRelevancia)} (${c.relevanciaPct}%)</span>
+                              </summary>
+                              <div class="px-3 py-2.5 border-t border-slate-800 text-[11px] text-slate-300 space-y-1.5 leading-relaxed">
+                                <p><strong class="text-emerald-300">Fragmento del relato:</strong> "${esc(c.fragmento)}"</p>
+                                <p><strong class="text-emerald-300">Tipo de coincidencia:</strong> ${esc(c.tipo)}</p>
+                                <p><strong class="text-emerald-300">Motivo de la coincidencia:</strong> ${esc(c.motivo)}</p>
+                                <p><strong class="text-emerald-300">Actuación recomendada:</strong> ${esc(c.actuacionRecomendada)}</p>
+                                <p><strong class="text-emerald-300">Fundamentación:</strong> ${esc(c.fundamentacion)}</p>
+                                <div class="pt-1.5 border-t border-slate-800 whitespace-pre-line text-slate-400 max-h-48 overflow-y-auto">${esc(c.contenido)}</div>
+                              </div>
+                            </details>
+                          `).join('')}
+                        </div>
+                      `}
                     </div>
-                  </div>
-                ` : ''}
 
-                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1 text-xs">
-                  <p class="font-bold text-blue-400 uppercase">Encuadre Jurídico</p>
-                  <p class="font-bold text-white">${esc(a.analisis.encuadreJuridico.tipo)}</p>
-                  <p class="text-amber-300">${esc(a.analisis.encuadreJuridico.normativa)}</p>
-                  <p class="text-slate-300">${esc(a.analisis.encuadreJuridico.resumen)}</p>
-                </div>
-
-                ${(a.analisis.ordenesAplicadas || []).length ? `
-                  <div class="p-3 rounded-xl bg-blue-950/60 border border-blue-500/50 space-y-1.5 text-xs">
-                    <p class="font-bold text-blue-300 uppercase">Órdenes de Servicio Aplicables (${a.analisis.ordenesAplicadas.length})</p>
-                    <div class="flex flex-wrap gap-1.5">
-                      ${a.analisis.ordenesAplicadas.map((os) => `<span class="px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">${esc(os.numero)}: ${esc(os.titulo)}${os.adjuntoNombre ? ` 📎 ${esc(os.adjuntoNombre)}` : ''}</span>`).join('')}
-                    </div>
-                  </div>
-                ` : ''}
-
-                ${(a.analisis.criteriosAplicados || []).length ? `
-                  <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/40 space-y-2 text-xs">
-                    <p class="font-bold text-emerald-300 uppercase">Criterios Activos Aplicados (${a.analisis.criteriosAplicados.length})</p>
-                    <div class="space-y-1.5">
-                      ${a.analisis.criteriosAplicados.map((c) => `
-                        <details class="rounded-lg bg-slate-900 border border-slate-800 overflow-hidden">
-                          <summary class="px-3 py-2 cursor-pointer font-semibold text-slate-100 hover:bg-slate-800/80 flex items-center justify-between gap-2">
-                            <span class="truncate">${esc(c.titulo)}</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/50 shrink-0">${esc(c.categoria)}</span>
-                          </summary>
-                          <div class="px-3 py-2.5 border-t border-slate-800 text-[11px] text-slate-300 whitespace-pre-line leading-relaxed max-h-60 overflow-y-auto">${esc(c.contenido)}</div>
-                        </details>
-                      `).join('')}
-                    </div>
+                    <!-- 3. VALIDACIÓN CRUZADA Y CONCLUSIÓN FINAL -->
+                    ${a.analisis.validacionCruzada ? `
+                      <div class="p-4 rounded-xl border space-y-2 text-xs ${a.analisis.validacionCruzada.colorCls}">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <p class="font-extrabold uppercase">3. Validación cruzada y conclusión final</p>
+                          <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${a.analisis.validacionCruzada.badgeCls}">${esc(a.analisis.validacionCruzada.etiqueta)}</span>
+                        </div>
+                        <p class="leading-relaxed">${esc(a.analisis.validacionCruzada.explicacion)}</p>
+                        <p class="leading-relaxed"><strong>Conclusión conjunta:</strong> ${esc(a.analisis.validacionCruzada.conclusionFinal)}</p>
+                        <p class="text-[11px] opacity-85 border-t border-white/15 pt-1.5"><strong>Advertencia:</strong> ${esc(a.analisis.validacionCruzada.advertencias)}</p>
+                      </div>
+                    ` : ''}
                   </div>
                 ` : ''}
 
