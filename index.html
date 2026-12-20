@@ -609,21 +609,70 @@
     }
 
     async function runIndependentAIAnalysis(relato, fallbackLocal) {
-      const t = String(relato || '').toLowerCase();
+      const t = normalizeText(relato);
+      const isGeneric = /intervencion policial general/.test(normalizeText(fallbackLocal.actuacionPropuesta || ''));
+      let encuadreDetectado = '';
+      let fundamentacionDetectada = '';
       const pasos = [];
-      if (/herid|sangr|brecha|inconscient|golpe|agresi/.test(t)) pasos.push('Priorizar asistencia sanitaria (Lima 1 / SUMMA 112) y asegurar la escena.');
-      else pasos.push('Asegurar la zona, mantener distancia de seguridad y evaluar riesgos activos.');
-      if (!/dni|nie|pasaporte|identificad/.test(t)) pasos.push('Proceder a la identificación documental de todas las partes (Art. 16 LOPSC) y consulta en Sala.');
-      else pasos.push('Verificar en Sala antecedentes, requisitorias u órdenes en vigor de los implicados.');
-      if (/bar|local|discoteca|pub/.test(t)) pasos.push('Separar la actuación penal/sanitaria de la inspección administrativa LEPAR del establecimiento.');
-      pasos.push('Recoger manifestaciones literales, filiar testigos y preservar posibles evidencias (Bodycam Axon / CCTV).');
-      pasos.push('Determinar la vía final (Administrativa vs Penal / Detención) antes de confeccionar el acta o atestado.');
+
+      // Diagnóstico contextual específico si no cayó en un bloque cerrado
+      if (isGeneric) {
+        if (/ocupa|okupa|allanamiento|usurpacion|morada|cerradura|bombin/.test(t)) {
+          encuadreDetectado = 'Posible Ocupación de Inmueble (Allanamiento de Morada Art. 202/203 CP vs. Usurpación Art. 245 CP).';
+          fundamentacionDetectada = 'Determinar primero si el inmueble constituye morada legal (1ª o 2ª vivienda) -> Allanamiento (flagrancia, detención y restitución). Si NO es morada -> Usurpación (con violencia/intimidación detención; sin violencia filiación plena y diligencias). No existe la regla de las 48 horas.';
+          pasos.push('1) Asegurar la puerta/acceso y solicitar título de propiedad o padrón/contratos al denunciante.');
+          pasos.push('2) Verificar si existen signos recientes de forzamiento de cerradura o flagrancia.');
+          pasos.push('3) Filiación completa de ocupantes y testigos; si se niegan a abrir en usurpación sin violencia, valorar Art. 36.6 LOPSC / desobediencia.');
+        } else if (/coche|vehiculo|turismo|furgoneta|camion|moto|accidente|colision|atropello|alcoholemia|positivo|ebrio|borracho|carnet|permiso|itv|seguro|sin carnet/.test(t)) {
+          encuadreDetectado = 'Intervención de Tráfico / Seguridad Vial (LSV / RGCir / RGCond / Arts. 379-385 CP).';
+          fundamentacionDetectada = 'Comprobar si existen delitos contra la seguridad vial (alcohol >0,60 mg/l Art. 379.2 CP, pérdida vigencia/sin permiso Art. 384 CP, negativa Art. 383 CP) frente a infracciones administrativas (LSV / RGCir / SOA).';
+          pasos.push('1) Señalizar y asegurar la calzada, retirar riesgos y valorar asistencia sanitaria (Lima 1 / SUMMA 112) si hay heridos.');
+          pasos.push('2) Identificar conductor/es, comprobar permiso de conducir, seguro RC e ITV en Sala.');
+          pasos.push('3) Si procede, realizar prueba de alcoholemia/drogas o confeccionar croquis/atestado y valorar inmovilización con Grúa Municipal La G.');
+        } else if (/incendio|fuego|humo|gas|explosion|derrumbe|techo|calada|inundacion|ascensor|rescate/.test(t)) {
+          encuadreDetectado = 'Emergencia / Riesgo Estructural o Incendio (Protección Ciudadana).';
+          fundamentacionDetectada = 'Actuación preventiva y de auxilio prioritario conforme a la normativa de Seguridad Ciudadana y coordinación de emergencias.';
+          pasos.push('1) Acordonar y desalojar preventivamente la zona afectada por seguridad de personas.');
+          pasos.push('2) Activar de inmediato a Bomberos CAM y, si existen afectados/inhalación de humo, Lima 1 / SUMMA 112.');
+          pasos.push('3) Identificar titulares/afectados, facilitar el acceso a los servicios de emergencia y redactar minuta/informe técnico de incidencias.');
+        } else if (/amenaza|coaccion|extorsion|chantaje|insult/.test(t)) {
+          encuadreDetectado = 'Posible Delito de Amenazas / Coacciones (Arts. 169-172 CP).';
+          fundamentacionDetectada = 'Valorar la entidad de la amenaza (grave Art. 169 CP / leve Art. 171.7 CP) y si existe vínculo de pareja o familiar (Arts. 171.4 / 172.2 CP).';
+          pasos.push('1) Separar a las partes y garantizar la integridad física de la presunta víctima.');
+          pasos.push('2) Recoger literalmente las palabras amenazantes, mensajes, audios o testigos presenciales.');
+          pasos.push('3) Identificar al autor (Art. 16 LOPSC), comprobar antecedentes y valorar detención según gravedad (Art. 492 vs 495 LECrim).');
+        } else if (/dano|dano|rompe|roto|cristal|grafiti|pintada|vandalismo|contenedor/.test(t)) {
+          encuadreDetectado = 'Posibles Daños Materiales / Vandalismo (Art. 263 CP vs Ordenanza Medio Ambiente).';
+          fundamentacionDetectada = 'Si los daños superan 400 € -> delito menos grave de daños (Art. 263.1 CP). Si ≤ 400 € -> delito leve (Art. 263.2 CP) o infracción de Ordenanza Municipal si afecta a mobiliario urbano.';
+          pasos.push('1) Asegurar la zona, evitar que continúen los daños y realizar reportaje fotográfico de los desperfectos.');
+          pasos.push('2) Identificar al presunto autor y al titular/perjudicado de los bienes dañados.');
+          pasos.push('3) Comprobar cámaras CCTV, recabar testigos y confeccionar minuta/acta para valoración pericial de los daños.');
+        } else {
+          encuadreDetectado = 'Actuación Operativa de Seguridad Ciudadana (valorar vía Administrativa LOPSC / Ordenanza vs Penal LECrim).';
+          fundamentacionDetectada = 'A falta de un tipo cerrado, aplica la comprobación in situ de indicios objetivos de delito (Arts. 490/492/495 LECrim) o infracción administrativa (LOPSC 4/2015 / Ordenanzas de Torrejón de Ardoz).';
+          pasos.push('1) Llegar con seguridad, asegurar el perímetro y verificar si hay riesgo inminente para personas o bienes.');
+          pasos.push('2) Entrevistar por separado a requerente/perjudicado y a la otra parte para fijar los hechos objetivos.');
+          pasos.push('3) Identificar documentalmente a todos los implicados (Art. 16 LOPSC) y consultar en Sala posibles requisitorias u órdenes en vigor.');
+          pasos.push('4) Preservar pruebas (Bodycam Axon, fotos, testigos, cámaras) y encuadrar la resolución final en acta administrativa o diligencias penales.');
+        }
+      } else {
+        if (/herid|sangr|brecha|inconscient|golpe|agresi/.test(t)) pasos.push('1) Priorizar asistencia sanitaria urgente (Lima 1 / SUMMA 112 / Hospital de Torrejón) y asegurar la escena.');
+        else pasos.push('1) Asegurar la zona, mantener distancia de seguridad y evaluar riesgos activos.');
+        if (!/dni|nie|pasaporte|identificad/.test(t)) pasos.push('2) Identificar documentalmente a todas las partes (Art. 16 LOPSC) y consultar en Sala.');
+        else pasos.push('2) Verificar en Sala antecedentes, requisitorias u órdenes de alejamiento en vigor de los implicados.');
+        if (/bar|local|discoteca|pub/.test(t)) pasos.push('3) Separar la actuación penal/sanitaria de la inspección administrativa LEPAR del establecimiento.');
+        else pasos.push('3) Recoger manifestaciones literales por separado y filiar posibles testigos.');
+        pasos.push('4) Preservar evidencias (Bodycam Axon, fotografías, CCTV o efectos intervenidos) manteniendo cadena de custodia.');
+        pasos.push('5) Confeccionar la documentación correspondiente (Minuta, Comparecencia con detenido si procede o Acta/Boletín).');
+      }
 
       return {
         resumenHechos: fallbackLocal.resumenHechos,
         contextoEIntencion: fallbackLocal.contextoEIntencion,
-        actuacionPropuesta: `${fallbackLocal.actuacionPropuesta}\n• Plan operativo sugerido: ${pasos.join(' ')}`,
-        fundamentacion: fallbackLocal.fundamentacion,
+        actuacionPropuesta: isGeneric
+          ? `${encuadreDetectado}\n\nCómo proceder como Policía Local:\n${pasos.join('\n')}`
+          : `${fallbackLocal.actuacionPropuesta}\n\nCómo proceder como Policía Local:\n${pasos.join('\n')}`,
+        fundamentacion: isGeneric ? fundamentacionDetectada : fallbackLocal.fundamentacion,
         procedeDetencionIA: fallbackLocal.procedeDetencionIA,
         alternativas: fallbackLocal.alternativas,
         ambiguedadesYFaltas: fallbackLocal.ambiguedadesYFaltas,
