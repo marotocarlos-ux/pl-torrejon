@@ -46,57 +46,6 @@
   <main id="app-main" class="max-w-7xl mx-auto w-full px-4 py-5"></main>
   <nav id="mobile-nav" style="padding-bottom: max(0.45rem, env(safe-area-inset-bottom));" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 grid grid-cols-6 pt-1.5 px-1 shadow-2xl no-print"></nav>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'pl-torrejon-app';
-    let db = null;
-    let auth = null;
-    let cloudInitPromise = null;
-
-    async function ensureCloudReady() {
-      if (cloudInitPromise) return cloudInitPromise;
-      cloudInitPromise = (async () => {
-        if (typeof __firebase_config === 'undefined') return null;
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        auth = getAuth(app);
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-        return auth.currentUser;
-      })();
-      return cloudInitPromise;
-    }
-
-    window.__cloudSaveUserData = async function (tipKey, payload) {
-      const user = await ensureCloudReady();
-      if (!user || !db) throw new Error('Servicio en la nube no disponible en este entorno.');
-      const safeKey = String(tipKey || user.uid).replace(/[^0-9a-zA-Z_-]/g, '') || user.uid;
-      const ref = doc(db, 'artifacts', appId, 'public', 'data', 'user_backups', safeKey);
-      await setDoc(ref, {
-        ...payload,
-        updatedAt: new Date().toISOString(),
-        ownerUid: user.uid,
-      });
-      return safeKey;
-    };
-
-    window.__cloudLoadUserData = async function (tipKey) {
-      const user = await ensureCloudReady();
-      if (!user || !db) throw new Error('Servicio en la nube no disponible en este entorno.');
-      const safeKey = String(tipKey || user.uid).replace(/[^0-9a-zA-Z_-]/g, '') || user.uid;
-      const ref = doc(db, 'artifacts', appId, 'public', 'data', 'user_backups', safeKey);
-      const snap = await getDoc(ref);
-      return snap.exists() ? snap.data() : null;
-    };
-  </script>
-
   <script>
     const STORAGE_KEYS = {
       HISTORY: 'pl_torrejon_html_history_v3',
@@ -106,6 +55,9 @@
       ORDENES: 'pl_torrejon_html_ordenes_v3',
       GITHUB: 'pl_torrejon_html_github_v1',
       BOE_CHECK: 'pl_torrejon_boe_last_check_v1',
+      FEEDBACK: 'pl_torrejon_feedback_log_v1',
+      CLOUD_PREFIX: 'pl_torrejon_cloud_backup_',
+      CLOUD_URL: 'pl_torrejon_cloud_endpoint_v1',
     };
 
     const DEFAULT_PROFILE = {
@@ -173,7 +125,7 @@
 - VEH 22 B-2-5A | No disponer de certificado de circulación | 200€ / 100€ | Inmovilización: NO
 - VEH 22 B-2-5B | No inscribir en el Registro Nacional | 100€ / 50€ | Inmovilización: NO
 - VEH 22 B-2-5C | No disponer/exhibir etiqueta identificativa | 80€ / 40€ | Inmovilización: NO
-- VEH 22 B-2-5D (orig. B-2-50) | Incumplimiento muy grave Anexo XXI (ej. manipulación velocidad, modificación estructural) | 500€ / 250€ | Inmovilización: SÍ
+- VEH 22 B-2-5D | Incumplimiento muy grave Anexo XXI (ej. manipulación velocidad, modificación estructural) | 500€ / 250€ | Inmovilización: SÍ
 - VEH 22 B-2-5E | Incumplimiento grave Anexo XXI (ej. sin/no funciona iluminación, ruedas, etc.) | 200€ / 100€ | Inmovilización: SÍ
 - VEH 22 B-2-5F | Incumplimiento leve Anexo XXI (ej. dispositivo sonoro, pata de cabra) | 80€ / 40€ | Inmovilización: NO
 
@@ -339,10 +291,6 @@
           { id: 'b-salidas', titulo: 'Salidas de emergencia bloqueadas o con llave', normativa: 'Art. 37.3 / 37.4 LEPAR 17/1997', gravedad: 'Muy Grave', texto: 'Mantener la salida de emergencia obstaculizada o cerrada con llave.' },
           { id: 'b-seguro', titulo: 'Falta de Seguro RC o recibo vigente', normativa: 'Art. 37.11 LEPAR 17/1997', gravedad: 'Muy Grave', texto: 'No acreditar la vigencia del Seguro obligatorio de Responsabilidad Civil.' },
           { id: 'b-cartel', titulo: 'Ausencia de Cartel Identificativo exterior', normativa: 'Arts. 13 y 39.2 LEPAR 17/1997', gravedad: 'Leve', texto: 'Carecer de cartel identificativo exterior con titular, epígrafe, aforo y horario.' },
-          { id: 'b-menores', titulo: 'Venta/consumo de alcohol o entrada de menores', normativa: 'Art. 38.10 LEPAR 17/1997 / Ley 5/2002 CAM', gravedad: 'Grave / Muy Grave', texto: 'Permitir el acceso o servir bebidas alcohólicas a menores de 18 años.' },
-          { id: 'b-hojas', titulo: 'Carecer o negar Hojas de Reclamaciones', normativa: 'Art. 38.14 LEPAR 17/1997', gravedad: 'Grave', texto: 'No disponer de hojas de reclamaciones o negarse a facilitarlas.' },
-          { id: 'b-extintores', titulo: 'Extintores caducados, ocultos o insuficientes', normativa: 'Art. 37.4 / 38.9 LEPAR 17/1997', gravedad: 'Muy Grave / Grave', texto: 'Deficiencias en medios de protección contra incendios.' },
-          { id: 'b-licencia', titulo: 'Ejercer actividad distinta o sin licencia (epígrafe)', normativa: 'Art. 37.1 LEPAR 17/1997', gravedad: 'Muy Grave', texto: 'Desarrollar actividad no amparada por la licencia (ej. bar cafetería operando como discoteca).' },
         ],
       },
       drogas: {
@@ -351,12 +299,8 @@
         items: [
           { id: 'd-tenencia', titulo: 'Tenencia / consumo en vía pública (autoconsumo)', normativa: 'Art. 36.16 LOPSC 4/2015', gravedad: 'Grave', texto: 'Portar o consumir droga tóxica/estupefaciente en vía o lugar público.' },
           { id: 'd-trafico', titulo: 'Presunto Tráfico de Drogas (dosis, báscula, dinero)', normativa: 'Art. 368 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Portar sustancia preparada en dosis, báscula o dinero fraccionado con indicios de tráfico ilícito (Art. 368 CP).' },
-          { id: 'd-ises7', titulo: 'Comprobar excepción ISES 7/2025 (vehículo estacionado)', normativa: 'ISES 7/2025', gravedad: 'Control', texto: 'Sin proyección pública y sin indicios de tráfico, valorar exclusión de sanción.' },
-          { id: 'd-menores', titulo: 'Consumo o tenencia por menor de edad', normativa: 'Art. 36.16 LOPSC / Comunicación padres', gravedad: 'Grave', texto: 'Identificar y notificar a padres/tutores legales; posible suspensión de sanción por programa de deshabituación.' },
-          { id: 'd-abandono', titulo: 'Abandono de instrumentos/útiles de consumo en lugar público', normativa: 'Art. 36.17 LOPSC 4/2015', gravedad: 'Grave', texto: 'Dejar jeringuillas u otros utensilios de consumo en vía pública o zonas infantiles.' },
-          { id: 'd-tolerancia', titulo: 'Tolerancia al consumo ilegal en local público/bar', normativa: 'Art. 36.19 LOPSC 4/2015', gravedad: 'Grave', texto: 'Responsabilidad del titular/encargado por tolerar el tráfico o consumo de drogas en el establecimiento.' },
-          { id: 'd-peso', titulo: 'Pesar y precintar sustancia (cadena de custodia)', normativa: 'Protocolo INTCF', gravedad: 'Diligencia', texto: 'Reseñar color, envoltorio y peso aproximado en acta.' },
-          { id: 'd-test', titulo: 'Test de drogas en conducción (si iba al volante)', normativa: 'Art. 14.1.5.A LSV / Art. 379.2 CP', gravedad: '1.000 € / Penal', texto: 'Valorar prueba indiciaria y de confirmación si el portador conducía un vehículo.' },
+          { id: 'd-vehiculo-ises', titulo: 'Interior vehículo estacionado sin proyección pública', normativa: 'ISES 7/2025', gravedad: 'Exclusión sanción', texto: 'Comprobar los 4 requisitos ISES 7/2025 (no sancionable si se cumplen).' },
+          { id: 'd-menor', titulo: 'Implicación de menor de edad (consumo/tenencia)', normativa: 'LOPSC / Fiscalía Menores', gravedad: 'Grave / Especial', texto: 'Comunicar a padres/tutores legales y reseñar en el acta de aprehensión.' },
         ],
       },
       armas: {
@@ -365,11 +309,8 @@
         items: [
           { id: 'a-navaja', titulo: 'Navaja simple (<11 cm) / objeto contundente', normativa: 'Art. 36.10 LOPSC 4/2015', gravedad: 'Grave', texto: 'Portar arma blanca no prohibida penalmente u objeto contundente en lugar público.' },
           { id: 'a-prohibida', titulo: 'Arma prohibida penal (automática, puñal, machete)', normativa: 'Art. 563 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Tenencia en vía pública de arma prohibida por el Reglamento de Armas (Art. 563 CP).' },
-          { id: 'a-fuego', titulo: 'Arma de fuego sin licencia / guía', normativa: 'Art. 564 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Tenencia ilícita de arma de fuego reglamentada.' },
-          { id: 'a-exhibicion', titulo: 'Exhibición temeraria / intimidatoria de arma', normativa: 'Art. 36.10 LOPSC / Art. 169 CP', gravedad: 'Grave / Penal', texto: 'Valorar si se usó para amenazar o intimidar a personas.' },
-          { id: 'a-aire', titulo: 'Aire comprimido / réplica / airsoft en vía pública', normativa: 'Art. 36.10 LOPSC / RD 137/1993', gravedad: 'Grave', texto: 'Verificar tarjeta de armas municipal y prohibición de porte fuera de zonas autorizadas.' },
-          { id: 'a-ises9', titulo: 'Valorar peligrosidad concreta (criterio ISES 9/2025)', normativa: 'ISES 9/2025', gravedad: 'Control', texto: 'Evaluar actitud del portador, lugar de ocio/aglomeración y justificación laboral o deportiva.' },
-          { id: 'a-precinto', titulo: 'Fotografiar, medir hoja y precintar evidencia', normativa: 'Cadena de Custodia', gravedad: 'Diligencia', texto: 'Guardar en sobre/caja de evidencias con identificación del agente.' },
+          { id: 'a-aire', titulo: 'Arma de aire comprimido / airsoft sin tarjeta', normativa: 'Art. 36.10 LOPSC / RD 137/1993', gravedad: 'Grave', texto: 'Incautación y verificación de numeración y tarjeta de armas municipal.' },
+          { id: 'a-custodia', titulo: 'Cadena de custodia, embalaje y fotografía', normativa: 'ISES 9/2025', gravedad: 'Diligencia', texto: 'Precintar, fotografiar y reflejar medidas exactas de hoja/objeto en el acta.' },
         ],
       },
       ppp: {
@@ -378,11 +319,8 @@
         items: [
           { id: 'p-licencia', titulo: 'Carecer de Licencia Municipal PPP', normativa: 'Art. 13.1.b Ley 50/1999', gravedad: 'Muy Grave', texto: 'Tener o pasear un PPP careciendo de Licencia Municipal.' },
           { id: 'p-bozal', titulo: 'Sin bozal o correa extensible / > 2 m', normativa: 'Art. 13.2.d Ley 50/1999', gravedad: 'Grave', texto: 'Hallarse un PPP en lugar público sin bozal o sin correa no extensible inferior a 2 m.' },
-          { id: 'p-seguro', titulo: 'Seguro RC obligatorio >= 120.000 €', normativa: 'RD 287/2002', gravedad: 'Grave', texto: 'Exigir póliza y recibo de pago en vigor.' },
-          { id: 'p-dos', titulo: 'Llevar más de un PPP por persona', normativa: 'Art. 8.4 RD 287/2002', gravedad: 'Grave', texto: 'Prohibido conducir más de un perro potencialmente peligroso a la vez.' },
-          { id: 'p-chip', titulo: 'Falta de microchip o inscripción en Registro PPP', normativa: 'Art. 13.2.b Ley 50/1999', gravedad: 'Grave', texto: 'Verificar lectura de microchip y alta en el registro municipal.' },
-          { id: 'p-suelto', titulo: 'PPP suelto o sin control en vía/parque público', normativa: 'Art. 13.1.a Ley 50/1999', gravedad: 'Muy Grave', texto: 'Valorar intervención cautelar inmediata si existe riesgo para las personas.' },
-          { id: 'p-mordedura', titulo: 'Ataque o mordedura a persona o animal', normativa: 'Observación veterinaria 14 días', gravedad: 'Urgente', texto: 'Asistencia sanitaria, filiación de perjudicado y orden de observación antirrábica.' },
+          { id: 'p-seguro', titulo: 'Sin seguro RC >= 120.000 € en vigor', normativa: 'Art. 3.1.e RD 287/2002', gravedad: 'Grave / Muy Grave', texto: 'No acreditar póliza ni recibo de pago en vigor.' },
+          { id: 'p-dos', titulo: 'Llevar más de un PPP por persona', normativa: 'Art. 8.3 RD 287/2002', gravedad: 'Grave', texto: 'Prohibido conducir simultáneamente más de un PPP por persona.' },
         ],
       },
       animales: {
@@ -390,11 +328,9 @@
         relato: 'Intervención relacionada con animal doméstico en Torrejón de Ardoz.',
         items: [
           { id: 'an-suelto', titulo: 'Perro suelto / no recoger deyecciones', normativa: 'Ord. Animales / Medio Amb. 2025', gravedad: 'Leve / Grave', texto: 'Llevar perro suelto o no recoger deyecciones en vía pública.' },
+          { id: 'an-chip', titulo: 'Lectura de microchip / falta de identificación', normativa: 'Ley 7/2023 / Ley 4/2016 CAM', gravedad: 'Grave', texto: 'Comprobar titularidad y registro obligatorio de identificación animal.' },
+          { id: 'an-mordedura', titulo: 'Mordedura a persona o animal (14 días obs.)', normativa: 'Protocolo Antirrábico CAM', gravedad: 'Especial', texto: 'Observación veterinaria obligatoria durante 14 días naturales (prohibido vacunar/eutanasia).' },
           { id: 'an-maltrato', titulo: 'Maltrato animal grave con lesiones o muerte', normativa: 'Art. 340 bis Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Causar lesiones graves o muerte a un animal doméstico (Art. 340 bis CP).' },
-          { id: 'an-abandono', titulo: 'Abandono de animal en condiciones de peligro', normativa: 'Art. 340 ter CP / Ley 7/2023', gravedad: 'Penal / Grave', texto: 'Dejar al animal abandonado poniendo en peligro su vida o integridad.' },
-          { id: 'an-chip', titulo: 'Lectura de microchip e identificación RIAC', normativa: 'Ley 7/2023', gravedad: 'Diligencia', texto: 'Comprobar titularidad y vacunación antirrábica.' },
-          { id: 'an-mordedura', titulo: 'Mordedura: observación veterinaria 14 días', normativa: 'Normativa Antirrábica CAM', gravedad: 'Obligatorio', texto: 'Prohibido vacunar, trasladar o eutanasiar al animal durante los 14 días naturales.' },
-          { id: 'an-cpa', titulo: 'Aviso a CPA / recogida municipal (herido o fallecido)', normativa: 'Protocolo Municipal Torrejón', gravedad: 'Operativo', texto: 'Animal vivo suelto o herido: avisar CPA. Animal fallecido: recogida municipal.' },
         ],
       },
       vmp: {
@@ -403,26 +339,22 @@
         items: [
           { id: 'v-acera', titulo: 'Circular por acera o zona peatonal', normativa: 'Ord. Tráfico 28/11/2024 / Art. 121.4 RGC', gravedad: 'Grave', texto: 'Circular con VMP por zona peatonal.' },
           { id: 'v-casco', titulo: 'Circular sin casco / dos personas en VMP', normativa: 'Ord. Tráfico Torrejón 28/11/2024', gravedad: 'Grave', texto: 'Conducir VMP sin casco homologado o transportando dos personas.' },
-          { id: 'v-truc', titulo: 'Manipulación técnica (>25 km/h o >1.000 W)', normativa: 'VEH 22 B-2-5D / Art. 384.2 CP', gravedad: 'Inmovilización / Penal', texto: 'Valorar reclasificación como ciclomotor L1e-B.' },
-          { id: 'v-seguro', titulo: 'Carecer de seguro RC obligatorio (VPL)', normativa: 'SDA 15A / SDA 15B', gravedad: 'Inmovilización', texto: 'Comprobar póliza en vigor y proceder a inmovilización cautelar.' },
-          { id: 'v-cert', titulo: 'Sin certificado de circulación / registro / etiqueta', normativa: 'VEH 22 B-2-5A / B / C', gravedad: 'Administrativa', texto: 'Verificar placa de marcaje, inscripción VPL y documentación técnica.' },
-          { id: 'v-movil', titulo: 'Uso de auriculares o teléfono móvil', normativa: 'RGCIR 18.2.5.A', gravedad: '200 € / 100 €', texto: 'Conducir utilizando auriculares o manipulando dispositivos.' },
-          { id: 'v-alcohol', titulo: 'Prueba de alcohol o drogas (si síntomas)', normativa: 'RGCIR 20.1 / LSV 14.1.5.A', gravedad: '500–1.000 € / Inmov.', texto: 'Inmovilización cautelar si arroja resultado positivo.' },
-          { id: 'v-menor', titulo: 'Conductor menor de 18 años (responsabilidad padres)', normativa: 'Art. 82.b LSV', gravedad: 'Garantía Legal', texto: 'Responsabilidad solidaria de padres o tutores legales.' },
+          { id: 'v-trucado', titulo: 'Manipulación velocidad (>25 km/h) o potencia (>1.000 W)', normativa: 'VEH 22 B-2-5D / Art. 384.2 CP', gravedad: 'Muy Grave / DELITO', penalDetencion: true, texto: 'Posible reclasificación como ciclomotor L1e-B e inmovilización cautelar.' },
+          { id: 'v-seguro', titulo: 'Sin certificado circulación / registro VPL / seguro RC', normativa: 'Guía VMP 2026 (SDA 15A)', gravedad: 'Grave', texto: 'Comprobar etiqueta identificativa, certificado y póliza en vigor.' },
         ],
       },
       atentado: {
         id: 'atentado', numero: '7', titulo: 'Atentado, Desobediencia y Resistencia', subtitulo: 'Arts. 550/556 CP vs LOPSC 36.6/37.4',
         relato: 'Intervención por falta de respeto, negativa a identificarse, desobediencia o atentado.',
         items: [
-          { id: 'at-respeto', titulo: 'Falta de respeto y consideración a Agentes de la Autoridad', normativa: 'Art. 37.4 LOPSC 4/2015', gravedad: 'Leve', texto: 'Anotar literalmente los insultos, improperios o menosprecios proferidos y testigos presentes.' },
-          { id: 'at-negativa', titulo: 'Negativa a identificarse / datos falsos', normativa: 'Arts. 16 y 36.6 LOPSC 4/2015', gravedad: 'Grave', texto: 'Requerimiento expreso de DNI/NIE; advertir de las consecuencias legales.' },
-          { id: 'at-traslado', titulo: 'Traslado a dependencias para identificación (máx. 6 horas)', normativa: 'Art. 16.2 LOPSC 4/2015', gravedad: 'Garantía Legal', texto: 'Solo cuando no sea posible identificar en el lugar; extender volante acreditativo.' },
-          { id: 'at-desob-leve', titulo: 'Desobediencia leve/administrativa a orden directa', normativa: 'Art. 36.6 LOPSC 4/2015', gravedad: 'Grave', texto: 'Documentar orden concreta, repeticiones e incumplimiento.' },
-          { id: 'at-desob-grave', titulo: 'Desobediencia o resistencia grave a la autoridad', normativa: 'Art. 556.1 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Negativa contumaz y reiterada que menoscabe gravemente el principio de autoridad.' },
+          { id: 'at-respeto', titulo: 'Falta de respeto y consideración a los Agentes', normativa: 'Art. 37.4 LOPSC 4/2015', gravedad: 'Leve', texto: 'Insultos, increpar o menosprecio verbal sin acometimiento físico.' },
+          { id: 'at-negativa', titulo: 'Negativa a identificarse / datos falsos', normativa: 'Arts. 16 y 36.6 LOPSC 4/2015', gravedad: 'Grave', texto: 'Negarse a exhibir documentación o facilitar datos falsos.' },
+          { id: 'at-traslado', titulo: 'Traslado a dependencias para identificación (máx. 6h)', normativa: 'Art. 16.2 LOPSC 4/2015', gravedad: 'Diligencia', texto: 'Anunciar motivo, hora de inicio/fin y expedir volante acreditativo.' },
+          { id: 'at-desob-leve', titulo: 'Desobediencia leve o persistencia en la conducta', normativa: 'Art. 36.6 LOPSC 4/2015', gravedad: 'Grave', texto: 'Incumplir órdenes legítimas y reiteradas de los agentes.' },
+          { id: 'at-desob-grave', titulo: 'Desobediencia o resistencia grave', normativa: 'Art. 556.1 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Oposición activa, forcejeo o negativa grave y contumaz.' },
           { id: 'at-atentado', titulo: 'Atentado a Agentes (agresión / acometimiento)', normativa: 'Art. 550 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Agredir o acometer contra agentes de la autoridad (Art. 550 CP).' },
-          { id: 'at-bodycam', titulo: 'Preservar grabación Bodycam Axon', normativa: 'Cadena de Custodia', gravedad: 'Diligencia', texto: 'Etiquetar vídeo en Evidence con número de intervención/atestado.' },
-          { id: 'at-lesiones', titulo: 'Parte facultativo de lesiones (agentes y detenido)', normativa: 'Art. 520 LECrim', gravedad: 'Diligencia', texto: 'Asistencia en Hospital Universitario de Torrejón si hubo contacto físico.' },
+          { id: 'at-bodycam', titulo: 'Grabación Bodycam Axon y expresiones literales', normativa: 'Prueba documental / ISES', gravedad: 'Diligencia', texto: 'Hacer constar las palabras literales proferidas y la activación de Bodycam Axon.' },
+          { id: 'at-lesiones', titulo: 'Parte médico de lesiones de los agentes', normativa: 'Hospital Univ. Torrejón', gravedad: 'Diligencia', texto: 'Acudir a centro médico si existe contacto físico o lesión para adjuntar parte.' },
         ],
       },
       bandas: {
@@ -431,10 +363,8 @@
         items: [
           { id: 'bj-armas', titulo: 'Porte de armas prohibidas (machete, automática)', normativa: 'Art. 563 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Aprehensión de arma prohibida en grupo juvenil violento (Art. 563 CP).' },
           { id: 'bj-objetos', titulo: 'Objetos contundentes no penales', normativa: 'Art. 36.10 LOPSC 4/2015', gravedad: 'Grave', texto: 'Acta de aprehensión de bates/objetos peligrosos.' },
-          { id: 'bj-menor', titulo: 'Menor <14 años (prohibida detención) / 14-17 (máx. 24h)', normativa: 'LORPM 5/2000', gravedad: 'Garantía Legal', texto: 'Comunicar a Fiscalía de Menores y padres/tutores.' },
-          { id: 'bj-simbologia', titulo: 'Documentar simbología, vestimenta e indumentaria', normativa: 'Plan GRUVIO / ISES 8/2022', gravedad: 'Diligencia', texto: 'Anotar pañuelos, collares, colores o gestos de pertenencia sin perfilado étnico.' },
-          { id: 'bj-sala', titulo: 'Comprobar requisitorias y alertas en Sala', normativa: 'Art. 16 LOPSC', gravedad: 'Operativo', texto: 'Verificar prohibiciones de aproximación, medidas judiciales o búsquedas en vigor.' },
-          { id: 'bj-cacheo', titulo: 'Cacheo superficial de seguridad', normativa: 'Art. 20 LOPSC 4/2015', gravedad: 'Garantía Legal', texto: 'Por agente del mismo sexo y con respeto a la dignidad e intimidad.' },
+          { id: 'bj-ident', titulo: 'Identificación indiciaria objetiva (Plan GRUVIO)', normativa: 'Art. 16 LOPSC / ISES 8/2022', gravedad: 'Diligencia', texto: 'Reseñar vestimenta, simbología o indicios objetivos sin perfilado étnico.' },
+          { id: 'bj-menor', titulo: 'Custodia y protocolo de menores (<14 / 14-17 años)', normativa: 'LORPM 5/2000', gravedad: 'Especial', texto: '<14 años inimputables; 14-17 años máx. 24h y aviso a padres/Fiscalía.' },
         ],
       },
       viogen: {
@@ -459,23 +389,20 @@
         relato: 'Intervención por sustracción de efectos (hurto o robo).',
         items: [
           { id: 'rh-leve-dom', titulo: 'Hurto leve (<400 €) con domicilio conocido', normativa: 'Art. 234.2 CP / Art. 495 LECrim', gravedad: 'DELITO LEVE (NO det.)', texto: 'Hurto <400 € con domicilio conocido (NO procede detención).' },
-          { id: 'rh-leve-sindom', titulo: 'Hurto leve (<400 €) sin domicilio ni fianza', normativa: 'Art. 495 LECrim', gravedad: 'DETENCIÓN POSIBLE', penalDetencion: true, texto: 'Excepción legal del Art. 495 LECrim.' },
           { id: 'rh-menosgrave', titulo: 'Hurto ≥400 € / Robo fuerza o violencia', normativa: 'Arts. 234.1 / 237 / 242 CP', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Sustracción ≥400 € o mediando fuerza/violencia.' },
-          { id: 'rh-multi', titulo: 'Multirreincidencia (3+ condenas previas ≤400 €)', normativa: 'Art. 234.2 párrafo 2º CP', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Comprobar antecedentes penales por delitos patrimoniales.' },
-          { id: 'rh-tique', titulo: 'Acreditar valor económico (tique / factura / PVP)', normativa: 'Diligencia', gravedad: 'Prueba', texto: 'Adjuntar justificante de valor de los efectos sustraídos.' },
-          { id: 'rh-cctv', titulo: 'Preservar cámaras CCTV y filiar testigos', normativa: 'Cadena de Custodia', gravedad: 'Diligencia', texto: 'Solicitar conservación de grabaciones al establecimiento.' },
-          { id: 'rh-devolucion', titulo: 'Acta de recuperación y entrega de efectos', normativa: 'Diligencia', gravedad: 'Trámite', texto: 'Recoger firma del perjudicado/responsable del local.' },
+          { id: 'rh-tique', titulo: 'Comprobación de valor con tique / factura', normativa: 'Diligencia probatoria', gravedad: 'Diligencia', texto: 'Acreditar el PVP exacto de los efectos sustraídos y recuperar mercancía.' },
+          { id: 'rh-cctv', titulo: 'Preservación de grabaciones CCTV y testigos', normativa: 'Diligencia probatoria', gravedad: 'Diligencia', texto: 'Filiar vigilante/dependiente y asegurar copia de cámaras.' },
         ],
       },
       molestias: {
-        id: 'molestias', numero: '11', titulo: 'Molestias en Domicilio', subtitulo: 'Art. 18.2 CE / Ord. Acústica 2025 / LOPSC',
+        id: 'molestias', numero: '11', titulo: 'Molestias en Domicilio', subtitulo: 'Ord. Acústica 2025 / Medio Amb. / LOPSC',
         relato: 'Requerimiento vecinal por molestias en domicilio particular.',
         items: [
-          { id: 'm-inviol', titulo: 'Respetar inviolabilidad del domicilio (sin entrada sin permiso)', normativa: 'Art. 18.2 CE', gravedad: 'Garantía Constitucional', texto: 'Prohibido acceder sin consentimiento expreso, flagrante delito o auto judicial.' },
           { id: 'm-musica', titulo: 'Música o fiesta nocturna (22:00–08:00h)', normativa: 'Ord. Contaminación Acústica 2025', gravedad: 'Grave / Leve', texto: 'Música o fiesta que perturba el descanso vecinal.' },
-          { id: 'm-constat', titulo: 'Constatación sensorial directa desde rellano o vía pública', normativa: 'Ord. Acústica Torrejón', gravedad: 'Diligencia', texto: 'Describir tipo de ruido, duración y alcance a vecinos.' },
-          { id: 'm-sonometro', titulo: 'Medición con sonómetro calibrado (si procede)', normativa: 'Decreto 55/2012 CM', gravedad: 'Prueba Técnica', texto: 'Anotar modelo, fecha de calibración y dBA medidos.' },
-          { id: 'm-id', titulo: 'Identificación del responsable o constancia si no abren', normativa: 'Art. 36.6 LOPSC 4/2015', gravedad: 'Administrativa', texto: 'Dejar constancia en acta/minuta para expediente.' },
+          { id: 'm-inviolabilidad', titulo: 'Garantía de inviolabilidad del domicilio', normativa: 'Art. 18.2 Constitución Española', gravedad: 'Garantía', texto: 'Prohibida la entrada forzada en domicilio particular por ruidos.' },
+          { id: 'm-sensorial', titulo: 'Constatación sensorial desde rellano/vía pública', normativa: 'STSJ Madrid 291/2024', gravedad: 'Diligencia', texto: 'Describir objetivamente tipo de ruido, hora e intensidad percibida.' },
+          { id: 'm-sonometro', titulo: 'Medición acústica con sonómetro (si disponible)', normativa: 'Ord. Acústica (40 dB día / 35 dB noche)', gravedad: 'Diligencia', texto: 'Registrar resultado dB(A) desde la vivienda del perjudicado.' },
+          { id: 'm-noabre', titulo: 'Negativa a abrir o a identificarse el responsable', normativa: 'Art. 36.6 LOPSC 4/2015', gravedad: 'Grave', texto: 'Dejar constancia de llamadas, voces en interior y negativa.' },
           { id: 'm-persiste', titulo: 'Persistencia tras requerimiento policial', normativa: 'Art. 36.6 LOPSC 4/2015', gravedad: 'Grave', texto: 'Hacer caso omiso al requerimiento de cese.' },
         ],
       },
@@ -519,8 +446,11 @@
       ordenes: loadStorage(STORAGE_KEYS.ORDENES, DEFAULT_ORDENES),
       history: loadStorage(STORAGE_KEYS.HISTORY, []),
       github: loadStorage(STORAGE_KEYS.GITHUB, { owner: '', repo: 'pl-torrejon', path: 'index.html', branch: 'main', token: '' }),
+      cloudEndpoint: loadStorage(STORAGE_KEYS.CLOUD_URL, ''),
       ghFileContent: null,
       ghFileName: '',
+      boeLastCheck: loadStorage(STORAGE_KEYS.BOE_CHECK, ''),
+      showBoeUpdateForm: false,
       showAlcCalc: false,
       alcT1: '',
       alcT2: '',
@@ -528,34 +458,18 @@
       searchOrdenanzas: '',
       searchHistory: '',
       hasUnsyncedChanges: false,
-      showBoeUpdateForm: false,
-      boeLastCheck: loadStorage(STORAGE_KEYS.BOE_CHECK, 'Sin revisar'),
       ordenAdjuntoNombre: '',
       ordenAdjuntoTipo: '',
       ordenAdjuntoDataUrl: '',
       isRecording: false,
       voiceInterim: '',
       guided: null,
-      feedbackLog: loadStorage('pl_torrejon_feedback_log_v1', []),
+      feedbackLog: loadStorage(STORAGE_KEYS.FEEDBACK, []),
     };
     if (isCarlosAdmin(state.profile.nombre, state.profile.tip)) state.profile.rol = 'admin';
     else if (!state.profile.rol) state.profile.rol = 'usuario';
 
     function markUnsynced() { state.hasUnsyncedChanges = true; }
-
-    function evalAlcoholemia() {
-      const t1 = parseFloat(String(state.alcT1).replace(',', '.'));
-      const t2 = parseFloat(String(state.alcT2).replace(',', '.'));
-      if (isNaN(t1) && isNaN(t2)) return null;
-      const tasa = !isNaN(t1) && !isNaN(t2) ? Math.min(t1, t2) : (isNaN(t1) ? t2 : t1);
-      const limite = state.alcTipo === 'general' ? 0.25 : 0.15;
-      if (tasa > 0.60) return { cls: 'bg-red-950 border-red-500 text-red-100', titulo: `DELITO PENAL (Art. 379.2 CP) — Tasa válida: ${tasa.toFixed(2)} mg/l`, desc: 'Instruir Atestado propio (Policía Local Torrejón) como Investigado No Detenido para Juicio Rápido.' };
-      if (tasa > limite) {
-        const esDoble = tasa > (limite * 2);
-        return { cls: 'bg-amber-950 border-amber-500 text-amber-100', titulo: `VÍA ADMINISTRATIVA (${esDoble ? '1.000 € / 6 puntos' : '500 € / 4 puntos'}) — Tasa: ${tasa.toFixed(2)} mg/l`, desc: `Supera límite ${state.alcTipo} (${limite.toFixed(2)} mg/l). Procede inmovilización cautelar.` };
-      }
-      return { cls: 'bg-emerald-950 border-emerald-500 text-emerald-100', titulo: `DENTRO DEL LÍMITE PERMITIDO (${tasa.toFixed(2)} mg/l)`, desc: `No supera el máximo legal para conductor ${state.alcTipo} (${limite.toFixed(2)} mg/l).` };
-    }
 
     function buildParteRapido(record) {
       if (!record) return '';
@@ -695,16 +609,35 @@
     }
 
     async function runIndependentAIAnalysis(relato, fallbackLocal) {
+      const t = String(relato || '').toLowerCase();
+      const pasos = [];
+      if (/herid|sangr|brecha|inconscient|golpe|agresi/.test(t)) pasos.push('Priorizar asistencia sanitaria (Lima 1 / SUMMA 112) y asegurar la escena.');
+      else pasos.push('Asegurar la zona, mantener distancia de seguridad y evaluar riesgos activos.');
+      if (!/dni|nie|pasaporte|identificad/.test(t)) pasos.push('Proceder a la identificación documental de todas las partes (Art. 16 LOPSC) y consulta en Sala.');
+      else pasos.push('Verificar en Sala antecedentes, requisitorias u órdenes en vigor de los implicados.');
+      if (/bar|local|discoteca|pub/.test(t)) pasos.push('Separar la actuación penal/sanitaria de la inspección administrativa LEPAR del establecimiento.');
+      pasos.push('Recoger manifestaciones literales, filiar testigos y preservar posibles evidencias (Bodycam Axon / CCTV).');
+      pasos.push('Determinar la vía final (Administrativa vs Penal / Detención) antes de confeccionar el acta o atestado.');
+
       return {
         resumenHechos: fallbackLocal.resumenHechos,
         contextoEIntencion: fallbackLocal.contextoEIntencion,
-        actuacionPropuesta: fallbackLocal.actuacionPropuesta,
+        actuacionPropuesta: `${fallbackLocal.actuacionPropuesta}\n• Plan operativo sugerido: ${pasos.join(' ')}`,
         fundamentacion: fallbackLocal.fundamentacion,
         procedeDetencionIA: fallbackLocal.procedeDetencionIA,
         alternativas: fallbackLocal.alternativas,
         ambiguedadesYFaltas: fallbackLocal.ambiguedadesYFaltas,
         fuente: 'Motor Jurídico Independiente (local)',
       };
+    }
+
+    function findMatchingOrdenes(relato) {
+      const normRelato = normalizeText(relato);
+      return (state.ordenes || []).filter((o) => {
+        if (!o.activa) return false;
+        const kws = String(o.palabrasClave || '').split(',').map((k) => normalizeText(k)).filter((k) => k.length >= 3);
+        return kws.some((k) => normRelato.includes(k));
+      });
     }
 
     function computeCrossValidation(aiRes, criteriaMatches) {
@@ -720,29 +653,40 @@
         };
       }
       const top = criteriaMatches[0];
-      const aiActionNorm = normalizeText(`${aiRes.actuacionPropuesta || ''} ${aiRes.procedeDetencionIA || ''}`);
-      const critActionNorm = normalizeText(`${top.actuacionRecomendada || ''} ${top.contenido || ''}`);
-      const aiDetencion = /detenci|procede detenc|obligatori/.test(aiActionNorm) && !/no procede detenc/.test(aiActionNorm);
-      const critDetencion = /detenci|procede detenc|obligatori/.test(critActionNorm) && !/no procede detenc/.test(critActionNorm);
-      const aiAdmin = /administrativ|acta|boletin|denuncia|ordenanza|lopsc|lepar/.test(aiActionNorm);
-      const critAdmin = /administrativ|acta|boletin|denuncia|ordenanza|lopsc|lepar/.test(critActionNorm);
+      const aiText = normalizeText(`${aiRes.actuacionPropuesta || ''} ${aiRes.fundamentacion || ''} ${aiRes.procedeDetencionIA || ''}`);
+      const critText = normalizeText(`${top.actuacionRecomendada || ''} ${top.contenido || ''}`);
+
+      const aiMixto = /individualizada|valorar|escalado|cruzada|diferenciado|173 4|si es|solo si/.test(aiText);
+      const critMixto = /valorar|segun|si es|en funcion|diferencia|vs|alternativa/.test(critText);
+      const aiDetencion = /procede detencion|detencion obligatoria|art 550|art 556|art 153|art 147|art 368|art 563|art 237|art 242/.test(aiText) && !/no procede detencion/.test(aiText);
+      const critDetencion = /detencion obligatoria|procede detencion|art 550|art 556|art 153|art 368|art 563|art 237|art 242/.test(critText);
+      const aiAdmin = /administrativ|acta|boletin|denuncia|ordenanza|lopsc|lepar|37 4|36 6|36 10|36 16/.test(aiText);
+      const critAdmin = /administrativ|acta|boletin|denuncia|ordenanza|lopsc|lepar|37 4|36 6|36 10|36 16/.test(critText);
+
+      // Extraer referencias numéricas clave (artículos) para comparar precisión real
+      const extractArts = (tx) => Array.from(new Set((tx.match(/\b(153|147|148|171|172|173|234|237|242|368|550|556|563|468|340|384|490|492|495|36 6|36 10|36 16|37 4|16 2)\b/g) || [])));
+      const sharedArts = extractArts(aiText).filter((a) => extractArts(critText).includes(a));
 
       let estado = 'parcial';
       let etiqueta = 'Concordancia parcial';
       let colorCls = 'bg-amber-950/60 border-amber-500/70 text-amber-100';
       let badgeCls = 'bg-amber-500 text-slate-950';
-      let explicacion = `Ambos análisis abordan el supuesto relacionado con "${top.titulo}", pero presentan matices procedimentales.`;
+      let explicacion = `Ambos análisis abordan el supuesto relacionado con "${top.titulo}"${sharedArts.length ? ` (artículos compartidos: ${sharedArts.join(', ')})` : ''}, pero presentan matices procedimentales.`;
       let advertencias = 'Revise las diferencias entre la recomendación general y el criterio registrado.';
 
-      if (aiDetencion && critDetencion) {
+      if (aiDetencion && critDetencion && (!aiMixto || sharedArts.length > 0)) {
         estado = 'alta'; etiqueta = 'Concordancia alta'; colorCls = 'bg-emerald-950/65 border-emerald-500/70 text-emerald-100'; badgeCls = 'bg-emerald-500 text-slate-950';
-        explicacion = `Tanto el análisis independiente como el criterio "${top.titulo}" coinciden en la vía penal / detención.`;
+        explicacion = `Tanto el análisis independiente como el criterio "${top.titulo}" coinciden en la vía penal / detención${sharedArts.length ? ` (arts. ${sharedArts.join(', ')})` : ''}.`;
         advertencias = 'La coincidencia refuerza el respaldo, pero no sustituye la comprobación in situ de los requisitos legales.';
       } else if (!aiDetencion && !critDetencion && aiAdmin && critAdmin) {
         estado = 'alta'; etiqueta = 'Concordancia alta'; colorCls = 'bg-emerald-950/65 border-emerald-500/70 text-emerald-100'; badgeCls = 'bg-emerald-500 text-slate-950';
-        explicacion = `Ambos análisis coinciden en tramitar la intervención por vía administrativa conforme a "${top.titulo}".`;
+        explicacion = `Ambos análisis coinciden en tramitar la intervención por vía administrativa conforme a "${top.titulo}"${sharedArts.length ? ` (arts. ${sharedArts.join(', ')})` : ''}.`;
         advertencias = 'Verifique los hechos constatados directamente antes de emitir el acta.';
-      } else if (aiDetencion !== critDetencion) {
+      } else if ((aiMixto || critMixto) && sharedArts.length > 0) {
+        estado = 'parcial'; etiqueta = 'Concordancia parcial (caso mixto)'; colorCls = 'bg-amber-950/60 border-amber-500/70 text-amber-100'; badgeCls = 'bg-amber-500 text-slate-950';
+        explicacion = `Ambos análisis coinciden en el núcleo normativo (${sharedArts.join(', ')}) pero contemplan una doble vía o escalado según los hechos comprobados.`;
+        advertencias = 'Use la intervención guiada para confirmar si prevalece la vía penal/detención o la administrativa.';
+      } else if (aiDetencion !== critDetencion && sharedArts.length === 0) {
         estado = 'discrepancia'; etiqueta = 'Discrepancia'; colorCls = 'bg-red-950/65 border-red-500/70 text-red-100'; badgeCls = 'bg-red-600 text-white';
         explicacion = `Contradicción: el análisis general ${aiDetencion ? 'apunta a detención' : 'no indica detención'} mientras que "${top.titulo}" ${critDetencion ? 'contempla detención' : 'prioriza otra vía'}.`;
         advertencias = 'Revise manualmente la gravedad de los hechos y los requisitos objetivos antes de detener.';
@@ -781,23 +725,73 @@
       };
     }
 
-    function submitSupervisedFeedback(calificacion) {
-      if (!state.currentAnalysis) return;
-      const motivoEl = document.getElementById('feedback-motivo-input');
-      const motivo = motivoEl ? motivoEl.value.trim() : '';
-      const entry = {
-        id: `fb-${Date.now()}`,
-        fecha: new Date().toLocaleString('es-ES'),
-        intervencionId: state.currentAnalysis.id,
-        titulo: state.currentAnalysis.analisis.tituloCorto,
-        calificacion,
-        motivo: motivo || 'Sin observaciones adicionales.',
+    async function saveBackupToCloud() {
+      const tipKey = String(state.profile.tip || 'default').replace(/[^0-9a-zA-Z]/g, '');
+      const payload = {
+        updatedAt: new Date().toISOString(),
+        profile: state.profile,
+        savedProfiles: state.savedProfiles,
+        skills: state.skills,
+        ordenes: state.ordenes,
+        history: state.history,
+        feedbackLog: state.feedbackLog,
+        boeLastCheck: state.boeLastCheck,
       };
-      state.feedbackLog.unshift(entry);
-      saveStorage('pl_torrejon_feedback_log_v1', state.feedbackLog);
-      state.currentAnalysis.feedbackGuardado = entry;
-      showBanner(`Evaluación supervisada registrada: "${calificacion}".`, 'success');
-      if (motivoEl) motivoEl.value = '';
+      // Copia local de respaldo siempre garantizada
+      saveStorage(`${STORAGE_KEYS.CLOUD_PREFIX}${tipKey}`, payload);
+      state.hasUnsyncedChanges = false;
+
+      const endpoint = String(state.cloudEndpoint || '').trim().replace(/\/+$/, '');
+      if (!endpoint) {
+        showBanner(`Copia guardada en este navegador (TIP ${state.profile.tip}). Configura una URL de Nube para sincronizar entre dispositivos.`, 'warning');
+        renderApp();
+        return;
+      }
+
+      try {
+        const res = await fetch(`${endpoint}/pl_torrejon_${encodeURIComponent(tipKey)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        showBanner(`☁️ Copia sincronizada en la Nube remota (TIP ${state.profile.tip}) para todos tus dispositivos.`, 'success');
+      } catch (err) {
+        showBanner(`Guardado en local; no se pudo sincronizar con la Nube remota (${err.message}).`, 'warning');
+      }
+      renderApp();
+    }
+
+    async function loadBackupFromCloud() {
+      const tipKey = String(state.profile.tip || 'default').replace(/[^0-9a-zA-Z]/g, '');
+      const endpoint = String(state.cloudEndpoint || '').trim().replace(/\/+$/, '');
+      let payload = null;
+
+      if (endpoint) {
+        try {
+          const res = await fetch(`${endpoint}/pl_torrejon_${encodeURIComponent(tipKey)}.json`, { method: 'GET' });
+          if (res.ok) {
+            const remoteData = await res.json();
+            if (remoteData && typeof remoteData === 'object') payload = remoteData;
+          }
+        } catch (err) {
+          showBanner(`No se pudo conectar con la Nube remota (${err.message}). Cargando respaldo local...`, 'warning');
+        }
+      }
+
+      if (!payload) payload = loadStorage(`${STORAGE_KEYS.CLOUD_PREFIX}${tipKey}`, null);
+      if (!payload) {
+        showBanner(`No hay ninguna copia en la Nube para el TIP ${state.profile.tip}.`, 'warning');
+        return;
+      }
+      if (payload.profile) { state.profile = { ...DEFAULT_PROFILE, ...payload.profile }; saveStorage(STORAGE_KEYS.PROFILE, state.profile); }
+      if (Array.isArray(payload.savedProfiles)) { state.savedProfiles = payload.savedProfiles; saveStorage(STORAGE_KEYS.PROFILES_LIST, state.savedProfiles); }
+      if (Array.isArray(payload.skills)) { state.skills = payload.skills; saveStorage(STORAGE_KEYS.SKILLS, state.skills); }
+      if (Array.isArray(payload.ordenes)) { state.ordenes = payload.ordenes; saveStorage(STORAGE_KEYS.ORDENES, state.ordenes); }
+      if (Array.isArray(payload.history)) { state.history = payload.history; saveStorage(STORAGE_KEYS.HISTORY, state.history); }
+      if (Array.isArray(payload.feedbackLog)) { state.feedbackLog = payload.feedbackLog; saveStorage(STORAGE_KEYS.FEEDBACK, state.feedbackLog); }
+      if (payload.boeLastCheck) { state.boeLastCheck = payload.boeLastCheck; saveStorage(STORAGE_KEYS.BOE_CHECK, state.boeLastCheck); }
+      showBanner(`☁️ Datos cargados desde tu Nube (${endpoint ? 'remota' : 'local'}) para TIP ${state.profile.tip}.`, 'success');
       renderApp();
     }
 
@@ -818,10 +812,32 @@
         );
       } else if (/atentado|desobediencia|resistencia|falta de respeto|37\.4|36\.6|550|556/.test(hay)) {
         pool.push(
-          { id: 'at-ident', finalidad: 'actuacion', texto: '¿El conductor se ha identificado correctamente (DNI/permiso) o se ha negado?', relevancia: 'Si se niega a identificarse, escala de falta de respeto (Art. 37.4 LOPSC) a desobediencia/negativa grave (Art. 36.6 LOPSC) y permite traslado máx. 6h (Art. 16.2 LOPSC).', tipo: 'multichoice', opciones: ['Sí, se identificó correctamente', 'Se negó / dio datos falsos (Art. 36.6 LOPSC)', 'Pendiente de comprobar'] },
-          { id: 'at-acata', finalidad: 'actuacion', texto: '¿Acató las órdenes de los agentes (cesar insultos, esperar, bajar del vehículo) o desobedeció reiteradamente?', relevancia: 'Permite valorar Art. 36.6 LOPSC (infracción grave) frente a Art. 556.1 CP (delito de desobediencia/resistencia grave).', tipo: 'multichoice', opciones: ['Sí, se calmó / acató', 'Desobediencia leve/reiterada (Art. 36.6 LOPSC)', 'Desobediencia o resistencia grave (Art. 556.1 CP)'] },
+          { id: 'at-ident', finalidad: 'actuacion', texto: '¿El conductor/implicado se ha identificado correctamente (DNI/permiso) o se ha negado?', relevancia: 'Si se niega, escala de Art. 37.4 LOPSC a Art. 36.6 LOPSC (traslado máx. 6h Art. 16.2 LOPSC).', tipo: 'multichoice', opciones: ['Sí, se identificó correctamente', 'Se negó / dio datos falsos (Art. 36.6 LOPSC)', 'Pendiente de comprobar'] },
+          { id: 'at-acata', finalidad: 'actuacion', texto: '¿Acató las órdenes de los agentes o desobedeció reiteradamente?', relevancia: 'Distingue Art. 36.6 LOPSC (sanción administrativa) de Art. 556.1 CP (delito / detención).', tipo: 'multichoice', opciones: ['Sí, se calmó / acató', 'Desobediencia leve/reiterada (Art. 36.6 LOPSC)', 'Desobediencia o resistencia grave (Art. 556.1 CP)'] },
           { id: 'at-agresion', finalidad: 'actuacion', texto: '¿Ha habido amenazas graves, intento de agresión, acometimiento o contacto físico hacia los agentes?', relevancia: 'Si es SÍ, concurre delito de atentado (Art. 550 CP) con detención obligatoria.', tipo: 'yesno', opciones: [] },
-          { id: 'at-bodycam', finalidad: 'documentacion', texto: '¿Se han recogido las expresiones literales y/o grabado la escena con Bodycam Axon?', relevancia: 'Refuerza la carga probatoria para el acta del Art. 37.4 / 36.6 LOPSC o atestado.', tipo: 'yesno', opciones: [] },
+          { id: 'at-bodycam', finalidad: 'documentacion', texto: '¿Se han recogido las expresiones literales y/o grabado la escena con Bodycam Axon?', relevancia: 'Refuerza la carga probatoria para el acta o atestado.', tipo: 'yesno', opciones: [] },
+        );
+      } else if (/droga|estupefaciente|ises 7\/2025/.test(hay)) {
+        pool.push(
+          { id: 'dr-trafico', finalidad: 'actuacion', texto: '¿Existen indicios de tráfico (dosis fraccionadas, báscula, dinero pequeño, venta observada)?', relevancia: 'Si es SÍ, tiende a Vía Penal / Detención (Art. 368 CP). Si es NO, Sanción Administrativa (Art. 36.16 LOPSC).', tipo: 'yesno', opciones: [] },
+          { id: 'dr-vehiculo', finalidad: 'actuacion', texto: '¿Se hallaba en vehículo particular estacionado sin proyección pública?', relevancia: 'Si es SÍ y cumple los 4 requisitos ISES 7/2025, excluye sanción administrativa.', tipo: 'yesno', opciones: [] },
+        );
+      } else if (/arma|ises 9\/2025|563/.test(hay)) {
+        pool.push(
+          { id: 'ar-prohibida', finalidad: 'actuacion', texto: '¿Se trata de arma prohibida penalmente (automática, puñal, machete) con peligro concreto?', relevancia: 'Si es SÍ, tiende a Detención (Art. 563 CP). Si es NO, Sanción Administrativa (Art. 36.10 LOPSC).', tipo: 'yesno', opciones: [] },
+        );
+      } else if (/hurto|robo|sustraccion/.test(hay)) {
+        pool.push(
+          { id: 'hr-medio', finalidad: 'actuacion', texto: '¿Ha existido fuerza en las cosas o violencia/intimidación sobre personas?', relevancia: 'Si es SÍ, es Robo (detención obligatoria con independencia de la cuantía).', tipo: 'yesno', opciones: [] },
+          { id: 'hr-cuantia', finalidad: 'actuacion', texto: '¿El valor económico supera los 400 € o existe multirreincidencia?', relevancia: 'Distingue delito menos grave (detención) de delito leve (Art. 234.2 CP / no detención si domicilio conocido).', tipo: 'yesno', opciones: [] },
+        );
+      } else if (/ocupacion|allanamiento|usurpacion|morada/.test(hay)) {
+        pool.push(
+          { id: 'oc-morada', finalidad: 'actuacion', texto: '¿El inmueble constituye morada legal (1ª o 2ª vivienda) o hubo violencia/daños recientes?', relevancia: 'Si es SÍ, tiende a Allanamiento de Morada (Art. 202 CP / Detención). Si es NO, Usurpación (Art. 245 CP).', tipo: 'yesno', opciones: [] },
+        );
+      } else if (/vmp|patinete/.test(hay)) {
+        pool.push(
+          { id: 'vmp-trucado', finalidad: 'actuacion', texto: '¿El VMP está manipulado y supera 25 km/h o 1.000 W (sin permiso AM)?', relevancia: 'Si es SÍ, posible reclasificación penal (Art. 384.2 CP). Si es NO, sanción administrativa.', tipo: 'yesno', opciones: [] },
         );
       } else {
         pool.push(
@@ -852,19 +868,40 @@
       let sigueAplicable = true;
       let motivoNoAplicable = '';
       let estadoEncuadre = 'En comprobación';
+      let tendencia = 'En evaluación (faltan datos clave)';
+      let tendenciaCls = 'bg-slate-800 border-slate-600 text-slate-200';
+      let scorePenal = 0;
+      let scoreAdmin = 0;
+
       answered.forEach((r) => {
         if (r.estado === 'desconocida' || r.estado === 'pendiente') { reqNoCumplidos.push(`Pendiente: ${r.preguntaTexto}`); return; }
         if (r.estado === 'no_procede') return;
+        const nv = normalizeText(r.valor);
         reqCumplidos.push(`${r.preguntaId}: ${r.valor}`);
-        if (r.preguntaId === 'vg-vinculo' && /no existe vinculo/.test(normalizeText(r.valor))) {
+        if (r.preguntaId === 'vg-vinculo' && /no existe vinculo/.test(nv)) {
           sigueAplicable = false;
           motivoNoAplicable = 'No existe vínculo de pareja ni convivencia familiar: valorar delito común.';
         }
+        if ((r.preguntaId === 'at-agresion' || r.preguntaId === 'dr-trafico' || r.preguntaId === 'ar-prohibida' || r.preguntaId === 'hr-medio' || r.preguntaId === 'hr-cuantia' || r.preguntaId === 'oc-morada' || r.preguntaId === 'vmp-trucado') && nv === 'si') scorePenal += 2;
+        if (r.preguntaId === 'at-acata' && /556/.test(nv)) scorePenal += 2;
+        if (r.preguntaId === 'vg-vinculo' && /pareja|domestico/.test(nv)) scorePenal += 2;
+        if ((r.preguntaId === 'at-agresion' || r.preguntaId === 'dr-trafico' || r.preguntaId === 'ar-prohibida' || r.preguntaId === 'hr-medio' || r.preguntaId === 'vmp-trucado') && nv === 'no') scoreAdmin += 1;
+        if (r.preguntaId === 'at-ident' && /36\.6/.test(nv)) scoreAdmin += 1;
+        if (r.preguntaId === 'at-acata' && /36\.6|calmo/.test(nv)) scoreAdmin += 1;
       });
+
+      if (scorePenal >= 2) {
+        tendencia = 'TENDENCIA: VÍA PENAL / DETENCIÓN (Art. 492 LECrim)';
+        tendenciaCls = 'bg-red-950/80 border-red-500 text-red-100';
+      } else if (scoreAdmin >= 1 && scorePenal === 0) {
+        tendencia = 'TENDENCIA: SANCIÓN ADMINISTRATIVA (Acta / Boletín)';
+        tendenciaCls = 'bg-emerald-950/80 border-emerald-500 text-emerald-100';
+      }
+
       const pendientesCount = Math.max(0, g.preguntasPool.length - answered.length);
       if (!sigueAplicable) estadoEncuadre = '⚠️ Criterio NO aplicable — Revisar alternativa';
       else if (pendientesCount === 0) estadoEncuadre = 'Encuadre validado — Listo para propuesta y documentación';
-      g.seguimiento = { hechosConocidos: [...g.hechosIniciales], requisitosComprobados: reqCumplidos, requisitosNoCumplidos: reqNoCumplidos, sigueAplicable, motivoNoAplicable, estadoEncuadre, pendientesCount, auditoria: buildGuidedAudit(g) };
+      g.seguimiento = { hechosConocidos: [...g.hechosIniciales], requisitosComprobados: reqCumplidos, requisitosNoCumplidos: reqNoCumplidos, sigueAplicable, motivoNoAplicable, estadoEncuadre, tendencia, tendenciaCls, pendientesCount, auditoria: buildGuidedAudit(g) };
     }
 
     function startGuidedIntervention(criterioId) {
@@ -913,12 +950,6 @@
       renderApp();
     }
 
-    function editGuidedAnswer(idx) {
-      const g = state.guided; if (!g || !g.respuestas[idx]) return;
-      const qIdx = g.preguntasPool.findIndex((q) => q.id === g.respuestas[idx].preguntaId);
-      g.editandoIdx = idx; g.indiceActual = qIdx >= 0 ? qIdx : idx; g.fase = 'preguntas'; renderApp();
-    }
-
     function finishGuidedQuestionsNow() {
       const g = state.guided; if (!g) return;
       evaluateGuidedContinuously(g); g.propuestaFinal = buildGuidedProposal(g); g.fase = 'resumen'; renderApp();
@@ -940,7 +971,7 @@
       const fecha = new Date().toLocaleDateString('es-ES');
       const hora = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
       const confirmados = g.respuestas.filter((r) => r.estado === 'respondida').map((r) => `- ${r.preguntaTexto} → ${r.valor}`).join('\n') || '- [Sin respuestas adicionales]';
-      g.docGenerado = `${tipo.toUpperCase()} (BORRADOR)\nPOLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: ${p.unidad} | INDICATIVO: ${p.indicativo}\nAGENTES: TIP ${p.tip} (${p.nombre}) / TIP ${p.compañeroTip}\nFECHA: ${fecha} | HORA: ${hora}\n\nHECHOS INICIALES:\n"${g.relatoOriginal}"\n\nCRITERIO: ${g.criterio.titulo}\nENCUADRE: ${g.seguimiento.estadoEncuadre}\n\nDATOS COMPROBADOS:\n${confirmados}\n\nACTUACIÓN RECOMENDADA:\n${g.propuestaFinal?.actuacionRecomendada || extractRecommendedActionFromCriterion(g.criterio)}`;
+      g.docGenerado = `${tipo.toUpperCase()} (BORRADOR)\nPOLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: ${p.unidad} | INDICATIVO: ${p.indicativo}\nAGENTES: TIP ${p.tip} (${p.nombre}) / TIP ${p.compañeroTip}\nFECHA: ${fecha} | HORA: ${hora}\n\nHECHOS INICIALES:\n"${g.relatoOriginal}"\n\nCRITERIO: ${g.criterio.titulo}\nENCUADRE: ${g.seguimiento.estadoEncuadre}\n${g.seguimiento.tendencia}\n\nDATOS COMPROBADOS:\n${confirmados}\n\nACTUACIÓN RECOMENDADA:\n${g.propuestaFinal?.actuacionRecomendada || extractRecommendedActionFromCriterion(g.criterio)}`;
       g.fase = 'documentacion'; renderApp();
     }
 
@@ -950,7 +981,7 @@
         id: `gui-${Date.now()}`,
         fecha: new Date().toLocaleString('es-ES'),
         relato: g.relatoOriginal,
-        analisis: { tituloCorto: `[GUIADA] ${g.criterio.titulo}`, detencion: { estado: g.seguimiento.estadoEncuadre, nivel: 'no_detencion', fundamentoLegal: g.criterio.categoria }, documentos: { minuta: g.docGenerado || g.relatoOriginal, comparecencia: '', denuncia: '' } },
+        analisis: { tituloCorto: `[GUIADA] ${g.criterio.titulo}`, detencion: { estado: g.seguimiento.tendencia, nivel: 'no_detencion', fundamentoLegal: g.criterio.categoria }, documentos: { minuta: g.docGenerado || g.relatoOriginal, comparecencia: '', denuncia: '' } },
       });
       saveStorage(STORAGE_KEYS.HISTORY, state.history);
       showBanner('Intervención guiada guardada en el Historial.', 'success');
@@ -975,6 +1006,7 @@
           </div>
         </div>
         ${g.mostrarCriterioOriginal ? `<div class="p-3 rounded-xl bg-slate-900 border border-slate-700 text-[11px] text-slate-300 whitespace-pre-line max-h-48 overflow-y-auto">${esc(g.criterio.contenido)}</div>` : ''}
+        <div class="p-2.5 rounded-xl border text-xs font-extrabold text-center ${s.tendenciaCls}">${esc(s.tendencia)}</div>
         ${!s.sigueAplicable ? `<div class="p-3 rounded-xl bg-red-950 border border-red-500 text-xs text-red-100"><strong>⚠️ Advertencia:</strong> ${esc(s.motivoNoAplicable)}</div>` : ''}
         ${g.fase === 'preguntas' && q ? `
           <div class="p-4 rounded-xl bg-slate-900 border border-blue-500/40 space-y-3">
@@ -1076,22 +1108,16 @@
       } else if (groupId === 'lesiones') {
         const esGrave = /brecha|sangr|cabeza|abundant|botellaz|arma|objeto|inconsciente|fractura|puntos/.test(t);
         const enLocal = /bar|copas|discoteca|pub/.test(t);
-        tituloCorto = esGrave
-          ? 'Posible Delito de Lesiones (Art. 147.1 / 148 CP) con Herido Sangrante'
-          : 'Pelea / Posible Delito de Lesiones (Art. 147 CP)';
+        tituloCorto = esGrave ? 'Posible Delito de Lesiones (Art. 147.1 / 148 CP) con Herido Sangrante' : 'Pelea / Posible Delito de Lesiones (Art. 147 CP)';
         encuadre = {
           tipo: esGrave ? 'ILÍCITO PENAL — DELITO DE LESIONES (URGENCIA SANITARIA)' : 'POSIBLE ILÍCITO PENAL — LESIONES / RIÑA',
-          normativa: esGrave
-            ? 'Art. 147.1 CP (lesiones que requieren tratamiento médico/quirúrgico, p. ej. sutura por brecha) • Art. 148.1 CP (si hubo arma/objeto peligroso) • Art. 154 CP (si riña tumultuaria)'
-            : 'Art. 147.1 / 147.2 CP (lesiones menos graves o leves) • Art. 154 CP (riña tumultuaria)',
-          resumen: `${esGrave ? 'Prioridad absoluta: asistencia sanitaria urgente (Lima 1 / SUMMA 112 / UVI Móvil) para contener hemorragia y traslado al Hospital Universitario de Torrejón para parte facultativo de lesiones.' : 'Valorar lesiones, solicitar asistencia sanitaria si procede e identificar a todas las partes.'}${enLocal ? ' El hecho de ocurrir en un establecimiento de ocio (discoteca/bar) es secundario frente al delito de lesiones; solo inspeccionar el local después si existen infracciones LEPAR.' : ''}`,
+          normativa: esGrave ? 'Art. 147.1 CP • Art. 148.1 CP (si arma/objeto) • Art. 154 CP (riña tumultuaria)' : 'Art. 147.1 / 147.2 CP • Art. 154 CP',
+          resumen: `${esGrave ? 'Prioridad absoluta: asistencia sanitaria urgente (Lima 1 / SUMMA 112 / UVI Móvil) para contener hemorragia y traslado al Hospital Universitario de Torrejón.' : 'Valorar lesiones, solicitar asistencia sanitaria si procede e identificar a todas las partes.'}${enLocal ? ' Separar el delito de lesiones de la inspección administrativa LEPAR.' : ''}`,
         };
         detencion = {
           estado: esGrave ? 'PROCEDE DETENCIÓN (SI AUTOR IDENTIFICADO / LOCALIZADO)' : 'VALORAR DETENCIÓN SEGÚN LESIONES Y DOMICILIO',
           nivel: esGrave ? 'detencion' : 'no_detencion',
-          fundamentoLegal: esGrave
-            ? 'Art. 492 LECrim: si las lesiones requieren tratamiento médico o quirúrgico (puntos de sutura por brecha en cabeza), se trata de delito menos grave del Art. 147.1 CP (detención del presunto autor). Si el autor ha huido, difundir descripción por Sala.'
-            : 'Art. 492 / 495 LECrim: confirmar si las lesiones requieren asistencia o tratamiento médico.',
+          fundamentoLegal: esGrave ? 'Art. 492 LECrim: si las lesiones requieren tratamiento médico/quirúrgico (Art. 147.1 CP), procede detención.' : 'Art. 492 / 495 LECrim: confirmar si las lesiones requieren asistencia o tratamiento médico.',
         };
       } else if (groupId === 'bares') {
         tituloCorto = 'Inspección Establecimiento / Ocio Nocturno (LEPAR 17/1997)';
@@ -1100,29 +1126,271 @@
           normativa: 'LEPAR 17/1997 • Decreto 184/1998 • Orden 42/2017 • Ord. Terrazas 27/08/2025',
           resumen: 'Verificar licencia/epígrafe, aforo, salidas de emergencia, horarios, seguro RC, cartel identificativo y presencia de menores.',
         };
-      } else if (groupId === 'viogen') {
-        tituloCorto = 'Violencia de Género / Doméstica (Protocolo Cero / VioGén-2)';
+      } else if (groupId === 'drogas') {
+        const hayTrafico = /dosis|b[aá]scula|dinero|venta|trapiche|tr[aá]fico|bolsita|papelilla|tercer/.test(t);
+        tituloCorto = hayTrafico ? 'Presunto Tráfico de Drogas (Art. 368 CP)' : 'Tenencia / Consumo de Sustancias Estupefacientes (Art. 36.16 LOPSC)';
         encuadre = {
-          tipo: 'ILÍCITO PENAL — VIOLENCIA DE GÉNERO / DOMÉSTICA',
-          normativa: 'Art. 153.1 / 153.2 CP • LO 1/2004 • ISES 5/2021 (Protocolo Cero) • Art. 468.2 CP (si quebrantamiento)',
-          resumen: 'Separar y proteger a la víctima, activar actuación de oficio aunque no denuncie, comprobar lesiones y órdenes de alejamiento en vigor, y realizar valoración VPR en VioGén-2.',
+          tipo: hayTrafico ? 'ILÍCITO PENAL — DELITO CONTRA LA SALUD PÚBLICA' : 'INFRACCIÓN ADMINISTRATIVA (LOPSC 4/2015)',
+          normativa: hayTrafico ? 'Art. 368 Código Penal (detención y diligencias)' : 'Art. 36.16 LOPSC 4/2015 (grave) • Valorar exclusión ISES 7/2025 si vehículo estacionado sin proyección pública',
+          resumen: hayTrafico
+            ? 'Asegurar e intervenir sustancia, báscula y dinero fraccionado; preservar cadena de custodia y proceder a detención.'
+            : 'Emitir acta de aprehensión/denuncia (Delegación del Gobierno), pesar/fotografiar sustancia y comprobar si es menor de edad.',
         };
         detencion = {
-          estado: 'DETENCIÓN OBLIGATORIA (VIOLENCIA DE GÉNERO / DOMÉSTICA)',
-          nivel: 'detencion',
-          fundamentoLegal: 'Art. 492 LECrim: obligación de detener al presunto agresor por delito de violencia de género/doméstica (Arts. 153.1 / 153.2 / 468.2 CP).',
+          estado: hayTrafico ? 'PROCEDE DETENCIÓN (ART. 368 CP)' : 'NO PROCEDE DETENCIÓN (VÍA ADMINISTRATIVA LOPSC)',
+          nivel: hayTrafico ? 'detencion' : 'no_detencion',
+          fundamentoLegal: hayTrafico
+            ? 'Art. 492 LECrim: obligación de detener ante indicios claros de tráfico de drogas (Art. 368 CP).'
+            : 'Tenencia/consumo para autoconsumo en vía pública: infracción administrativa grave (Art. 36.16 LOPSC).',
         };
+      } else if (groupId === 'armas') {
+        const esProhibida = /autom[aá]tica|mariposa|pu[ñn]al|machete|prohibid|punal/.test(t);
+        tituloCorto = esProhibida ? 'Tenencia de Arma Prohibida (Art. 563 CP)' : 'Porte de Arma Blanca / Objeto Contundente (Art. 36.10 LOPSC)';
+        encuadre = {
+          tipo: esProhibida ? 'ILÍCITO PENAL — ARMA PROHIBIDA (ISES 9/2025)' : 'INFRACCIÓN ADMINISTRATIVA (LOPSC 4/2015)',
+          normativa: esProhibida ? 'Art. 563 Código Penal • Art. 4 RD 137/1993 • ISES 9/2025' : 'Art. 36.10 LOPSC 4/2015 (grave) • ISES 9/2025',
+          resumen: 'Intervenir arma con medidas de seguridad, fotografiar, reflejar dimensiones exactas de hoja y mantener cadena de custodia.',
+        };
+        detencion = {
+          estado: esProhibida ? 'VALORAR DETENCIÓN (ART. 563 CP SI PELIGRO CONCRETO)' : 'NO PROCEDE DETENCIÓN (ACTA DE APREHENSIÓN LOPSC)',
+          nivel: esProhibida ? 'detencion' : 'no_detencion',
+          fundamentoLegal: esProhibida
+            ? 'Art. 563 CP / Art. 492 LECrim: valorar detención si se trata de arma prohibida reglamentariamente con potencial peligro concreto.'
+            : 'Art. 36.10 LOPSC: incautación cautelar y acta de denuncia administrativa.',
+        };
+      } else if (groupId === 'ppp') {
+        tituloCorto = 'Control / Infracción de Perro Potencialmente Peligroso (PPP)';
+        encuadre = {
+          tipo: 'INFRACCIÓN ADMINISTRATIVA (LEY 50/1999 Y RD 287/2002)',
+          normativa: 'Ley 50/1999 • RD 287/2002 • Ord. Municipal Animales Domésticos',
+          resumen: 'Verificar bozal homologado, correa no extensible <2 m, licencia municipal PPP, seguro RC ≥120.000 €, 1 PPP por persona y microchip.',
+        };
+      } else if (groupId === 'animales') {
+        const esMaltrato = /maltrato|golpe|lesion|muerte|abandono grave/.test(t);
+        const esMordedura = /mordedura|mordido|muerde/.test(t);
+        tituloCorto = esMaltrato ? 'Posible Delito de Maltrato Animal (Art. 340 bis CP)' : (esMordedura ? 'Mordedura Animal — Protocolo Antirrábico CAM' : 'Incidencia con Animal Doméstico / de Compañía');
+        encuadre = {
+          tipo: esMaltrato ? 'ILÍCITO PENAL — MALTRATO ANIMAL' : 'ACTUACIÓN ADMINISTRATIVA / SANITARIA CAM',
+          normativa: esMaltrato ? 'Art. 340 bis Código Penal • LO 3/2023' : 'Ley 7/2023 • Ley 4/2016 CAM • Protocolo Antirrábico (14 días obs.)',
+          resumen: esMordedura
+            ? 'Identificar titular, leer microchip, activar observación veterinaria obligatoria de 14 días naturales (prohibido vacunar o eutanasiar) y emitir parte sanitario.'
+            : 'Comprobar microchip, titularidad y estado del animal. Si hay maltrato grave o abandono con riesgo vital, instruir diligencias penales.',
+        };
+        detencion = {
+          estado: esMaltrato ? 'VALORAR DETENCIÓN (ART. 340 BIS CP)' : 'NO PROCEDE DETENCIÓN',
+          nivel: esMaltrato ? 'detencion' : 'no_detencion',
+          fundamentoLegal: esMaltrato ? 'Art. 340 bis CP: lesiones graves o muerte a animal doméstico.' : 'Actuación administrativa/sanitaria conforme a la normativa de protección animal.',
+        };
+      } else if (groupId === 'vmp') {
+        const trucado = /trucad|manipul|25 km|1000|1\.000|ciclomotor/.test(t);
+        tituloCorto = trucado ? 'VMP Manipulado / Posible Reclasificación Ciclomotor (Art. 384.2 CP)' : 'Infracción VMP / Patinete Eléctrico (Ord. Torrejón / Guía 2026)';
+        encuadre = {
+          tipo: trucado ? 'POSIBLE ILÍCITO PENAL / MUY GRAVE VMP' : 'INFRACCIÓN ADMINISTRATIVA DE TRÁFICO / VMP',
+          normativa: trucado ? 'VEH 22 B-2-5D (500€ + inmovilización) • Valorar Art. 384.2 CP si carece permiso AM' : 'Ord. Fluidez Tráfico BOCM 28/11/2024 • Guía VMP 2026 (SDA 15A / RGCIR 121.5.5.B)',
+          resumen: 'Comprobar casco homologado, pasajero, acera, certificado de circulación, seguro RC, velocidad/potencia y si es menor de 18 años (responsabilidad solidaria padres).',
+        };
+        detencion = {
+          estado: trucado ? 'VALORAR DILIGENCIAS PENALES (ART. 384.2 CP) / INMOVILIZACIÓN' : 'NO PROCEDE DETENCIÓN (BOLETÍN DE DENUNCIA)',
+          nivel: 'no_detencion',
+          fundamentoLegal: trucado ? 'Si se acredita reclasificación a L1e-B sin permiso AM, instruir diligencias como investigado no detenido.' : 'Infracción administrativa de tráfico.',
+        };
+      } else if (groupId === 'bandas') {
+        const hayArmas = /arma|machete|navaja|cuchillo|pu[ñn]al/.test(t);
+        tituloCorto = 'Identificación Grupo / Banda Juvenil Violenta (Plan GRUVIO)';
+        encuadre = {
+          tipo: hayArmas ? 'ILÍCITO PENAL / SEGURIDAD CIUDADANA (GRUVIO)' : 'PREVENCIÓN / SEGURIDAD CIUDADANA (ISES 8/2022)',
+          normativa: hayArmas ? 'Art. 563 CP (arma prohibida) • Art. 36.10 LOPSC • LORPM 5/2000' : 'Art. 16 LOPSC • ISES 8/2022 (Plan GRUVIO) • LORPM 5/2000',
+          resumen: 'Identificación basada en indicios objetivos (no perfiles étnicos). Si hay menores: <14 años inimputables; 14-17 años máx. 24h custodia y aviso a padres/Fiscalía.',
+        };
+        detencion = {
+          estado: hayArmas ? 'PROCEDE DETENCIÓN SI ARMA PROHIBIDA (ART. 563 CP)' : 'NO PROCEDE DETENCIÓN (IDENTIFICACIÓN Y RESEÑA)',
+          nivel: hayArmas ? 'detencion' : 'no_detencion',
+          fundamentoLegal: hayArmas ? 'Art. 492 LECrim: detención por tenencia de arma prohibida.' : 'Identificación preventiva conforme al Art. 16 LOPSC.',
+        };
+      } else if (groupId === 'robos') {
+        const esRobo = /robo|fuerza|fractura|violencia|intimidaci|amenaz|navaja/.test(t);
+        const mas400 = /400|500|600|700|800|900|1000|1\.000|m[aá]s de 400/.test(t);
+        const procedeDet = esRobo || mas400;
+        tituloCorto = esRobo ? 'Robo con Fuerza / Violencia (Arts. 237 / 242 CP)' : (mas400 ? 'Hurto Menos Grave ≥ 400 € (Art. 234.1 CP)' : 'Hurto Leve < 400 € (Art. 234.2 CP)');
+        encuadre = {
+          tipo: procedeDet ? 'ILÍCITO PENAL — DETENCIÓN' : 'DELITO LEVE — SIN DETENCIÓN (DOMICILIO CONOCIDO)',
+          normativa: esRobo ? 'Arts. 237 / 242 Código Penal' : (mas400 ? 'Art. 234.1 Código Penal' : 'Art. 234.2 CP • Art. 495 LECrim'),
+          resumen: 'Acreditar valor PVP con tique/factura, recuperar efectos, filiar testigos/vigilante y preservar grabaciones CCTV.',
+        };
+        detencion = {
+          estado: procedeDet ? 'PROCEDE DETENCIÓN' : 'NO PROCEDE DETENCIÓN (CITACIÓN JUICIO INMEDIATO)',
+          nivel: procedeDet ? 'detencion' : 'no_detencion',
+          fundamentoLegal: procedeDet
+            ? 'Art. 492 LECrim: robo (cualquier cuantía) o hurto ≥ 400 € conlleva detención.'
+            : 'Art. 495 LECrim: en delito leve de hurto (<400 €) con domicilio conocido NO procede detención.',
+        };
+      } else if (groupId === 'molestias') {
+        tituloCorto = 'Molestias / Ruidos en Domicilio (Ord. Acústica 2025)';
+        encuadre = {
+          tipo: 'INFRACCIÓN ADMINISTRATIVA (ORD. CONTAMINACIÓN ACÚSTICA)',
+          normativa: 'Ord. Contaminación Acústica Torrejón 2025 • Art. 18.2 CE • STSJ Madrid 291/2024 • Art. 36.6 LOPSC',
+          resumen: 'Respetar inviolabilidad del domicilio (prohibida entrada forzada). Realizar constatación sensorial desde rellano/vía pública o medición con sonómetro (35 dB noche / 40 dB día).',
+        };
+      } else if (groupId === 'viogen') {
+        const mujerAgredeHombre =
+          /mujer\s+(agrede|agredio|pega|pego|golpea|golpeo|empuja|empujo|ataca|ataco|araña|araño|muerde|mordio)\s+(a\s+)?(un\s+|su\s+|el\s+)?(hombre|marido|novio|pareja|expareja|esposo|chico)/.test(t) ||
+          (/hombre/.test(t) && /mujer/.test(t) && /lesion|herid|agred|golpe|pega|arañ|muerd/.test(t) && /pareja/.test(t));
+        const hombreAgredeOInsulta =
+          /(el|hombre|marido|novio|esposo|chico)\s+(le\s+|la\s+)?(ha\s+)?(agred|golpe|peg|empuj|insult|vej|amenaz|grit|menosprec)/.test(t) ||
+          /dice que (el )?(le|la) ha (insultado|empujado|agredido|pegado|golpeado|amenazado)/.test(t);
+        const hayInsultosHombre = /(el|hombre|marido|novio|esposo|chico)\s+(le\s+)?(ha\s+)?(insult|vej|amenaz|grit|menosprec)/.test(t) || /dice que (el )?le ha insultado/.test(t);
+        const esCruzada = mujerAgredeHombre && hombreAgredeOInsulta;
+
+        if (esCruzada) {
+          const soloVejaciones = hayInsultosHombre && !/empuj|agred|golpe|peg|lesion/.test(t.split('mujer')[1] || '');
+          tituloCorto = soloVejaciones
+            ? 'Violencia Cruzada en Pareja: Violencia Doméstica (Mujer → Hombre) + Posible Violencia de Género (Hombre → Mujer)'
+            : 'Violencia Cruzada / Agresión Mutua en Pareja: Violencia Doméstica (Mujer → Hombre) + Violencia de Género (Hombre → Mujer)';
+          encuadre = {
+            tipo: 'ILÍCITO PENAL — ENCUADRE DIFERENCIADO POR CADA PARTE (VIODOM + VIOGÉN)',
+            normativa: soloVejaciones
+              ? 'Mujer → Hombre: Art. 153.2 CP (Violencia Doméstica; valorar lesiones/parte médico). • Hombre → Mujer: Art. 173.4 CP (Injurias/vejaciones injustas leves en ámbito VioGén; valorar Art. 153.1 / 171.4 CP si hubo agresión/amenazas) • ISES 5/2021 (Protocolo Cero / VioGén-2).'
+              : 'Mujer → Hombre: Art. 153.2 CP (Violencia Doméstica; valorar lesiones aparentes y parte facultativo). • Hombre → Mujer: Art. 153.1 CP (Violencia de Género — maltrato de obra/empujón) • ISES 5/2021 (Protocolo Cero / VioGén-2).',
+            resumen: soloVejaciones
+              ? '1) Separar físicamente a ambas partes en zonas distintas. 2) Comprobar si el hombre presenta lesiones visibles o requiere asistencia sanitaria/parte facultativo (Lima 1 / Hospital de Torrejón). 3) Entrevistar por separado a la mujer y valorar si los insultos son vejaciones leves (Art. 173.4 CP) o encubren violencia previa, activando VioGén-2 si procede. 4) Consultar antecedentes y órdenes de alejamiento en Sala. 5) Valorar detención individualizada: mujer por Art. 153.2 CP y hombre solo si concurre delito menos grave de VioGén.'
+              : '1) Separar físicamente a ambas partes en dependencias/salas distintas para evitar confrontación. 2) HOMBRE (posible autor VioGén / víctima VioDom): informar de sus derechos, gestionar asistencia sanitaria urgente y parte facultativo de las lesiones aparentes (Lima 1 / Hospital Universitario de Torrejón) y valorar detención por Art. 153.1 CP (empujón/agresión a mujer pareja). 3) MUJER (posible autora VioDom / víctima VioGén): entrevista reservada, comprobar si presenta lesiones, activar valoración de riesgo VPR en VioGén-2 y Protocolo Cero (ISES 5/2021) y valorar detención por Art. 153.2 CP (agresión a pareja hombre con lesiones). 4) Consultar en Sala posibles órdenes de alejamiento o antecedentes previos de ambos.',
+          };
+          detencion = {
+            estado: soloVejaciones
+              ? 'DETENCIÓN INDIVIDUALIZADA: VALORAR MUJER (ART. 153.2 CP) / HOMBRE SEGÚN ENTIDAD (ART. 173.4 CP)'
+              : 'DETENCIÓN INDIVIDUALIZADA DE AMBAS PARTES: MUJER (ART. 153.2 CP) Y HOMBRE (ART. 153.1 CP)',
+            nivel: 'detencion',
+            fundamentoLegal: soloVejaciones
+              ? '• Mujer → Hombre (agresión física): encuadre en Violencia Doméstica (Art. 153.2 CP). Procede valorar detención (Art. 492 LECrim) y parte de lesiones.\n• Hombre → Mujer (insultos): encuadre en Violencia de Género. Si son únicamente injurias/vejaciones leves (Art. 173.4 CP, delito leve), NO cabe detención con domicilio conocido (Art. 495 LECrim), salvo que existan amenazas/coacciones/agresión previa.'
+              : '• Hombre → Mujer (empujón/maltrato de obra): encuadre en Violencia de Género (Art. 153.1 CP). Procede detención (Art. 492 LECrim), valoración VPR en VioGén-2 y ofrecimiento de derechos como víctima a la mujer.\n• Mujer → Hombre (agresión con lesiones aparentes): encuadre en Violencia Doméstica (Art. 153.2 CP). Procede valorar detención (Art. 492 LECrim), traslado sanitario para parte de lesiones y recogida de diligencias por ambos hechos.',
+          };
+        } else {
+          tituloCorto = 'Violencia de Género / Doméstica (Protocolo Cero / VioGén-2)';
+          encuadre = {
+            tipo: 'ILÍCITO PENAL — VIOLENCIA DE GÉNERO / DOMÉSTICA',
+            normativa: 'Art. 153.1 / 153.2 CP • LO 1/2004 • ISES 5/2021 (Protocolo Cero) • Art. 468.2 CP (si quebrantamiento)',
+            resumen: 'Separar y proteger a la víctima, activar actuación de oficio aunque no denuncie, comprobar lesiones y órdenes de alejamiento en vigor, y realizar valoración VPR en VioGén-2.',
+          };
+          detencion = {
+            estado: 'DETENCIÓN OBLIGATORIA (VIOLENCIA DE GÉNERO / DOMÉSTICA)',
+            nivel: 'detencion',
+            fundamentoLegal: 'Art. 492 LECrim: obligación de detener al presunto agresor por delito de violencia de género/doméstica (Arts. 153.1 / 153.2 / 468.2 CP).',
+          };
+        }
       }
 
+      const ordenesAplicables = findMatchingOrdenes(relato);
+      const criteriosSemanticos = searchCriteriaSemantically(relato);
+      const recNames = [];
+      if (state.recursos.bodycam) recNames.push('Bodycam Axon');
+      if (state.recursos.taser) recNames.push('TASER Axon');
+      if (state.recursos.lima1) recNames.push('Lima 1 (Ambulancia Municipal)');
+      if (state.recursos.summa) recNames.push('SUMMA 112');
+      if (state.recursos.uvi) recNames.push('UVI Móvil');
+      if (state.recursos.bomberos) recNames.push('Bomberos CAM');
+      if (state.recursos.gruaG) recNames.push('Grúa Municipal La G');
+      const recursosTxt = recNames.length ? recNames.join(', ') : 'Sin recursos externos adicionales activados por el momento.';
+
       const docs = {
-        minuta: `MINUTA - POLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: ${p.unidad} | INDICATIVO: ${p.indicativo}\nAGENTES: TIP ${p.tip} (${p.nombre}) / TIP ${p.compañeroTip}\nFECHA: ${fecha} | HORA: ${hora}\n\nHECHOS LITERALES:\n"${relato}"\n\nENCUADRE: ${encuadre.tipo} (${encuadre.normativa})\nDETENCIÓN: ${detencion.estado}`,
+        minuta: [
+          `MINUTA DE SERVICIO — POLICÍA LOCAL DE TORREJÓN DE ARDOZ`,
+          `UNIDAD: ${p.unidad} | INDICATIVO: ${p.indicativo}`,
+          `AGENTES INTERVINIENTES: TIP ${p.tip} (${p.nombre}) / TIP ${p.compañeroTip}`,
+          `FECHA: ${fecha} | HORA: ${hora}`,
+          ``,
+          `1. ASUNTO:`,
+          `${tituloCorto}`,
+          ``,
+          `2. HECHOS LITERALES Y DESARROLLO DE LA INTERVENCIÓN:`,
+          `"${relato}"`,
+          ``,
+          `3. ENCUADRE JURÍDICO Y NORMATIVA APLICABLE:`,
+          `• Tipo: ${encuadre.tipo}`,
+          `• Preceptos: ${encuadre.normativa}`,
+          ``,
+          `4. ACTUACIÓN POLICIAL Y RESOLUCIÓN:`,
+          `${encuadre.resumen}`,
+          ``,
+          `5. DECISIÓN SOBRE DETENCIÓN / VÍA DE TRAMITACIÓN:`,
+          `• Resultado: ${detencion.estado}`,
+          `• Fundamento legal: ${detencion.fundamentoLegal}`,
+          ``,
+          `6. RECURSOS ACTIVADOS / DOTACIÓN:`,
+          `${recursosTxt}`,
+          ``,
+          `Fdo.: Los agentes intervinientes.`,
+        ].join('\n'),
         comparecencia: detencion.nivel === 'detencion'
-          ? `COMPARECENCIA CON DETENIDO\n\n===================================================================\nMOTIVO DE LA DETENCIÓN Y ENCUADRE JURÍDICO:\n• Delito/s imputado/s: ${tituloCorto}\n• Precepto/s penal/es exacto/s: ${encuadre.normativa}\n===================================================================\n\nHECHOS LITERALES:\n"${relato}"\n\nAGENTES: TIP ${p.tip} y TIP ${p.compañeroTip} (${p.indicativo})`
-          : `NO PROCEDE COMPARECENCIA CON DETENIDO (${detencion.estado}).\n\nHECHOS LITERALES:\n"${relato}"`,
-        denuncia: `ACTA / BOLETÍN - TORREJÓN DE ARDOZ\nFECHA: ${fecha} | HORA: ${hora}\n\nHECHOS LITERALES:\n"${relato}"\n\nPRECEPTO: ${encuadre.normativa}`,
+          ? [
+              `COMPARECENCIA CON DETENIDO — POLICÍA LOCAL DE TORREJÓN DE ARDOZ`,
+              `LUGAR DE PRESENTACIÓN: ${p.comisariaRef}`,
+              `JUZGADO DE REFERENCIA: ${p.juzgadoRef}`,
+              `FECHA: ${fecha} | HORA: ${hora}`,
+              `AGENTES COMPARECIENTES: TIP ${p.tip} (${p.nombre}) y TIP ${p.compañeroTip} (${p.indicativo}, ${p.unidad})`,
+              ``,
+              `===================================================================`,
+              `MOTIVO DE LA DETENCIÓN Y ENCUADRE JURÍDICO:`,
+              `• Delito/s imputado/s: ${tituloCorto}`,
+              `• Precepto/s penal/es exacto/s: ${encuadre.normativa}`,
+              `===================================================================`,
+              ``,
+              `1. HECHOS QUE MOTIVAN LA INTERVENCIÓN:`,
+              `"${relato}"`,
+              ``,
+              `2. DESARROLLO DE LA ACTUACIÓN POLICIAL:`,
+              `${encuadre.resumen}`,
+              ``,
+              `3. FUNDAMENTACIÓN DE LA DETENCIÓN Y GARANTÍAS LEGALES:`,
+              `${detencion.fundamentoLegal}`,
+              `Se informa al detenido/a de sus derechos constitucionales y legales (Art. 520 LECrim y Art. 17 CE), dejando constancia de los recursos activados: ${recursosTxt}`,
+              ``,
+              `4. RESOLUCIÓN Y TRASLADO:`,
+              `Se hace entrega de la persona detenida y de las presentes diligencias en dependencias policiales para su puesta a disposición judicial.`,
+              ``,
+              `Fdo.: Los agentes comparecientes.`,
+            ].join('\n')
+          : [
+              `INFORME / DILIGENCIA DE INTERVENCIÓN (SIN DETENCIÓN)`,
+              `POLICÍA LOCAL DE TORREJÓN DE ARDOZ`,
+              `FECHA: ${fecha} | HORA: ${hora} | INDICATIVO: ${p.indicativo}`,
+              `AGENTES: TIP ${p.tip} (${p.nombre}) / TIP ${p.compañeroTip}`,
+              ``,
+              `1. RESULTADO SOBRE DETENCIÓN:`,
+              `${detencion.estado}`,
+              `Fundamento: ${detencion.fundamentoLegal}`,
+              ``,
+              `2. HECHOS LITERALES:`,
+              `"${relato}"`,
+              ``,
+              `3. ACTUACIÓN Y SOLUCIÓN ADOPTADA:`,
+              `${encuadre.resumen}`,
+              `Encuadre: ${encuadre.tipo} (${encuadre.normativa}).`,
+              `Recursos: ${recursosTxt}`,
+            ].join('\n'),
+        denuncia: [
+          `ACTA / BOLETÍN DE DENUNCIA — POLICÍA LOCAL DE TORREJÓN DE ARDOZ`,
+          `FECHA: ${fecha} | HORA: ${hora}`,
+          `UNIDAD: ${p.unidad} | INDICATIVO: ${p.indicativo}`,
+          `AGENTES: TIP ${p.tip} (${p.nombre}) / TIP ${p.compañeroTip}`,
+          ``,
+          `1. ASUNTO:`,
+          `${tituloCorto}`,
+          ``,
+          `2. HECHOS CONSTATADOS:`,
+          `"${relato}"`,
+          ``,
+          `3. PRECEPTO INFRINGIDO / ENCUADRE:`,
+          `${encuadre.tipo} — ${encuadre.normativa}`,
+          ``,
+          `4. ACTUACIÓN Y RESOLUCIÓN:`,
+          `${encuadre.resumen}`,
+          `Tramitación: ${detencion.estado}`,
+          `Recursos / Medios: ${recursosTxt}`,
+          ``,
+          `Fdo.: Los agentes denunciantes.`,
+        ].join('\n'),
       };
 
-      const criteriosSemanticos = searchCriteriaSemantically(relato);
       const analisisIA = await runIndependentAIAnalysis(relato, {
         resumenHechos: relato,
         contextoEIntencion: encuadre.resumen,
@@ -1132,6 +1400,7 @@
         alternativas: [],
         ambiguedadesYFaltas: [],
       });
+      analisisIA.ordenesAplicables = ordenesAplicables;
       const validacionCruzada = computeCrossValidation(analisisIA, criteriosSemanticos);
       const auditoriaCritica = runCriticalAuditor(relato, analisisIA, criteriosSemanticos, validacionCruzada);
 
@@ -1150,8 +1419,7 @@
     }
 
     function applyAnonimize() {
-      const cleaned = anonymizeText(state.relato);
-      state.relato = cleaned;
+      state.relato = anonymizeText(state.relato);
       showBanner('Datos personales anonimizados.', 'success');
       renderApp();
     }
@@ -1228,10 +1496,6 @@
       } else { state.ordenAdjuntoDataUrl = ''; renderApp(); }
     }
     function clearOrdenAdjunto() { state.ordenAdjuntoNombre = ''; state.ordenAdjuntoTipo = ''; state.ordenAdjuntoDataUrl = ''; renderApp(); }
-    function downloadOrdenAdjunto(id) {
-      const o = state.ordenes.find((x) => x.id === id); if (!o || !o.adjuntoDataUrl) return;
-      const a = document.createElement('a'); a.href = o.adjuntoDataUrl; a.download = o.adjuntoNombre || 'orden'; a.click();
-    }
     function handleOrdenSubmit(e) {
       e.preventDefault();
       const numero = document.getElementById('os-num').value.trim() || `OS-${new Date().getFullYear()}`;
@@ -1265,6 +1529,107 @@
     function openHistoryItem(id) { const item = state.history.find((h) => h.id === id); if (!item) return; state.relato = item.relato; state.currentAnalysis = item; state.activeTab = 'intervencion'; renderApp(); }
     function deleteHistoryItem(id) { state.history = state.history.filter((h) => h.id !== id); if (state.currentAnalysis?.id === id) state.currentAnalysis = null; saveStorage(STORAGE_KEYS.HISTORY, state.history); renderApp(); }
 
+    function markBoeCheckedToday() {
+      const today = new Date().toLocaleDateString('es-ES');
+      state.boeLastCheck = today;
+      saveStorage(STORAGE_KEYS.BOE_CHECK, today);
+      showBanner(`Revisión BOE/BOCM marcada como revisada hoy (${today}).`, 'success');
+      renderApp();
+    }
+
+    function handleBoeUpdateSubmit(e) {
+      e.preventDefault();
+      const titulo = document.getElementById('boe-tit')?.value.trim();
+      const contenido = document.getElementById('boe-con')?.value.trim();
+      if (!titulo || !contenido) return;
+      state.skills.unshift({ id: `sk-boe-${Date.now()}`, titulo, categoria: 'Actualización BOE/BOCM', contenido, activa: true });
+      saveStorage(STORAGE_KEYS.SKILLS, state.skills);
+      state.showBoeUpdateForm = false;
+      showBanner('Novedad normativa guardada en Mis Criterios.', 'success');
+      renderApp();
+    }
+
+    function saveBackupToCloud() {
+      const tipKey = String(state.profile.tip || 'default').replace(/[^0-9a-zA-Z]/g, '');
+      const payload = {
+        updatedAt: new Date().toISOString(),
+        profile: state.profile,
+        savedProfiles: state.savedProfiles,
+        skills: state.skills,
+        ordenes: state.ordenes,
+        history: state.history,
+        feedbackLog: state.feedbackLog,
+        boeLastCheck: state.boeLastCheck,
+      };
+      saveStorage(`${STORAGE_KEYS.CLOUD_PREFIX}${tipKey}`, payload);
+      state.hasUnsyncedChanges = false;
+      showBanner(`☁️ Copia guardada en tu Nube personal (TIP ${state.profile.tip}).`, 'success');
+      renderApp();
+    }
+
+    function loadBackupFromCloud() {
+      const tipKey = String(state.profile.tip || 'default').replace(/[^0-9a-zA-Z]/g, '');
+      const payload = loadStorage(`${STORAGE_KEYS.CLOUD_PREFIX}${tipKey}`, null);
+      if (!payload) {
+        showBanner(`No hay ninguna copia en la Nube para el TIP ${state.profile.tip}.`, 'warning');
+        return;
+      }
+      if (payload.profile) { state.profile = { ...DEFAULT_PROFILE, ...payload.profile }; saveStorage(STORAGE_KEYS.PROFILE, state.profile); }
+      if (Array.isArray(payload.savedProfiles)) { state.savedProfiles = payload.savedProfiles; saveStorage(STORAGE_KEYS.PROFILES_LIST, state.savedProfiles); }
+      if (Array.isArray(payload.skills)) { state.skills = payload.skills; saveStorage(STORAGE_KEYS.SKILLS, state.skills); }
+      if (Array.isArray(payload.ordenes)) { state.ordenes = payload.ordenes; saveStorage(STORAGE_KEYS.ORDENES, state.ordenes); }
+      if (Array.isArray(payload.history)) { state.history = payload.history; saveStorage(STORAGE_KEYS.HISTORY, state.history); }
+      if (Array.isArray(payload.feedbackLog)) { state.feedbackLog = payload.feedbackLog; saveStorage(STORAGE_KEYS.FEEDBACK, state.feedbackLog); }
+      if (payload.boeLastCheck) { state.boeLastCheck = payload.boeLastCheck; saveStorage(STORAGE_KEYS.BOE_CHECK, state.boeLastCheck); }
+      showBanner(`☁️ Datos cargados desde tu Nube personal (TIP ${state.profile.tip}).`, 'success');
+      renderApp();
+    }
+
+    function handleCreateCompanionProfile(e) {
+      e.preventDefault();
+      const nombre = document.getElementById('cp-nom')?.value.trim();
+      const tip = document.getElementById('cp-tip')?.value.trim();
+      const indicativo = document.getElementById('cp-ind')?.value.trim();
+      const unidad = document.getElementById('cp-uni')?.value.trim();
+      const rol = document.getElementById('cp-rol')?.value || 'usuario';
+      if (!nombre || !tip) { showBanner('Introduce al menos Nombre y TIP.', 'warning'); return; }
+      const entry = { ...DEFAULT_PROFILE, id: `prof-${Date.now()}`, nombre, tip, indicativo: indicativo || 'ZETA', unidad: unidad || 'Seguridad Ciudadana', rol };
+      state.savedProfiles.push(entry);
+      saveStorage(STORAGE_KEYS.PROFILES_LIST, state.savedProfiles);
+      showBanner(`Perfil de ${nombre} (TIP ${tip}) creado correctamente.`, 'success');
+      renderApp();
+    }
+
+    function handleGhHtmlSelect(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      state.ghFileName = f.name;
+      const r = new FileReader();
+      r.onload = (ev) => { state.ghFileContent = String(ev.target?.result || ''); showBanner(`Archivo "${f.name}" listo para publicar.`, 'info'); renderApp(); };
+      r.readAsText(f);
+    }
+
+    async function publishHtmlToGithub() {
+      const gh = state.github || {};
+      if (!gh.owner || !gh.repo || !gh.token) { showBanner('Completa Usuario, Repositorio y Token GitHub.', 'warning'); return; }
+      if (!state.ghFileContent) { showBanner('Selecciona primero el archivo .HTML descargado.', 'warning'); return; }
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/contents/${gh.path || 'index.html'}`;
+      try {
+        let sha = undefined;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(gh.branch || 'main')}`, { headers: { Authorization: `Bearer ${gh.token}` } });
+        if (getRes.ok) { const json = await getRes.json(); sha = json.sha; }
+        const contentB64 = btoa(unescape(encodeURIComponent(state.ghFileContent)));
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: { Authorization: `Bearer ${gh.token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: `Actualización web PL Torrejón (${new Date().toLocaleDateString('es-ES')})`, content: contentB64, branch: gh.branch || 'main', sha }),
+        });
+        if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+        showBanner('¡Web publicada en GitHub correctamente!', 'success');
+      } catch (err) {
+        showBanner(`Error al publicar en GitHub: ${err.message}`, 'warning');
+      }
+    }
+
     function esc(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
     let __bannerTimer = null;
     function showBanner(text, type = 'info') {
@@ -1281,7 +1646,7 @@
     }
 
     function exportBackupJson() {
-      const blob = new Blob([JSON.stringify({ profile: state.profile, skills: state.skills, ordenes: state.ordenes, history: state.history }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ profile: state.profile, skills: state.skills, ordenes: state.ordenes, history: state.history, feedbackLog: state.feedbackLog }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'PL_Torrejon_Backup.json'; a.click(); URL.revokeObjectURL(url);
     }
     function importBackupJson(e) {
@@ -1293,198 +1658,10 @@
           if (Array.isArray(p.skills)) { state.skills = p.skills; saveStorage(STORAGE_KEYS.SKILLS, state.skills); }
           if (Array.isArray(p.ordenes)) { state.ordenes = p.ordenes; saveStorage(STORAGE_KEYS.ORDENES, state.ordenes); }
           if (Array.isArray(p.history)) { state.history = p.history; saveStorage(STORAGE_KEYS.HISTORY, state.history); }
+          if (Array.isArray(p.feedbackLog)) { state.feedbackLog = p.feedbackLog; saveStorage(STORAGE_KEYS.FEEDBACK, state.feedbackLog); }
           showBanner('Backup restaurado.', 'success'); renderApp();
         } catch { showBanner('JSON inválido.', 'warning'); }
       }; r.readAsText(f);
-    }
-
-    function saveCurrentProfileToList() {
-      const p = state.profile;
-      const id = `${String(p.tip || '').replace(/[^0-9a-zA-Z]/g, '') || 'tip'}-${Date.now()}`;
-      const existingIdx = state.savedProfiles.findIndex((x) => x.tip === p.tip && x.nombre === p.nombre);
-      const entry = { ...p, id: existingIdx >= 0 ? state.savedProfiles[existingIdx].id : id };
-      if (existingIdx >= 0) state.savedProfiles[existingIdx] = entry;
-      else state.savedProfiles.push(entry);
-      saveStorage(STORAGE_KEYS.PROFILES_LIST, state.savedProfiles);
-      showBanner(`Perfil de ${p.nombre} (TIP ${p.tip}) guardado en la lista.`, 'success');
-      renderApp();
-    }
-
-    function loadProfileFromList(id) {
-      const found = state.savedProfiles.find((x) => x.id === id);
-      if (!found) return;
-      state.profile = { ...DEFAULT_PROFILE, ...found };
-      if (isCarlosAdmin(state.profile.nombre, state.profile.tip)) state.profile.rol = 'admin';
-      saveStorage(STORAGE_KEYS.PROFILE, state.profile);
-      showBanner(`Perfil activo cambiado a ${state.profile.nombre}.`, 'info');
-      renderApp();
-    }
-
-    function deleteProfileFromList(id) {
-      state.savedProfiles = state.savedProfiles.filter((x) => x.id !== id);
-      saveStorage(STORAGE_KEYS.PROFILES_LIST, state.savedProfiles);
-      renderApp();
-    }
-
-    function createCompanionProfile(e) {
-      e.preventDefault();
-      const nombre = (document.getElementById('cp-nombre')?.value || '').trim();
-      const tip = (document.getElementById('cp-tip')?.value || '').trim();
-      const indicativo = (document.getElementById('cp-ind')?.value || '').trim();
-      const unidad = (document.getElementById('cp-unidad')?.value || '').trim();
-      const rol = document.getElementById('cp-rol')?.value || 'usuario';
-      if (!nombre || !tip) {
-        showBanner('Indique al menos Nombre y TIP para crear el perfil.', 'warning');
-        return;
-      }
-      const entry = {
-        ...DEFAULT_PROFILE,
-        id: `prof-${Date.now()}`,
-        nombre,
-        tip,
-        indicativo: indicativo || 'PATRULLA',
-        unidad: unidad || 'Seguridad Ciudadana',
-        rol,
-      };
-      state.savedProfiles.push(entry);
-      saveStorage(STORAGE_KEYS.PROFILES_LIST, state.savedProfiles);
-      showBanner(`Perfil de ${nombre} (TIP ${tip}) creado correctamente.`, 'success');
-      renderApp();
-    }
-
-    function handleGhHtmlFileSelect(e) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = (ev) => {
-        state.ghFileContent = String(ev.target?.result || '');
-        state.ghFileName = f.name;
-        showBanner(`Archivo seleccionado: ${f.name}`, 'info');
-        renderApp();
-      };
-      r.readAsText(f);
-    }
-
-    function toBase64Utf8(str) {
-      const bytes = new TextEncoder().encode(String(str || ''));
-      let bin = '';
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
-    }
-
-    function fromBase64Utf8(b64) {
-      const bin = atob(String(b64 || '').replace(/\s/g, ''));
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new TextDecoder().decode(bytes);
-    }
-
-    async function publishHtmlToGitHub() {
-      const gh = state.github || {};
-      if (!gh.owner || !gh.repo || !gh.path || !gh.token) {
-        showBanner('Complete Usuario GitHub, Repositorio, Archivo y Token GitHub.', 'warning');
-        return;
-      }
-      if (!state.ghFileContent) {
-        showBanner('Primero seleccione el archivo .HTML descargado.', 'warning');
-        return;
-      }
-      const branch = gh.branch || 'main';
-      const url = `https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/contents/${gh.path.split('/').map(encodeURIComponent).join('/')}`;
-      const headers = {
-        Authorization: `token ${gh.token}`,
-        Accept: 'application/vnd.github.v3+json',
-        'Content-Type': 'application/json',
-      };
-      try {
-        let sha = null;
-        const checkRes = await fetch(`${url}?ref=${encodeURIComponent(branch)}`, { headers });
-        if (checkRes.ok) {
-          const checkData = await checkRes.json();
-          sha = checkData.sha || null;
-        }
-        const body = {
-          message: `Actualización web ${state.ghFileName || gh.path} (${new Date().toLocaleString('es-ES')})`,
-          content: toBase64Utf8(state.ghFileContent),
-          branch,
-        };
-        if (sha) body.sha = sha;
-        const putRes = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(body) });
-        if (!putRes.ok) {
-          const err = await putRes.json().catch(() => ({}));
-          showBanner(`Error al publicar en GitHub: ${err.message || putRes.status}`, 'warning');
-          return;
-        }
-        showBanner(`Publicado correctamente en ${gh.owner}/${gh.repo} (${branch}).`, 'success');
-      } catch (err) {
-        showBanner('No se pudo conectar con la API de GitHub.', 'warning');
-      }
-    }
-
-    async function saveBackupToCloud() {
-      const tipKey = (state.profile.tip || state.profile.nombre || 'agente').replace(/[^0-9a-zA-Z_-]/g, '');
-      showBanner(`Guardando los datos del TIP ${state.profile.tip} en la nube...`, 'info');
-      try {
-        if (typeof window.__cloudSaveUserData !== 'function') {
-          showBanner('El servicio de nube aún se está iniciando. Inténtalo en un segundo.', 'warning');
-          return;
-        }
-        const payload = {
-          profile: state.profile,
-          savedProfiles: state.savedProfiles,
-          skills: state.skills,
-          ordenes: state.ordenes,
-          history: state.history,
-          feedbackLog: state.feedbackLog,
-          boeLastCheck: state.boeLastCheck,
-        };
-        await window.__cloudSaveUserData(tipKey, payload);
-        state.hasUnsyncedChanges = false;
-        showBanner(`Datos guardados en tu nube (TIP ${state.profile.tip}). Ya puedes cargarlos en otro dispositivo.`, 'success');
-        renderApp();
-      } catch (err) {
-        showBanner(`No se pudo guardar en la nube: ${err?.message || 'error de conexión'}.`, 'warning');
-      }
-    }
-
-    async function loadBackupFromCloud() {
-      const tipKey = (state.profile.tip || state.profile.nombre || 'agente').replace(/[^0-9a-zA-Z_-]/g, '');
-      showBanner(`Buscando copia guardada del TIP ${state.profile.tip}...`, 'info');
-      try {
-        if (typeof window.__cloudLoadUserData !== 'function') {
-          showBanner('El servicio de nube aún se está iniciando. Inténtalo en un segundo.', 'warning');
-          return;
-        }
-        const parsed = await window.__cloudLoadUserData(tipKey);
-        if (!parsed) {
-          showBanner(`No se encontró ninguna copia en la nube para el TIP ${state.profile.tip}.`, 'warning');
-          return;
-        }
-        if (parsed.profile) {
-          state.profile = { ...DEFAULT_PROFILE, ...parsed.profile };
-          if (isCarlosAdmin(state.profile.nombre, state.profile.tip)) state.profile.rol = 'admin';
-          saveStorage(STORAGE_KEYS.PROFILE, state.profile);
-        }
-        if (Array.isArray(parsed.savedProfiles)) { state.savedProfiles = parsed.savedProfiles; saveStorage(STORAGE_KEYS.PROFILES_LIST, state.savedProfiles); }
-        if (Array.isArray(parsed.skills)) { state.skills = parsed.skills; saveStorage(STORAGE_KEYS.SKILLS, state.skills); }
-        if (Array.isArray(parsed.ordenes)) { state.ordenes = parsed.ordenes; saveStorage(STORAGE_KEYS.ORDENES, state.ordenes); }
-        if (Array.isArray(parsed.history)) { state.history = parsed.history; saveStorage(STORAGE_KEYS.HISTORY, state.history); }
-        if (Array.isArray(parsed.feedbackLog)) { state.feedbackLog = parsed.feedbackLog; saveStorage('pl_torrejon_feedback_log_v1', state.feedbackLog); }
-        if (typeof parsed.boeLastCheck === 'string') { state.boeLastCheck = parsed.boeLastCheck; saveStorage(STORAGE_KEYS.BOE_CHECK, state.boeLastCheck); }
-        state.hasUnsyncedChanges = false;
-        showBanner(`Datos del TIP ${state.profile.tip} cargados correctamente desde tu nube.`, 'success');
-        renderApp();
-      } catch (err) {
-        showBanner(`Error al cargar desde la nube: ${err?.message || 'error de conexión'}.`, 'warning');
-      }
-    }
-
-    function markBoeReviewedToday() {
-      const today = new Date().toLocaleDateString('es-ES');
-      state.boeLastCheck = today;
-      saveStorage(STORAGE_KEYS.BOE_CHECK, today);
-      showBanner(`Monitor BOE / BOCM marcado como revisado hoy (${today}).`, 'success');
-      renderApp();
     }
 
     function renderNavigation() {
@@ -1496,18 +1673,12 @@
         { id: 'criterios', label: 'Mis Criterios', short: 'Criterios' },
         { id: 'perfil', label: 'Perfil / Backup', short: 'Perfil' },
       ];
-      const headerMeta = document.getElementById('header-meta');
-      if (headerMeta) {
-        headerMeta.innerHTML = `${esc(state.profile.nombre)} • <span class="text-amber-400 font-mono font-semibold">TIP ${esc(state.profile.tip)}</span> • ${esc(state.profile.indicativo)}${state.profile.rol === 'admin' ? ' • <span class="text-amber-300 font-bold uppercase">Admin</span>' : ''}`;
-      }
-      const desktopNav = document.getElementById('desktop-nav');
-      if (desktopNav) {
-        desktopNav.innerHTML = tabs.map((t) => `<button onclick="state.activeTab='${t.id}';renderApp()" class="px-3 py-2 rounded-lg text-xs font-semibold ${state.activeTab === t.id ? 'bg-blue-700 text-white' : 'text-slate-400 hover:text-white'}">${t.label}</button>`).join('');
-      }
-      const mobileNav = document.getElementById('mobile-nav');
-      if (mobileNav) {
-        mobileNav.innerHTML = tabs.map((t) => `<button onclick="state.activeTab='${t.id}';renderApp()" class="flex flex-col items-center py-2 text-[10px] font-semibold ${state.activeTab === t.id ? 'text-amber-400' : 'text-slate-400'}">${t.short}</button>`).join('');
-      }
+      const hm = document.getElementById('header-meta');
+      if (hm) hm.innerHTML = `${esc(state.profile.nombre)} • <span class="text-amber-400 font-mono font-semibold">TIP ${esc(state.profile.tip)}</span> • ${esc(state.profile.indicativo)}${state.profile.rol === 'admin' ? ' • <span class="text-amber-400 font-bold">ADMIN</span>' : ''}`;
+      const dn = document.getElementById('desktop-nav');
+      if (dn) dn.innerHTML = tabs.map((t) => `<button onclick="state.activeTab='${t.id}';renderApp()" class="px-3 py-2 rounded-lg text-xs font-semibold ${state.activeTab === t.id ? 'bg-blue-700 text-white' : 'text-slate-400 hover:text-white'}">${t.label}</button>`).join('');
+      const mn = document.getElementById('mobile-nav');
+      if (mn) mn.innerHTML = tabs.map((t) => `<button onclick="state.activeTab='${t.id}';renderApp()" class="flex flex-col items-center py-2 text-[10px] font-semibold ${state.activeTab === t.id ? 'text-amber-400' : 'text-slate-400'}">${t.short}</button>`).join('');
     }
 
     function renderIntervencion() {
@@ -1535,8 +1706,9 @@
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
               <div class="p-4 rounded-xl bg-blue-950/35 border border-blue-500/50 space-y-2 text-xs">
                 <p class="font-extrabold text-blue-300 uppercase">1. Análisis independiente de la IA</p>
-                <p class="text-slate-100"><strong>Actuación propuesta:</strong> ${esc(a.analisis.analisisIA.actuacionPropuesta)}</p>
+                <p class="text-slate-100 whitespace-pre-line"><strong>Actuación propuesta:</strong> ${esc(a.analisis.analisisIA.actuacionPropuesta)}</p>
                 <p class="text-slate-300"><strong>Fundamentación:</strong> ${esc(a.analisis.analisisIA.fundamentacion)}</p>
+                ${(a.analisis.analisisIA.ordenesAplicables || []).length ? `<div class="mt-2 p-2.5 rounded-lg bg-amber-950/50 border border-amber-500/50 text-[11px] text-amber-100"><strong>Órdenes de Servicio aplicables:</strong><ul class="list-disc pl-4 mt-1">${a.analisis.analisisIA.ordenesAplicables.map((o) => `<li><strong>${esc(o.numero)} (${esc(o.titulo)}):</strong> ${esc(o.instruccionActuacion)}</li>`).join('')}</ul></div>` : ''}
               </div>
               <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/40 space-y-2.5 text-xs">
                 <p class="font-extrabold text-emerald-300 uppercase">2. Criterios registrados (${(a.analisis.criteriosSemanticos || []).length} encontrados)</p>
@@ -1552,7 +1724,14 @@
               </div>
               ${renderGuidedPanel()}
               ${a.analisis.validacionCruzada ? `<div class="p-4 rounded-xl border space-y-1.5 text-xs ${a.analisis.validacionCruzada.colorCls}"><div class="flex justify-between"><p class="font-extrabold uppercase">3. Validación cruzada</p><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${a.analisis.validacionCruzada.badgeCls}">${esc(a.analisis.validacionCruzada.etiqueta)}</span></div><p>${esc(a.analisis.validacionCruzada.explicacion)}</p></div>` : ''}
-              ${a.analisis.auditoriaCritica ? `<div class="p-4 rounded-xl bg-slate-950 border border-slate-700 space-y-2 text-xs"><div class="flex justify-between"><p class="font-extrabold text-amber-300 uppercase">4. Auditor crítico y fiabilidad</p><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${a.analisis.auditoriaCritica.badgeCls}">${esc(a.analisis.auditoriaCritica.clasificacionFiabilidad)}</span></div><p class="text-[11px] text-slate-400">Criterios indexados: ${a.analisis.auditoriaCritica.totalCriteriosIndexados} • Recuperados: ${a.analisis.auditoriaCritica.totalCriteriosRecuperados}</p><div class="pt-2 border-t border-slate-800 space-y-1.5"><p class="text-[11px] font-bold text-slate-300">Evaluación supervisada (sin auto-incorporación):</p><p class="text-[10px] text-slate-400">Registra si el análisis fue acertado para revisión del administrador; <strong>no modifica automáticamente</strong> tus criterios.</p><input id="feedback-motivo-input" type="text" placeholder="Motivo u observaciones..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-white"/><div class="flex flex-wrap gap-1.5"><button type="button" onclick="submitSupervisedFeedback('Correcto')" class="px-2.5 py-1 rounded bg-emerald-800 hover:bg-emerald-700 text-white text-[11px] font-bold">Correcto</button><button type="button" onclick="submitSupervisedFeedback('Parcialmente correcto')" class="px-2.5 py-1 rounded bg-amber-700 hover:bg-amber-600 text-white text-[11px] font-bold">Parcialmente correcto</button><button type="button" onclick="submitSupervisedFeedback('Incorrecto')" class="px-2.5 py-1 rounded bg-red-800 hover:bg-red-700 text-white text-[11px] font-bold">Incorrecto</button></div>${(() => { const fb = a.feedbackGuardado || state.feedbackLog.find((x) => x.intervencionId === a.id); return fb ? `<div class="mt-2 p-2 rounded-lg border text-[11px] ${fb.calificacion === 'Correcto' ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200' : fb.calificacion === 'Incorrecto' ? 'bg-red-950/60 border-red-500/50 text-red-200' : 'bg-amber-950/60 border-amber-500/50 text-amber-200'}"><strong>✓ Registrado (${esc(fb.fecha)}):</strong> ${esc(fb.calificacion)} — ${esc(fb.motivo)} <span class="opacity-75">(${state.feedbackLog.length} evaluaciones guardadas en total)</span></div>` : `<p class="text-[10px] text-slate-500">Evaluaciones registradas en este navegador: ${state.feedbackLog.length}</p>`; })()}</div></div>` : ''}
+              ${a.analisis.auditoriaCritica ? `<div class="p-4 rounded-xl bg-slate-950 border border-slate-700 space-y-2 text-xs">
+                <div class="flex justify-between"><p class="font-extrabold text-amber-300 uppercase">4. Auditor crítico y fiabilidad</p><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${a.analisis.auditoriaCritica.badgeCls}">${esc(a.analisis.auditoriaCritica.clasificacionFiabilidad)}</span></div>
+                <p class="text-[11px] text-slate-400">Criterios indexados: ${a.analisis.auditoriaCritica.totalCriteriosIndexados} • Recuperados: ${a.analisis.auditoriaCritica.totalCriteriosRecuperados}</p>
+                ${a.analisis.auditoriaCritica.omisiones.length ? `<div class="p-2 rounded-lg bg-amber-950/40 border border-amber-500/40 text-[11px] text-amber-200"><strong>Omisiones detectadas:</strong><ul class="list-disc pl-4 mt-0.5">${a.analisis.auditoriaCritica.omisiones.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></div>` : ''}
+                ${a.analisis.auditoriaCritica.contradicciones.length ? `<div class="p-2 rounded-lg bg-red-950/50 border border-red-500/50 text-[11px] text-red-200"><strong>Contradicciones / alertas:</strong><ul class="list-disc pl-4 mt-0.5">${a.analisis.auditoriaCritica.contradicciones.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
+                ${a.analisis.auditoriaCritica.hipotesisAlternativas.length ? `<div class="p-2 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-slate-300"><strong>Hipótesis alternativas a valorar:</strong><ul class="list-disc pl-4 mt-0.5">${a.analisis.auditoriaCritica.hipotesisAlternativas.map((h) => `<li><strong>${esc(h.titulo)}</strong> — ${esc(h.motivo)}</li>`).join('')}</ul></div>` : ''}
+                <div class="pt-2 border-t border-slate-800 space-y-1.5"><p class="text-[11px] font-bold text-slate-300">Evaluación supervisada (sin auto-incorporación):</p><p class="text-[10px] text-slate-400">Registra si el análisis fue acertado para revisión del administrador; <strong>no modifica automáticamente</strong> tus criterios.</p><input id="feedback-motivo-input" type="text" placeholder="Motivo u observaciones..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-white"/><div class="flex flex-wrap gap-1.5"><button type="button" onclick="submitSupervisedFeedback('Correcto')" class="px-2.5 py-1 rounded bg-emerald-800 hover:bg-emerald-700 text-white text-[11px] font-bold">Correcto</button><button type="button" onclick="submitSupervisedFeedback('Parcialmente correcto')" class="px-2.5 py-1 rounded bg-amber-700 hover:bg-amber-600 text-white text-[11px] font-bold">Parcialmente correcto</button><button type="button" onclick="submitSupervisedFeedback('Incorrecto')" class="px-2.5 py-1 rounded bg-red-800 hover:bg-red-700 text-white text-[11px] font-bold">Incorrecto</button></div>${(() => { const fb = a.feedbackGuardado || state.feedbackLog.find((x) => x.intervencionId === a.id); return fb ? `<div class="mt-2 p-2 rounded-lg border text-[11px] ${fb.calificacion === 'Correcto' ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200' : fb.calificacion === 'Incorrecto' ? 'bg-red-950/60 border-red-500/50 text-red-200' : 'bg-amber-950/60 border-amber-500/50 text-amber-200'}"><strong>✓ Registrado (${esc(fb.fecha)}):</strong> ${esc(fb.calificacion)} — ${esc(fb.motivo)} <span class="opacity-75">(${state.feedbackLog.length} evaluaciones guardadas en total)</span></div>` : `<p class="text-[10px] text-slate-500">Evaluaciones registradas en este navegador: ${state.feedbackLog.length}</p>`; })()}</div>
+              </div>` : ''}
               <div class="p-3.5 rounded-xl border text-xs ${a.analisis.detencion.nivel === 'detencion' ? 'bg-red-950/70 border-red-500/70 text-red-100' : 'bg-emerald-950/60 border-emerald-500/60 text-emerald-100'}"><p class="font-extrabold">${esc(a.analisis.detencion.estado)}</p><p class="mt-1 opacity-90">${esc(a.analisis.detencion.fundamentoLegal)}</p></div>
               <div class="flex flex-wrap gap-2">${recBtn('bodycam', 'Bodycam Axon', 'bg-blue-950 border-blue-400 text-blue-200')}${recBtn('taser', 'TASER Axon', 'bg-yellow-950 border-yellow-400 text-yellow-200')}${recBtn('lima1', 'Lima 1', 'bg-emerald-950 border-emerald-400 text-emerald-200')}${recBtn('summa', 'SUMMA 112', 'bg-emerald-950 border-emerald-400 text-emerald-200')}${recBtn('uvi', 'UVI Móvil', 'bg-emerald-950 border-emerald-400 text-emerald-200')}${recBtn('bomberos', 'Bomberos CAM', 'bg-red-950 border-red-400 text-red-200')}${recBtn('gruaG', 'Grúa La G', 'bg-amber-950 border-amber-400 text-amber-200')}</div>
               ${grp ? `<div class="p-3.5 rounded-xl bg-slate-950 border border-amber-500/40 space-y-2"><p class="text-xs font-bold text-amber-400 uppercase">Checklist: ${esc(grp.titulo)} (${checked.length}/${grp.items.length})</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${grp.items.map((it) => { const isOn = checked.includes(it.id); return `<button type="button" onclick="toggleChecklistItem('${grp.id}','${it.id}')" class="text-left p-2.5 rounded-xl border text-xs ${isOn ? 'bg-amber-950/60 border-amber-400 text-amber-100' : 'bg-slate-900 border-slate-800 text-slate-300'}"><p class="font-bold">${isOn ? '☑ ' : '☐ '}${esc(it.titulo)}</p><p class="text-[10px] text-amber-300 mt-0.5">${esc(it.normativa)}</p></button>`; }).join('')}</div></div>` : ''}
@@ -1578,64 +1757,40 @@
 
     function renderOrdenanzas() {
       const q = (state.searchOrdenanzas || '').toLowerCase();
-      const filtered = ORDENANZAS_TORREJON.filter((o) => !q || o.titulo.toLowerCase().includes(q) || o.materia.toLowerCase().includes(q) || (o.items || []).some((it) => it.toLowerCase().includes(q)));
-      const horariosCards = [
-        { titulo: 'Bares/Cafeterías', horario: 'L-J/D: 02:00h | V,S,Vísp: 02:30h' },
-        { titulo: 'Bares Especiales/Copas', horario: 'L-J/D: 03:00h | V,S,Vísp: 03:30h' },
-        { titulo: 'Discotecas/Salas Baile', horario: 'L-J/D: 05:30h | V,S,Vísp: 06:00h' },
-        { titulo: 'Terrazas Veladores', horario: 'Inv: 01:00h | Ver: 01:30h' },
-      ];
+      const filtered = ORDENANZAS_TORREJON.filter((o) => !q || o.titulo.toLowerCase().includes(q) || o.materia.toLowerCase().includes(q) || o.items.some((it) => it.toLowerCase().includes(q)));
       return `<div class="space-y-5">
-        <div class="bg-slate-900 border border-blue-500/40 rounded-2xl p-4 sm:p-5 space-y-3.5">
+        <div class="bg-slate-900 border border-blue-800/60 rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-sm font-extrabold text-blue-300 flex items-center gap-1.5"><span>📡</span><span>Monitor de Actualizaciones (BOE / BOCM / Torrejón de Ardoz)</span></h3>
-              <p class="text-xs text-slate-400 mt-0.5">Última comprobación manual: <span class="text-amber-300 font-semibold">${esc(state.boeLastCheck || 'Sin revisar')}</span></p>
+              <h2 class="text-sm font-extrabold text-blue-300">🛰️ Monitor de Actualizaciones (BOE / BOCM / Torrejón de Ardoz)</h2>
+              <p class="text-[11px] text-slate-400">Última comprobación manual: <span class="font-bold text-amber-400">${esc(state.boeLastCheck || 'Sin revisar')}</span></p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="state.showBoeUpdateForm=!state.showBoeUpdateForm;renderApp()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">+ Actualizar App con Novedad</button>
-              <button type="button" onclick="markBoeReviewedToday()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition">✓ Marcar como revisado hoy</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="state.showBoeUpdateForm=!state.showBoeUpdateForm;renderApp()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">+ Actualizar App con Novedad</button>
+              <button type="button" onclick="markBoeCheckedToday()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">✓ Marcar como revisado hoy</button>
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-            <a href="https://www.bocm.es/search?text=Torrej%C3%B3n+de+Ardoz" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500 transition flex items-center justify-between gap-2 text-slate-100 font-semibold">
-              <span>BOCM • Torrejón</span>
-              <span class="text-amber-400">↗</span>
-            </a>
-            <a href="https://www.bocm.es/search?text=LEPAR+espect%C3%A1culos+p%C3%BAblicos" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500 transition flex items-center justify-between gap-2 text-slate-100 font-semibold">
-              <span>BOCM • LEPAR / Bares</span>
-              <span class="text-amber-400">↗</span>
-            </a>
-            <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2015-3442" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500 transition flex items-center justify-between gap-2 text-slate-100 font-semibold">
-              <span>BOE • LOPSC / Penal</span>
-              <span class="text-amber-400">↗</span>
-            </a>
-            <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2015-11722" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500 transition flex items-center justify-between gap-2 text-slate-100 font-semibold">
-              <span>BOE • Tráfico / VMP</span>
-              <span class="text-amber-400">↗</span>
-            </a>
-          </div>
-          ${state.showBoeUpdateForm ? `<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
-            <p class="text-xs text-slate-300">Para incorporar una reforma, ordenanza o nueva circular al motor de análisis, añádela en la pestaña <strong>Mis Criterios</strong> indicando fecha, fuente oficial y artículos afectados.</p>
-            <button type="button" onclick="state.activeTab='criterios';state.showBoeUpdateForm=false;renderApp()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">Ir a Mis Criterios →</button>
-          </div>` : ''}
-        </div>
-
-        <div class="bg-slate-900 border border-amber-500/50 rounded-2xl p-4 sm:p-5 space-y-3.5">
-          <h3 class="text-sm font-extrabold text-amber-400">Horarios Oficiales de Cierre CAM (Orden 42/2017 y LEPAR 17/1997)</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            ${horariosCards.map((h) => `<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-              <p class="text-xs font-bold text-white">${esc(h.titulo)}</p>
-              <p class="text-[11px] font-mono text-amber-300">${esc(h.horario)}</p>
-            </div>`).join('')}
+          ${state.showBoeUpdateForm ? `<form onsubmit="handleBoeUpdateSubmit(event)" class="p-3 rounded-xl bg-slate-950 border border-slate-700 space-y-2"><input id="boe-tit" required placeholder="Título de la novedad normativa *" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white"/><textarea id="boe-con" required rows="3" placeholder="Resumen o preceptos aplicables *" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-white"></textarea><div class="flex gap-2 justify-end"><button type="button" onclick="state.showBoeUpdateForm=false;renderApp()" class="px-3 py-1 rounded bg-slate-800 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-3 py-1 rounded bg-emerald-600 text-xs font-bold text-white">Guardar en Criterios</button></div></form>` : ''}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <a href="https://www.bocm.es/" target="_blank" rel="noopener" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500 text-xs font-semibold text-slate-100"><span>BOCM • Torrejón</span><span class="text-amber-400">↗</span></a>
+            <a href="https://www.bocm.es/" target="_blank" rel="noopener" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500 text-xs font-semibold text-slate-100"><span>BOCM • LEPAR / Bares</span><span class="text-amber-400">↗</span></a>
+            <a href="https://www.boe.es/" target="_blank" rel="noopener" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500 text-xs font-semibold text-slate-100"><span>BOE • LOPSC / Penal</span><span class="text-amber-400">↗</span></a>
+            <a href="https://www.boe.es/" target="_blank" rel="noopener" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500 text-xs font-semibold text-slate-100"><span>BOE • Tráfico / VMP</span><span class="text-amber-400">↗</span></a>
           </div>
         </div>
 
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5">
-          <input type="text" value="${esc(state.searchOrdenanzas)}" oninput="state.searchOrdenanzas=this.value;renderApp()" placeholder="Buscar en ordenanzas (petardos, bozal, 01:30, acera...)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-400 outline-none focus:border-blue-500"/>
+        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-3">
+          <h2 class="text-sm font-extrabold text-amber-400">Horarios Oficiales de Cierre CAM (Orden 42/2017 y LEPAR 17/1997)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><p class="font-bold text-white">Bares/Cafeterías</p><p class="text-amber-400 font-mono mt-1">L-J/D: 02:00h | V,S,Vísp: 02:30h</p></div>
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><p class="font-bold text-white">Bares Especiales/Copas</p><p class="text-amber-400 font-mono mt-1">L-J/D: 03:00h | V,S,Vísp: 03:30h</p></div>
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><p class="font-bold text-white">Discotecas/Salas Baile</p><p class="text-amber-400 font-mono mt-1">L-J/D: 05:30h | V,S,Vísp: 06:00h</p></div>
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><p class="font-bold text-white">Terrazas Veladores</p><p class="text-amber-400 font-mono mt-1">Inv: 01:00h | Ver: 01:30h</p></div>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${filtered.map((o)=>`<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2.5"><div class="flex justify-between items-center text-[11px] gap-2"><span class="px-2.5 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800/60 font-semibold">${esc(o.materia)}</span><span class="text-amber-400 font-mono font-semibold">${esc(o.ref)}</span></div><h3 class="text-sm font-bold text-white">${esc(o.titulo)}</h3><ul class="text-xs text-slate-300 space-y-1">${o.items.map((it)=>`<li>• ${esc(it)}</li>`).join('')}</ul></div>`).join('')}</div>
+        <input type="text" value="${esc(state.searchOrdenanzas)}" oninput="state.searchOrdenanzas=this.value;renderApp()" placeholder="Buscar en ordenanzas (petardos, bozal, 01:30, acera...)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white outline-none focus:border-blue-500"/>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${filtered.map((o)=>`<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2"><div class="flex justify-between text-[11px]"><span class="px-2 py-0.5 rounded bg-blue-950 text-blue-300 font-semibold">${esc(o.materia)}</span><span class="text-amber-400 font-mono">${esc(o.ref)}</span></div><h3 class="text-sm font-bold text-white">${esc(o.titulo)}</h3><ul class="text-xs text-slate-300 space-y-1">${o.items.map((it)=>`<li>• ${esc(it)}</li>`).join('')}</ul></div>`).join('')}</div>
       </div>`;
     }
 
@@ -1645,83 +1800,67 @@
 
     function renderCriterios() {
       const e = state.editingSkillId ? state.skills.find((s) => s.id === state.editingSkillId) : null;
-      return `<div class="grid grid-cols-1 lg:grid-cols-12 gap-6"><form onsubmit="handleSkillSubmit(event)" class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 h-fit"><h2 class="text-base font-bold text-white">${e ? 'Editar Criterio' : 'Añadir Criterio'}</h2><input id="sk-tit" required value="${esc(e?.titulo||'')}" placeholder="Título *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/><select id="sk-cat" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"><option>Ordenanza Municipal</option><option>Penal / LECrim</option><option>Seguridad Ciudadana</option><option>Tráfico / Seguridad Vial</option><option>Operativa Local Torrejón</option><option>Normativa CAM</option></select><textarea id="sk-con" required rows="6" placeholder="Instrucción *" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white">${esc(e?.contenido||'')}</textarea><button class="w-full py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold">${e?'Guardar Cambios':'Guardar'}</button></form><div class="lg:col-span-7 space-y-3">${state.skills.map((s)=>`<div class="p-4 rounded-2xl border ${s.activa?'bg-slate-900 border-slate-800':'bg-slate-900/40 border-slate-800/50 opacity-60'}"><div class="flex justify-between gap-2"><span class="text-[11px] px-2 py-0.5 rounded bg-blue-950 text-blue-300">${esc(s.categoria)}</span><div class="flex gap-1.5"><button onclick="toggleSkillActive('${s.id}')" class="px-2 py-1 rounded text-xs font-bold ${s.activa?'bg-emerald-950 text-emerald-300':'bg-slate-800 text-slate-400'}">${s.activa?'Activo':'Inactivo'}</button><button onclick="startEditSkill('${s.id}')" class="px-2 py-1 rounded bg-blue-950 text-blue-300 text-xs font-bold">Editar</button><button onclick="deleteSkill('${s.id}')" class="px-2 py-1 rounded bg-red-950 text-red-300 text-xs font-bold">Eliminar</button></div></div><h3 class="text-sm font-bold text-white mt-1.5">${esc(s.titulo)}</h3><p class="text-xs text-slate-300 mt-1 whitespace-pre-line">${esc(s.contenido)}</p></div>`).join('')}</div></div>`;
+      return `<div class="grid grid-cols-1 lg:grid-cols-12 gap-6"><form onsubmit="handleSkillSubmit(event)" class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 h-fit"><h2 class="text-base font-bold text-white">${e ? 'Editar Criterio' : 'Añadir Criterio'}</h2><input id="sk-tit" required value="${esc(e?.titulo||'')}" placeholder="Título *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/><select id="sk-cat" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"><option>Ordenanza Municipal</option><option>Penal / LECrim</option><option>Seguridad Ciudadana</option><option>Tráfico / Seguridad Vial</option><option>Operativa Local Torrejón</option><option>Normativa CAM</option><option>Actualización BOE/BOCM</option></select><textarea id="sk-con" required rows="6" placeholder="Instrucción *" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white">${esc(e?.contenido||'')}</textarea><button class="w-full py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold">${e?'Guardar Cambios':'Guardar'}</button></form><div class="lg:col-span-7 space-y-3">${state.skills.map((s)=>`<div class="p-4 rounded-2xl border ${s.activa?'bg-slate-900 border-slate-800':'bg-slate-900/40 border-slate-800/50 opacity-60'}"><div class="flex justify-between gap-2"><span class="text-[11px] px-2 py-0.5 rounded bg-blue-950 text-blue-300">${esc(s.categoria)}</span><div class="flex gap-1.5"><button onclick="toggleSkillActive('${s.id}')" class="px-2 py-1 rounded text-xs font-bold ${s.activa?'bg-emerald-950 text-emerald-300':'bg-slate-800 text-slate-400'}">${s.activa?'Activo':'Inactivo'}</button><button onclick="startEditSkill('${s.id}')" class="px-2 py-1 rounded bg-blue-950 text-blue-300 text-xs font-bold">Editar</button><button onclick="deleteSkill('${s.id}')" class="px-2 py-1 rounded bg-red-950 text-red-300 text-xs font-bold">Eliminar</button></div></div><h3 class="text-sm font-bold text-white mt-1.5">${esc(s.titulo)}</h3><p class="text-xs text-slate-300 mt-1 whitespace-pre-line">${esc(s.contenido)}</p></div>`).join('')}</div></div>`;
     }
 
     function renderPerfil() {
       const p = state.profile;
       const gh = state.github || {};
       return `<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-6 space-y-5">
+        <div class="lg:col-span-6 space-y-6">
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-            <h2 class="text-base font-extrabold text-white">Perfil del Agente (Local)</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label class="text-xs text-slate-400 block mb-1">Nombre</label>
-                <input value="${esc(p.nombre)}" oninput="state.profile.nombre=this.value;state.profile.rol=isCarlosAdmin(this.value,state.profile.tip)?'admin':state.profile.rol;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-blue-500"/>
-              </div>
-              <div>
-                <label class="text-xs text-slate-400 block mb-1">TIP</label>
-                <input value="${esc(p.tip)}" oninput="state.profile.tip=this.value;state.profile.rol=isCarlosAdmin(state.profile.nombre,this.value)?'admin':state.profile.rol;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono outline-none focus:border-blue-500"/>
-              </div>
-              <div>
-                <label class="text-xs text-slate-400 block mb-1">TIP Compañero</label>
-                <input value="${esc(p.compañeroTip)}" oninput="state.profile.compañeroTip=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono outline-none focus:border-blue-500"/>
-              </div>
-              <div>
-                <label class="text-xs text-slate-400 block mb-1">Indicativo</label>
-                <input value="${esc(p.indicativo)}" oninput="state.profile.indicativo=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-blue-500"/>
-              </div>
-              <div class="sm:col-span-2">
-                <label class="text-xs text-slate-400 block mb-1">Unidad</label>
-                <input value="${esc(p.unidad)}" oninput="state.profile.unidad=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-blue-500"/>
-              </div>
+            <h2 class="text-base font-bold text-white">Perfil del Agente (Local)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="text-xs text-slate-400">Nombre</label><input value="${esc(p.nombre)}" oninput="state.profile.nombre=this.value;state.profile.rol=isCarlosAdmin(this.value,state.profile.tip)?'admin':state.profile.rol;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/></div>
+              <div><label class="text-xs text-slate-400">TIP</label><input value="${esc(p.tip)}" oninput="state.profile.tip=this.value;state.profile.rol=isCarlosAdmin(state.profile.nombre,this.value)?'admin':state.profile.rol;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white font-mono"/></div>
+              <div><label class="text-xs text-slate-400">TIP Compañero</label><input value="${esc(p.compañeroTip)}" oninput="state.profile.compañeroTip=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white font-mono"/></div>
+              <div><label class="text-xs text-slate-400">Indicativo</label><input value="${esc(p.indicativo)}" oninput="state.profile.indicativo=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/></div>
+              <div class="sm:col-span-2"><label class="text-xs text-slate-400">Unidad</label><input value="${esc(p.unidad)}" oninput="state.profile.unidad=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/></div>
             </div>
             <div class="grid grid-cols-2 gap-2.5 pt-1">
-              <button type="button" onclick="exportBackupJson()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition">Exportar .JSON</button>
-              <label class="py-2.5 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-800/70 text-xs font-bold text-blue-200 text-center cursor-pointer transition">Importar .JSON<input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden"/></label>
+              <button type="button" onclick="exportBackupJson()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">Exportar .JSON</button>
+              <label class="py-2.5 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-700/60 text-xs font-bold text-blue-200 text-center cursor-pointer">Importar .JSON<input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden"/></label>
             </div>
-            <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-800">
-              <button type="button" onclick="saveBackupToCloud()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition">☁️ Guardar en mi Nube</button>
-              <button type="button" onclick="loadBackupFromCloud()" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white transition">☁️ Cargar de mi Nube</button>
+            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800">
+              <button type="button" onclick="saveBackupToCloud()" class="py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-xs font-bold text-white">☁️ Guardar en mi Nube</button>
+              <button type="button" onclick="loadBackupFromCloud()" class="py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white">☁️ Cargar de mi Nube</button>
+            </div>
+            <div class="pt-1">
+              <label class="text-[11px] text-slate-400">URL de sincronización en la Nube (opcional, para otros dispositivos)</label>
+              <input value="${esc(state.cloudEndpoint || '')}" oninput="state.cloudEndpoint=this.value;saveStorage(STORAGE_KEYS.CLOUD_URL,state.cloudEndpoint)" placeholder="https://tu-proyecto.firebaseio.com/backups" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-[11px] text-white font-mono mt-1"/>
             </div>
           </div>
 
-          <form onsubmit="createCompanionProfile(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3.5">
-            <h3 class="text-sm font-extrabold text-white">Crear Perfiles de Compañeros (Solo Admin)</h3>
+          <form onsubmit="handleCreateCompanionProfile(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h2 class="text-base font-bold text-white">Crear Perfiles de Compañeros (Solo Admin)</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input id="cp-nombre" placeholder="Nombre" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-blue-500"/>
-              <input id="cp-tip" placeholder="TIP" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 font-mono outline-none focus:border-blue-500"/>
-              <input id="cp-ind" placeholder="Indicativo" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-blue-500"/>
-              <input id="cp-unidad" placeholder="Unidad" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-blue-500"/>
-              <select id="cp-rol" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-blue-500">
+              <input id="cp-nom" placeholder="Nombre" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/>
+              <input id="cp-tip" placeholder="TIP" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/>
+              <input id="cp-ind" placeholder="Indicativo" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/>
+              <input id="cp-uni" placeholder="Unidad" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/>
+              <select id="cp-rol" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white">
                 <option value="usuario">Permiso: Usuario</option>
                 <option value="admin">Permiso: Admin</option>
               </select>
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-extrabold text-white transition">Crear Perfil</button>
+              <button type="submit" class="py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">Crear Perfil</button>
             </div>
-            ${state.savedProfiles.length ? `<div class="space-y-1.5 pt-2 border-t border-slate-800">${state.savedProfiles.map((sp) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs"><div><p class="font-bold text-white">${esc(sp.nombre)} <span class="text-amber-400 font-mono">(${esc(sp.tip)})</span></p><p class="text-[10px] text-slate-400">${esc(sp.unidad)} • ${esc(sp.indicativo)} • ${sp.rol === 'admin' ? 'ADMIN' : 'USUARIO'}</p></div><div class="flex gap-1.5"><button type="button" onclick="loadProfileFromList('${esc(sp.id)}')" class="px-2.5 py-1 rounded bg-blue-950 text-blue-300 font-bold text-[11px]">Usar</button><button type="button" onclick="deleteProfileFromList('${esc(sp.id)}')" class="px-2.5 py-1 rounded bg-red-950 text-red-300 font-bold text-[11px]">Borrar</button></div></div>`).join('')}</div>` : ''}
           </form>
         </div>
 
-        <div class="lg:col-span-6">
-          <div class="bg-slate-900 border border-amber-500/60 rounded-2xl p-5 space-y-3.5">
-            <h2 class="text-base font-extrabold text-white">Actualizar Web en GitHub</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input value="${esc(gh.owner||'')}" oninput="state.github.owner=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="Usuario GitHub" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 font-mono outline-none focus:border-amber-500"/>
-              <input value="${esc(gh.repo||'pl-torrejon')}" oninput="state.github.repo=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="pl-torrejon" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 font-mono outline-none focus:border-amber-500"/>
-              <input value="${esc(gh.path||'index.html')}" oninput="state.github.path=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="index.html" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 font-mono outline-none focus:border-amber-500"/>
-              <input value="${esc(gh.branch||'main')}" oninput="state.github.branch=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="main" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 font-mono outline-none focus:border-amber-500"/>
-              <div class="sm:col-span-2">
-                <input type="password" value="${esc(gh.token||'')}" oninput="state.github.token=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="Token GitHub" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 font-mono outline-none focus:border-amber-500"/>
-              </div>
-            </div>
-            <label class="block w-full py-3 rounded-xl bg-slate-950 border border-dashed border-amber-500/70 hover:border-amber-400 text-center text-xs font-bold text-amber-300 cursor-pointer transition">
-              ${state.ghFileName ? `✓ Seleccionado: ${esc(state.ghFileName)}` : '1. Seleccionar .HTML Descargado'}
-              <input type="file" accept=".html,.htm" onchange="handleGhHtmlFileSelect(event)" class="hidden"/>
-            </label>
-            <button type="button" onclick="publishHtmlToGitHub()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-extrabold transition">2. Publicar Nuevo HTML en GitHub</button>
+        <div class="lg:col-span-6 bg-slate-900 border border-amber-500/60 rounded-2xl p-5 space-y-3">
+          <h2 class="text-base font-bold text-white">Actualizar Web en GitHub</h2>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input value="${esc(gh.owner||'')}" oninput="state.github.owner=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="Usuario GitHub" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/>
+            <input value="${esc(gh.repo||'pl-torrejon')}" oninput="state.github.repo=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="pl-torrejon" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/>
+            <input value="${esc(gh.path||'index.html')}" oninput="state.github.path=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="index.html" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/>
+            <input value="${esc(gh.branch||'main')}" oninput="state.github.branch=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="main" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/>
+            <input type="password" value="${esc(gh.token||'')}" oninput="state.github.token=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="Token GitHub" class="col-span-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/>
           </div>
+          <label class="block w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-dashed border-amber-500/70 text-center text-xs font-bold text-amber-300 cursor-pointer">
+            ${state.ghFileName ? `✓ Seleccionado: ${esc(state.ghFileName)}` : '1. Seleccionar .HTML Descargado'}
+            <input type="file" accept=".html,.htm" onchange="handleGhHtmlSelect(event)" class="hidden"/>
+          </label>
+          <button type="button" onclick="publishHtmlToGithub()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">2. Publicar Nuevo HTML en GitHub</button>
         </div>
       </div>`;
     }
