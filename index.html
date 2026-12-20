@@ -909,20 +909,27 @@
       const endpoint = (state.cloudEndpoint || '').trim().replace(/\/+$/, '');
       if (endpoint) {
         try {
-          const res = await fetch(`${endpoint}/${tipKey}.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
+          const isAppsScript = endpoint.includes('script.google.com');
+          const res = isAppsScript
+            ? await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ tip: tipKey, payload }),
+              })
+            : await fetch(`${endpoint}/${tipKey}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+              });
           if (!res.ok) throw new Error('HTTP ' + res.status);
-          showBanner(`☁️ Copia guardada en tu Nube remota y local para TIP ${state.profile.tip}.`, 'success');
+          showBanner(`☁️ Copia guardada en tu Nube (${isAppsScript ? 'Google Drive / Gmail' : 'remota'}) y local para TIP ${state.profile.tip}.`, 'success');
           return;
         } catch {
-          showBanner(`Guardado en copia local. No se pudo conectar con la Nube remota.`, 'warning');
+          showBanner(`Guardado en copia local. No se pudo conectar con tu Nube de Google/remota.`, 'warning');
           return;
         }
       }
-      showBanner(`☁️ Copia guardada en local para TIP ${state.profile.tip}.`, 'success');
+      showBanner(`☁️ Copia guardada en local para TIP ${state.profile.tip}. Pega tu URL de Google Apps Script para sincronizar con tu Gmail/Drive.`, 'info');
     }
 
     async function loadBackupFromCloud() {
@@ -931,7 +938,9 @@
       let payload = null;
       if (endpoint) {
         try {
-          const res = await fetch(`${endpoint}/${tipKey}.json`);
+          const isAppsScript = endpoint.includes('script.google.com');
+          const url = isAppsScript ? `${endpoint}?tip=${encodeURIComponent(tipKey)}` : `${endpoint}/${tipKey}.json`;
+          const res = await fetch(url);
           if (res.ok) payload = await res.json();
         } catch {}
       }
@@ -947,8 +956,34 @@
       if (Array.isArray(payload.history)) { state.history = payload.history; saveStorage(STORAGE_KEYS.HISTORY, state.history); }
       if (Array.isArray(payload.feedbackLog)) { state.feedbackLog = payload.feedbackLog; saveStorage(STORAGE_KEYS.FEEDBACK, state.feedbackLog); }
       if (payload.boeLastCheck) { state.boeLastCheck = payload.boeLastCheck; saveStorage(STORAGE_KEYS.BOE_CHECK, state.boeLastCheck); }
-      showBanner(`☁️ Datos cargados desde tu Nube (${endpoint ? 'remota' : 'local'}) para TIP ${state.profile.tip}.`, 'success');
+      showBanner(`☁️ Datos cargados desde tu Nube (${endpoint ? 'Google Drive / remota' : 'local'}) para TIP ${state.profile.tip}.`, 'success');
       renderApp();
+    }
+
+    function copyGoogleAppsScriptTemplate() {
+      const code = `function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var name = 'PL_Torrejon_Backup_' + (data.tip || 'default') + '.json';
+  var files = DriveApp.getFilesByName(name);
+  if (files.hasNext()) {
+    files.next().setContent(JSON.stringify(data.payload));
+  } else {
+    DriveApp.createFile(name, JSON.stringify(data.payload), MimeType.PLAIN_TEXT);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}
+function doGet(e) {
+  var tip = (e.parameter && e.parameter.tip) || 'default';
+  var name = 'PL_Torrejon_Backup_' + tip + '.json';
+  var files = DriveApp.getFilesByName(name);
+  if (!files.hasNext()) {
+    return ContentService.createTextOutput('{}').setMimeType(ContentService.MimeType.JSON);
+  }
+  var content = files.next().getBlob().getDataAsString();
+  return ContentService.createTextOutput(content).setMimeType(ContentService.MimeType.JSON);
+}`;
+      copyText(code);
+      showBanner('Código de Google Apps Script copiado. Pégalo en script.google.com, impleméntalo como Aplicación Web (Acceso: Cualquier usuario) y pega la URL aquí.', 'success');
     }
 
     function buildLocalGuidedQuestionPool(criterion, relato) {
@@ -1188,10 +1223,10 @@
             ${q.tipo === 'yesno' ? `<div class="grid grid-cols-2 gap-2"><button type="button" onclick="submitGuidedAnswer('respondida','Sí')" class="py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Sí</button><button type="button" onclick="submitGuidedAnswer('respondida','No')" class="py-2 rounded-xl bg-slate-800 border border-slate-600 text-white text-xs font-bold">No</button></div>`
               : q.tipo === 'multichoice' ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${q.opciones.map((op) => `<button type="button" onclick="submitGuidedAnswer('respondida','${esc(op).replace(/'/g, "\\'")}')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-blue-700 text-left text-xs font-semibold text-white">${esc(op)}</button>`).join('')}</div>`
               : `<div class="flex gap-2"><input id="guided-answer-input" type="${q.tipo === 'datetime' ? 'datetime-local' : 'text'}" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"/><button type="button" onclick="submitGuidedAnswer('respondida')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Responder</button></div>`}
-            <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
-              <button type="button" onclick="submitGuidedAnswer('desconocida')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] text-slate-300">Desconocida</button>
-              <button type="button" onclick="submitGuidedAnswer('pendiente')" class="px-2.5 py-1 rounded-lg bg-amber-950 text-[11px] text-amber-200">Pendiente</button>
-              <button type="button" onclick="submitGuidedAnswer('no_procede')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] text-slate-400">No procede</button>
+            <div class="pt-1 space-y-1.5">
+              <label class="text-[11px] text-slate-400">URL de sincronización en tu Google Drive / Gmail (opcional, para otros dispositivos)</label>
+              <input value="${esc(state.cloudEndpoint || '')}" oninput="state.cloudEndpoint=this.value;saveStorage(STORAGE_KEYS.CLOUD_URL,state.cloudEndpoint)" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-[11px] text-white font-mono mt-1"/>
+              <button type="button" onclick="copyGoogleAppsScriptTemplate()" class="text-[11px] font-bold text-amber-400 hover:underline">📋 Copiar script para conectar mi cuenta de Gmail / Google Drive (1 minuto)</button>
             </div>
           </div>` : ''}
         ${g.fase === 'resumen' && g.propuestaFinal ? `
@@ -1935,6 +1970,60 @@
           <button type="button" onclick="publishHtmlToGithub()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">2. Publicar Nuevo HTML en GitHub</button>
         </div>
       </div>`;
+    }
+
+    function handleGhHtmlSelect(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      state.ghFileName = f.name;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        state.ghFileContent = String(ev.target?.result || '');
+        showBanner(`HTML seleccionado: ${f.name}`, 'success');
+        renderApp();
+      };
+      r.readAsText(f);
+    }
+
+    async function publishHtmlToGithub() {
+      const gh = state.github || {};
+      if (!gh.owner || !gh.repo || !gh.path || !gh.token) {
+        showBanner('Completa usuario, repositorio, archivo y token de GitHub.', 'warning');
+        return;
+      }
+      if (!state.ghFileContent) {
+        showBanner('Selecciona primero el archivo .HTML descargado.', 'warning');
+        return;
+      }
+      try {
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/contents/${gh.path}`;
+        const headers = {
+          Authorization: `Bearer ${gh.token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+        };
+        let sha = undefined;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(gh.branch || 'main')}`, { headers });
+        if (getRes.ok) {
+          const meta = await getRes.json();
+          sha = meta.sha;
+        }
+        const contentB64 = btoa(unescape(encodeURIComponent(state.ghFileContent)));
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: `Actualización web PL Torrejón (${new Date().toLocaleString('es-ES')})`,
+            content: contentB64,
+            branch: gh.branch || 'main',
+            ...(sha ? { sha } : {}),
+          }),
+        });
+        if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
+        showBanner('Nuevo HTML publicado correctamente en GitHub.', 'success');
+      } catch (err) {
+        showBanner(`Error al publicar en GitHub: ${err.message}`, 'warning');
+      }
     }
 
     function renderApp() {
