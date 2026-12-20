@@ -58,6 +58,7 @@
       FEEDBACK: 'pl_torrejon_feedback_log_v1',
       CLOUD_PREFIX: 'pl_torrejon_cloud_backup_',
       CLOUD_URL: 'pl_torrejon_cloud_endpoint_v1',
+      GEMINI_KEY: 'pl_torrejon_gemini_api_key_v1',
     };
 
     const DEFAULT_PROFILE = {
@@ -406,6 +407,22 @@
           { id: 'm-persiste', titulo: 'Persistencia tras requerimiento policial', normativa: 'Art. 36.6 LOPSC 4/2015', gravedad: 'Grave', texto: 'Hacer caso omiso al requerimiento de cese.' },
         ],
       },
+      trafico: {
+        id: 'trafico', numero: '12', titulo: 'Delitos contra la Seguridad Vial', subtitulo: 'Arts. 379–385 CP / Alcoholemia / Sin Permiso',
+        relato: 'Intervención de tráfico por posible delito contra la seguridad vial en Torrejón de Ardoz.',
+        items: [
+          { id: 'tr-velocidad', titulo: 'Exceso de velocidad punible (+60 urbana / +80 interurbana)', normativa: 'Art. 379.1 Código Penal', gravedad: 'DELITO', penalDetencion: true, texto: 'Conducir superando en 60 km/h en vía urbana o en 80 km/h en vía interurbana la velocidad permitida.' },
+          { id: 'tr-alcohol', titulo: 'Alcohol (>0,60 mg/l aire o >1,2 g/l sangre) o influencia', normativa: 'Art. 379.2 Código Penal', gravedad: 'DELITO', penalDetencion: true, texto: 'Conducir bajo la influencia de bebidas alcohólicas o con tasa superior a 0,60 mg/l en aire espirado.' },
+          { id: 'tr-drogas', titulo: 'Conducción bajo influencia de drogas / estupefacientes', normativa: 'Art. 379.2 Código Penal', gravedad: 'DELITO', penalDetencion: true, texto: 'Conducir bajo la influencia de drogas tóxicas, estupefacientes o sustancias psicotrópicas.' },
+          { id: 'tr-temeraria', titulo: 'Conducción temeraria (peligro concreto / manifiesto desprecio)', normativa: 'Arts. 380 / 381 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Conducir con temeridad manifiesta poniendo en concreto peligro la vida o integridad de las personas.' },
+          { id: 'tr-abandono', titulo: 'Abandono del lugar del accidente (con heridos/fallecidos)', normativa: 'Art. 382 bis Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Abandonar voluntariamente el lugar del accidente existiendo lesiones o fallecimiento.' },
+          { id: 'tr-negativa', titulo: 'Negativa a someterse a pruebas de alcohol o drogas', normativa: 'Art. 383 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Negarse a someterse a las pruebas legalmente establecidas de comprobación de tasas de alcoholemia o drogas.' },
+          { id: 'tr-sinpermiso', titulo: 'Pérdida de vigencia / retirada judicial / nunca obtenido permiso', normativa: 'Art. 384 Código Penal', gravedad: 'DELITO', penalDetencion: true, texto: 'Conducir tras pérdida de vigencia por puntos, privación judicial o sin haber obtenido nunca permiso.' },
+          { id: 'tr-riesgo', titulo: 'Grave riesgo para la circulación (obstáculos / señalización)', normativa: 'Art. 385 Código Penal', gravedad: 'DELITO', penalDetencion: true, texto: 'Colocar obstáculos imprevisibles, derramar sustancias deslizantes o anular señalización.' },
+          { id: 'tr-inmovilizacion', titulo: 'Inmovilización / retirada del vehículo (Grúa Municipal La G)', normativa: 'Art. 104 LSV / Diligencia', gravedad: 'Diligencia', texto: 'Asegurar la inmovilización cautelar del vehículo y documentar su traslado o depósito.' },
+          { id: 'tr-sintomas', titulo: 'Acta de sintomatología externa y dos pruebas con intervalo', normativa: 'LECrim / Diligencia probatoria', gravedad: 'Diligencia', texto: 'Cumplimentar diligencia de signos externos y respetar al menos 10 minutos entre 1ª y 2ª prueba.' },
+        ],
+      },
     };
 
     const ORDENANZAS_TORREJON = [
@@ -447,6 +464,7 @@
       history: loadStorage(STORAGE_KEYS.HISTORY, []),
       github: loadStorage(STORAGE_KEYS.GITHUB, { owner: '', repo: 'pl-torrejon', path: 'index.html', branch: 'main', token: '' }),
       cloudEndpoint: loadStorage(STORAGE_KEYS.CLOUD_URL, ''),
+      geminiApiKey: loadStorage(STORAGE_KEYS.GEMINI_KEY, ''),
       ghFileContent: null,
       ghFileName: '',
       boeLastCheck: loadStorage(STORAGE_KEYS.BOE_CHECK, ''),
@@ -463,6 +481,7 @@
       ordenAdjuntoDataUrl: '',
       isRecording: false,
       voiceInterim: '',
+      isAnalyzing: false,
       guided: null,
       feedbackLog: loadStorage(STORAGE_KEYS.FEEDBACK, []),
     };
@@ -532,7 +551,7 @@
       const normRelato = normalizeText(relato);
       const sentences = splitSentences(relato);
       const stopWords = new Set(['para', 'como', 'esta', 'este', 'esto', 'pero', 'porque', 'cuando', 'donde', 'desde', 'hasta', 'entre', 'sobre', 'hacia', 'tiene', 'tienen', 'manifiesta', 'recibe', 'llamada', 'lugar', 'marchado', 'habia', 'sido', 'siendo', 'puede', 'pueden', 'todo', 'toda', 'todos', 'todas', 'unos', 'unas', 'cada', 'otro', 'otra', 'mismo', 'misma', 'estaba', 'estaban', 'despues', 'antes', 'durante', 'mediante', 'segun']);
-      const relatoTokens = normRelato.split(' ').filter((w) => w.length >= 4 && !stopWords.has(w));
+      const relatoTokens = normRelato.split(' ').filter((w) => w.length >= 3 && !stopWords.has(w));
       const activeSkills = (state.skills || []).filter((s) => s.activa);
 
       const matches = [];
@@ -550,8 +569,8 @@
         for (const tok of relatoTokens) {
           const stem = tok.slice(0, 5);
           if (normTitle.includes(tok)) { score += 5; literalHits.push(tok); }
-          else if (normBody.includes(tok)) { score += 2; literalHits.push(tok); }
-          else if (stem.length >= 5 && normAll.includes(stem)) { score += 1.5; semanticHits.push(`${tok} (raíz "${stem}")`); }
+          else if (normBody.includes(tok)) { score += 2.5; literalHits.push(tok); }
+          else if (stem.length >= 4 && normAll.includes(stem)) { score += 1.5; semanticHits.push(`${tok} (raíz "${stem}")`); }
         }
 
         for (const grp of SEMANTIC_CONCEPT_GROUPS) {
@@ -559,35 +578,23 @@
           const skillTerms = grp.terms.filter((tr) => normAll.includes(normalizeText(tr)));
           if (relatoTerms.length > 0 && skillTerms.length > 0) {
             const groupInTitle = grp.terms.some((tr) => normTitle.includes(normalizeText(tr)));
-            score += (groupInTitle ? 12 : 4) + Math.min(relatoTerms.length * 3, 9);
-            relatoTerms.forEach((rt) => {
-              if (hasNegationNear(normRelato, normalizeText(rt))) {
-                negationWarnings.push(`Posible negación o excepción cerca de "${rt}"`);
-                score -= 2;
+            score += (groupInTitle ? 12 : 5) + Math.min(relatoTerms.length * 3, 9);
+            contextualHits.push(`${grp.concept}: ${relatoTerms.slice(0, 3).join(', ')}`);
+            relatoTerms.forEach((tr) => {
+              if (hasNegationNear(normRelato, normalizeText(tr))) {
+                negationWarnings.push(`Posible negación cerca de "${tr}"`);
               }
             });
-            contextualHits.push(`${grp.concept} (relato: ${relatoTerms.slice(0, 3).join(', ')})`);
           }
         }
 
-        if (score >= 10) {
-          const uniqueLiteral = Array.from(new Set(literalHits));
-          const uniqueSemantic = Array.from(new Set(semanticHits));
-          const uniqueContext = Array.from(new Set(contextualHits));
-          let tipo = 'contextual';
-          if (uniqueLiteral.length >= 2 && uniqueContext.length === 0) tipo = 'literal';
-          else if (uniqueContext.length > 0 && uniqueLiteral.length <= 2) tipo = 'semántica / contextual';
-          else if (uniqueContext.length > 0 && uniqueLiteral.length > 2) tipo = 'literal + semántica';
-
-          const relevanciaPct = Math.min(99, Math.round((score / 38) * 100));
+        if (score >= 2) {
+          const relevanciaPct = Math.min(99, Math.max(25, Math.round(score * 3.5)));
           const nivelRelevancia = relevanciaPct >= 75 ? 'Alta' : relevanciaPct >= 45 ? 'Media' : 'Baja';
-          const bestFragment = sentences[0] || relato.slice(0, 180);
           const motivoParts = [];
-          if (uniqueLiteral.length) motivoParts.push(`Términos coincidentes: ${uniqueLiteral.slice(0, 5).join(', ')}`);
-          if (uniqueSemantic.length) motivoParts.push(`Variaciones: ${uniqueSemantic.slice(0, 3).join(', ')}`);
-          if (uniqueContext.length) motivoParts.push(`Equivalencia temática: ${uniqueContext.slice(0, 2).join(' | ')}`);
-          if (negationWarnings.length) motivoParts.push(`⚠️ Revisar negación: ${negationWarnings[0]}`);
-
+          if (literalHits.length) motivoParts.push(`Literal: ${literalHits.slice(0, 4).join(', ')}`);
+          if (semanticHits.length) motivoParts.push(`Raíces: ${semanticHits.slice(0, 3).join(', ')}`);
+          if (contextualHits.length) motivoParts.push(`Contexto: ${contextualHits.join(' | ')}`);
           matches.push({
             id: skill.id,
             titulo: skill.titulo,
@@ -596,19 +603,190 @@
             score,
             relevanciaPct,
             nivelRelevancia,
-            tipo,
-            fragmento: bestFragment,
-            motivo: motivoParts.join(' • '),
+            motivo: motivoParts.join(' • ') || 'Coincidencia parcial con el relato.',
             actuacionRecomendada: extractRecommendedActionFromCriterion(skill),
-            fundamentacion: `Aplicable por coincidencia ${tipo} (${nivelRelevancia}, ${relevanciaPct}%) con el criterio activo almacenado en "${skill.categoria}".`,
             negationWarnings,
           });
         }
       }
-      return matches.sort((a, b) => b.score - a.score).slice(0, 4);
+
+      return matches.sort((a, b) => b.score - a.score).slice(0, 8);
+    }
+
+    function selectQuickChecklist(groupId) {
+      state.activeChecklistGroup = groupId;
+      if (!state.currentAnalysis) {
+        state.relato = CHECKLIST_GROUPS[groupId].relato;
+        runAnalysis(CHECKLIST_GROUPS[groupId].relato, groupId);
+      } else {
+        showBanner(`Checklist "${CHECKLIST_GROUPS[groupId].titulo}" activado para añadir a la intervención actual.`, 'success');
+        syncDocsWithChecklist(groupId);
+        renderApp();
+      }
+    }
+
+    function acceptCriterionIntoCuadro3(criterioId) {
+      if (!state.currentAnalysis) return;
+      const skill = state.skills.find((s) => s.id === criterioId);
+      if (!skill) { showBanner('Criterio no encontrado.', 'warning'); return; }
+      const ia = state.currentAnalysis.analisis.analisisIA || {};
+      const geminiText = ia.geminiDirect?.text || ia.solucion || ia.actuacionPropuesta || '';
+      const grpId = state.activeChecklistGroup;
+      const grp = grpId ? CHECKLIST_GROUPS[grpId] : null;
+      const checkedIds = grp ? (state.checkedItems[grp.id] || []) : [];
+      const checkedList = grp ? grp.items.filter((it) => checkedIds.includes(it.id)) : [];
+
+      const integrado = {
+        criterioId: skill.id,
+        criterioTitulo: skill.titulo,
+        criterioCategoria: skill.categoria,
+        criterioActuacion: extractRecommendedActionFromCriterion(skill),
+        criterioContenido: skill.contenido,
+        geminiBase: geminiText,
+        checklistGrupo: grp ? grp.titulo : '',
+        checklistItems: checkedList,
+        updatedAt: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
+      };
+
+      state.currentAnalysis.analisis.solucionIntegrada = integrado;
+      syncIntegratedToDocs();
+      saveStorage(STORAGE_KEYS.HISTORY, state.history);
+      showBanner(`Criterio "${skill.titulo}" integrado en el Cuadro 3 y volcado en los documentos.`, 'success');
+      renderApp();
+    }
+
+    function syncIntegratedToDocs() {
+      const a = state.currentAnalysis;
+      if (!a) return;
+      const integ = a.analisis.solucionIntegrada;
+      const ia = a.analisis.analisisIA || {};
+      const p = state.profile;
+      const fecha = a.fecha || new Date().toLocaleString('es-ES');
+      const grpId = state.activeChecklistGroup;
+      const grp = grpId ? CHECKLIST_GROUPS[grpId] : null;
+      const checkedIds = grp ? (state.checkedItems[grp.id] || []) : [];
+      const selectedItems = grp ? grp.items.filter((it) => checkedIds.includes(it.id)) : [];
+
+      const checklistBlock = selectedItems.length
+        ? `\n\n--- CHECKLIST CONSTATADO (${grp.titulo}) ---\n` + selectedItems.map((it) => {
+            const tipo = it.penalDetencion ? '[VÍA PENAL / VALORAR DETENCIÓN]' : `[DENUNCIA / ${it.gravedad}]`;
+            return `• ${it.titulo} ${tipo}\n  Normativa: ${it.normativa}\n  Detalle: ${it.texto}`;
+          }).join('\n')
+        : '';
+
+      const geminiBlock = ia.geminiDirect?.text
+        ? `\n\n--- ANÁLISIS INDEPENDIENTE IA (GEMINI EN VIVO) ---\n${ia.geminiDirect.text.slice(0, 1800)}${ia.geminiDirect.text.length > 1800 ? '\n[...]' : ''}`
+        : `\n\n--- ANÁLISIS Y SOLUCIÓN ---\n${ia.solucion || ia.actuacionPropuesta || ''}`;
+
+      const criterioBlock = integ
+        ? `\n\n--- CRITERIO REGISTRADO INTEGRADO ---\n• ${integ.criterioTitulo} (${integ.criterioCategoria})\n• Actuación aplicada: ${integ.criterioActuacion}`
+        : '';
+
+      const recNames = [];
+      if (state.recursos.bodycam) recNames.push('Bodycam Axon');
+      if (state.recursos.taser) recNames.push('TASER Axon');
+      if (state.recursos.lima1) recNames.push('Lima 1');
+      if (state.recursos.summa) recNames.push('SUMMA 112');
+      if (state.recursos.uvi) recNames.push('UVI Móvil');
+      if (state.recursos.bomberos) recNames.push('Bomberos CAM');
+      if (state.recursos.gruaG) recNames.push('Grúa La G');
+      const recursosTxt = recNames.length ? recNames.join(', ') : 'Sin recursos externos adicionales.';
+
+      a.analisis.documentos.minuta = [
+        `MINUTA DE SERVICIO — POLICÍA LOCAL DE TORREJÓN DE ARDOZ`,
+        `UNIDAD: ${p.unidad} | INDICATIVO: ${p.indicativo}`,
+        `AGENTES: TIP ${p.tip} (${p.nombre}) / TIP ${p.compañeroTip}`,
+        `FECHA: ${fecha}`,
+        ``,
+        `1. ASUNTO: ${a.analisis.tituloCorto}`,
+        `2. HECHOS LITERALES:\n"${a.relato}"`,
+        `3. RECURSOS ACTIVADOS: ${recursosTxt}`,
+        geminiBlock,
+        criterioBlock,
+        checklistBlock,
+        `\nFdo.: Los agentes intervinientes.`,
+      ].join('\n');
+
+      a.analisis.documentos.comparecencia = [
+        `COMPARECENCIA / DILIGENCIAS — POLICÍA LOCAL DE TORREJÓN DE ARDOZ`,
+        `LUGAR: ${p.comisariaRef} | JUZGADO: ${p.juzgadoRef}`,
+        `FECHA: ${fecha} | INDICATIVO: ${p.indicativo}`,
+        `AGENTES: TIP ${p.tip} (${p.nombre}) / TIP ${p.compañeroTip}`,
+        ``,
+        `1. MOTIVO / ENCUADRE: ${a.analisis.tituloCorto}`,
+        `2. HECHOS:\n"${a.relato}"`,
+        `3. DECISIÓN DETENCIÓN: ${a.analisis.detencion.estado}`,
+        `   Fundamento: ${a.analisis.detencion.fundamentoLegal}`,
+        `4. RECURSOS: ${recursosTxt}`,
+        geminiBlock,
+        criterioBlock,
+        checklistBlock,
+        `\nFdo.: Los agentes comparecientes.`,
+      ].join('\n');
+
+      a.analisis.documentos.denuncia = [
+        `ACTA / BOLETÍN DE DENUNCIA — POLICÍA LOCAL DE TORREJÓN DE ARDOZ`,
+        `FECHA: ${fecha} | INDICATIVO: ${p.indicativo}`,
+        `AGENTES: TIP ${p.tip} (${p.nombre}) / TIP ${p.compañeroTip}`,
+        ``,
+        `1. ASUNTO: ${a.analisis.tituloCorto}`,
+        `2. HECHOS CONSTATADOS:\n"${a.relato}"`,
+        `3. ENCUADRE: ${a.analisis.encuadreJuridico.tipo} — ${a.analisis.encuadreJuridico.normativa}`,
+        criterioBlock,
+        checklistBlock,
+        `\nFdo.: Los agentes denunciantes.`,
+      ].join('\n');
+    }
+
+    async function callGeminiIndependentAI(relato) {
+      const apiKey = (state.geminiApiKey || '').trim();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const systemPrompt = `Eres un asesor jurídico y operativo experto para un agente de la Policía Local de Torrejón de Ardoz (Comunidad de Madrid, España).
+Analiza el relato de la intervención de forma independiente, práctica, rigurosa y estructurada.
+No inventes artículos ni ordenanzas. Adapta tu respuesta a la legislación estatal, de la Comunidad de Madrid y ordenanzas municipales de Torrejón de Ardoz.
+Responde en español con este formato claro y directo:
+1. RESUMEN EJECUTIVO (tipo de intervención, prioridad inmediata, qué comprobar y documentación necesaria).
+2. ENCUADRE JURÍDICO (penal vs administrativo vs ordenanza vs civil/asistencial, con artículos concretos).
+3. PROCEDIMIENTO PASO A PASO (Fases 1 a 6: actuación prioritaria, comprobaciones iniciales, actuación policial, pruebas/preservación, comunicaciones/coordinación y finalización).
+4. DETENCIÓN / FACULTADES Y LÍMITES (Arts. 490, 492 y 495 LECrim; Art. 16 y 20 LOPSC; derechos Art. 520 LECrim).
+5. ERRORES FRECUENTES A EVITAR Y PREGUNTAS CLAVE.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: `Relato de la intervención en Torrejón de Ardoz:\n"${relato}"` }] }],
+        tools: [{ google_search: {} }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let i = 0; i <= delays.length; i++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!response.ok) {
+            if (i < delays.length) { await new Promise((r) => setTimeout(r, delays[i])); continue; }
+            return null;
+          }
+          const result = await response.json();
+          const candidate = result.candidates?.[0];
+          const text = candidate?.content?.parts?.[0]?.text || '';
+          const sources = (candidate?.groundingMetadata?.groundingAttributions || [])
+            .map((a) => ({ uri: a.web?.uri, title: a.web?.title }))
+            .filter((s) => s.uri && s.title);
+          if (text) return { text, sources };
+          return null;
+        } catch {
+          if (i < delays.length) { await new Promise((r) => setTimeout(r, delays[i])); continue; }
+          return null;
+        }
+      }
+      return null;
     }
 
     async function runIndependentAIAnalysis(relato, fallbackLocal) {
+      const geminiRes = await callGeminiIndependentAI(relato);
       const t = normalizeText(relato);
       const isGeneric = /intervencion policial general/.test(normalizeText(fallbackLocal.actuacionPropuesta || ''));
       const hoy = new Date().toLocaleDateString('es-ES');
@@ -862,6 +1040,7 @@
       };
 
       return {
+        geminiDirect: geminiRes,
         solucion: solucionFinal,
         principiosBasicos: 'Adecuación al ordenamiento jurídico, congruencia, oportunidad, proporcionalidad y protección de las personas (Art. 5 LO 2/1986).',
         encuadreJuridico: encuadreFinal,
@@ -1250,26 +1429,34 @@ function doGet(e) {
     }
 
     async function runAnalysis(customText, forcedGroupId) {
+      if (state.isAnalyzing) return;
       const relato = (typeof customText === 'string' ? customText : state.relato).trim();
       if (!relato) { showBanner('Escriba o dicte primero el relato de la intervención.', 'warning'); return; }
-      state.relato = relato;
-      const t = relato.toLowerCase();
-      const fecha = new Date().toLocaleDateString('es-ES');
-      const hora = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-      const p = state.profile;
-      let groupId = forcedGroupId || null;
-      const hasPeleaLesiones = /pelea|ri[ñn]a|reyerta|agresi|brecha|sangr|herid|pu[ñn]etaz|patada|lesi[oó]n|golpe|botellaz|traumatismo/.test(t);
-      if (!groupId) {
-        if (/g[eé]nero|viog[eé]n|dom[eé]stica|alejamiento|marido|esposo|esposa|pareja|expareja|exmarido|exmujer|novio|novia|maltrato|filio|familiar|padre|madre|hijo|hija/.test(t)) groupId = 'viogen';
-        else if (hasPeleaLesiones) groupId = 'lesiones';
-        else if (/bar|copas|discoteca|pub|lepar|aforo|terraza|velador/.test(t)) groupId = 'bares';
-        else if (/droga|marihuana|hach[ií]s|coca[ií]na|tr[aá]fico|estupefaciente/.test(t)) groupId = 'drogas';
-        else if (/arma|navaja|machete|pu[ñn]al|cuchillo|bat|contundente/.test(t)) groupId = 'armas';
-        else if (/ppp|pitbull|rottweiler|staffordshire|bozal/.test(t)) groupId = 'ppp';
-        else if (/perro|animal|gato|mascota|cpa/.test(t)) groupId = 'animales';
-        else if (/vmp|patinete/.test(t)) groupId = 'vmp';
-        else if (/atentado|negativa a identificar|desobediencia|resistencia|acomet|agente|increp|insult|falta de respeto|menosprec|tomar por culo|mierda|gilipollas|cabr[oó]n|subnormal|hijo de puta|no valemos|nos dice/.test(t)) groupId = 'atentado';
-        else if (/banda|trinitario|ddp|juvenil/.test(t)) groupId = 'bandas';
+      const isNewRelato = !state.currentAnalysis || normalizeText(state.currentAnalysis.relato) !== normalizeText(relato);
+      if (isNewRelato && !forcedGroupId) {
+        state.recursos = { bodycam: false, taser: false, lima1: false, summa: false, uvi: false, bomberos: false, gruaG: false };
+        state.checkedItems = {};
+        state.activeChecklistGroup = null;
+        state.guided = null;
+      }
+      state.isAnalyzing = true;
+      renderApp();
+      try {
+        state.relato = relato;
+        const t = relato.toLowerCase();
+        const p = state.profile;
+        const now = new Date();
+        const fecha = now.toLocaleDateString('es-ES');
+        const hora = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        let groupId = forcedGroupId || null;
+        const hasPeleaLesiones = /pelea|ri[ñn]a|reyerta|agresi|brecha|sangr|herid|pu[ñn]etaz|patada|lesi[oó]n|golpe|botellaz|traumatismo/.test(t);
+        if (!groupId) {
+          if (/violencia|g[eé]nero|viogen|dom[eé]stica|pareja|expareja|maltrat|alejamiento|quebrantamiento/.test(t)) groupId = 'viogen';
+          else if (hasPeleaLesiones) groupId = 'lesiones';
+          else if (/bar|copas|discoteca|pub|lepar|aforo|terraza|velador|ocio nocturno/.test(t)) groupId = 'bares';
+          else if (/alcoholemia|0[.,]60|negativa a.*prueba|sin carnet|sin permiso|p[eé]rdida de vigencia|conducci[oó]n temeraria|379|380|381|382|383|384|385/.test(t)) groupId = 'trafico';
+          else if (/droga|marihuana|hach[ií]s|coca[ií]na|estupefaciente|porro|mdma|b[aá]scula|tr[aá]fico/.test(t)) groupId = 'drogas';
+          else if (/arma|navaja|machete|pu[ñn]al|cuchillo|bat|contundente/.test(t)) groupId = 'armas';
         else if (/hurto|robo|sustra/.test(t)) groupId = 'robos';
         else if (/ruido|m[uú]sica|fiesta|molestia/.test(t)) groupId = 'molestias';
       }
@@ -1438,6 +1625,18 @@ function doGet(e) {
           tipo: 'INFRACCIÓN ADMINISTRATIVA (ORD. CONTAMINACIÓN ACÚSTICA)',
           normativa: 'Ord. Contaminación Acústica Torrejón 2025 • Art. 18.2 CE • STSJ Madrid 291/2024 • Art. 36.6 LOPSC',
           resumen: 'Respetar inviolabilidad del domicilio (prohibida entrada forzada). Realizar constatación sensorial desde rellano/vía pública o medición con sonómetro (35 dB noche / 40 dB día).',
+        };
+      } else if (groupId === 'trafico') {
+        tituloCorto = 'Posible Delito contra la Seguridad Vial (Arts. 379–385 CP)';
+        encuadre = {
+          tipo: 'ILÍCITO PENAL — SEGURIDAD VIAL (ATESTADO E INMOVILIZACIÓN)',
+          normativa: 'Arts. 379 (velocidad/alcohol/drogas) • 380/381 (temeraria) • 382 bis (abandono) • 383 (negativa) • 384 (sin permiso) • 385 CP (grave riesgo)',
+          resumen: 'Asegurar la zona, identificar conductor y vehículo, practicar pruebas reglamentarias (intervalo mín. 10 min en etilómetro), rellenar acta de sintomatología, instruir atestado y valorar inmovilización con Grúa Municipal La G.',
+        };
+        detencion = {
+          estado: 'INVESTIGADO NO DETENIDO / VALORAR DETENCIÓN (ARTS. 380/381/382 BIS/383 CP)',
+          nivel: 'detencion',
+          fundamentoLegal: 'Art. 492 LECrim: habitualmente diligencias como investigado no detenido en delitos del Art. 379/384 CP si existe domicilio conocido y garantía de comparecencia; valorar detención en conducción temeraria con manifiesto desprecio, abandono de accidente, negativa persistente o riesgo grave.',
         };
       } else if (groupId === 'viogen') {
         const mujerAgredeHombre =
@@ -1622,7 +1821,10 @@ function doGet(e) {
       saveStorage(STORAGE_KEYS.HISTORY, state.history);
       markUnsynced();
       showBanner('Análisis completado. Ya puedes consultar el resultado y la documentación generada.', 'success');
-      renderApp();
+      } finally {
+        state.isAnalyzing = false;
+        renderApp();
+      }
     }
 
     function applyAnonimize() {
@@ -1663,19 +1865,35 @@ function doGet(e) {
     function toggleChecklistItem(grpId, itemId) {
       const current = state.checkedItems[grpId] || [];
       state.checkedItems[grpId] = current.includes(itemId) ? current.filter((x) => x !== itemId) : [...current, itemId];
-      syncDocsWithChecklist(grpId);
+      if (state.currentAnalysis) {
+        const grp = CHECKLIST_GROUPS[grpId];
+        const checkedList = grp ? grp.items.filter((it) => state.checkedItems[grpId].includes(it.id)) : [];
+        const existing = state.currentAnalysis.analisis.solucionIntegrada;
+        if (checkedList.length > 0 || existing?.criterioId) {
+          const ia = state.currentAnalysis.analisis.analisisIA || {};
+          const geminiText = ia.geminiDirect?.text || ia.solucion || ia.actuacionPropuesta || '';
+          state.currentAnalysis.analisis.solucionIntegrada = {
+            criterioId: existing?.criterioId || '',
+            criterioTitulo: existing?.criterioTitulo || '',
+            criterioCategoria: existing?.criterioCategoria || '',
+            criterioActuacion: existing?.criterioActuacion || '',
+            criterioContenido: existing?.criterioContenido || '',
+            geminiBase: geminiText,
+            checklistGrupo: grp ? grp.titulo : '',
+            checklistItems: checkedList,
+            updatedAt: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
+          };
+        } else {
+          state.currentAnalysis.analisis.solucionIntegrada = null;
+        }
+      }
+      syncIntegratedToDocs();
+      saveStorage(STORAGE_KEYS.HISTORY, state.history);
       renderApp();
     }
 
-    function setAiChecklistStatus(itemId, nuevoEstado) {
-      const list = state.currentAnalysis?.analisis?.analisisIA?.checklistEspecifico;
-      if (!list) return;
-      const item = list.find((x) => x.id === itemId);
-      if (item) {
-        item.estado = nuevoEstado;
-        saveStorage(STORAGE_KEYS.HISTORY, state.history);
-        renderApp();
-      }
+    function syncDocsWithChecklist(grpId) {
+      syncIntegratedToDocs();
     }
 
     function esc(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
@@ -1734,127 +1952,159 @@ function doGet(e) {
       const sensitiveFound = detectSensitiveData(state.relato);
       const grp = state.activeChecklistGroup ? CHECKLIST_GROUPS[state.activeChecklistGroup] : null;
       const checked = grp ? (state.checkedItems[grp.id] || []) : [];
-      const quickCards = Object.values(CHECKLIST_GROUPS).map((g) => `<button onclick="state.activeChecklistGroup='${g.id}';state.relato=CHECKLIST_GROUPS['${g.id}'].relato;runAnalysis(CHECKLIST_GROUPS['${g.id}'].relato,'${g.id}')" class="w-full text-left p-2.5 rounded-xl border ${state.activeChecklistGroup === g.id ? 'bg-blue-950/60 border-blue-500 text-white' : 'bg-slate-950 border-slate-800 text-slate-200'}"><p class="text-xs font-bold">${g.numero}. ${esc(g.titulo)}</p><p class="text-[10px] text-amber-400">${esc(g.subtitulo)}</p></button>`).join('');
+      const quickCards = Object.values(CHECKLIST_GROUPS).map((g) => `<button onclick="selectQuickChecklist('${g.id}')" class="w-full text-left p-2.5 rounded-xl border ${state.activeChecklistGroup === g.id ? 'bg-blue-950/60 border-blue-500 text-white' : 'bg-slate-950 border-slate-800 text-slate-200'}"><p class="text-xs font-bold">${g.numero}. ${esc(g.titulo)}</p><p class="text-[10px] text-amber-400">${esc(g.subtitulo)}</p></button>`).join('');
       const recBtn = (k, l, cls) => `<button onclick="toggleRecurso('${k}')" class="px-3 py-2 rounded-xl border text-xs font-bold ${state.recursos[k] ? cls : 'bg-slate-900 border-slate-700 text-slate-300'}">${state.recursos[k] ? '✓ ' : ''}${l}</button>`;
+      const activeSkillsOptions = (state.skills || []).filter((s) => s.activa).map((s) => `<option value="${esc(s.id)}">${esc(s.titulo)}</option>`).join('');
+      const integ = a?.analisis?.solucionIntegrada;
+      const alcResult = computeAlcoholemiaResult();
       return `<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div class="lg:col-span-5 space-y-4">
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between"><h2 class="text-base font-bold text-white">Relato de la Intervención</h2><div class="flex gap-2"><button onclick="applyAnonimize()" class="text-[11px] font-bold text-amber-300 hover:underline">Anonimizar RGPD</button><button onclick="state.relato='';state.currentAnalysis=null;state.activeChecklistGroup=null;state.guided=null;renderApp()" class="text-xs text-slate-400 hover:text-red-400">Limpiar</button></div></div>
+            <div class="flex items-center justify-between"><h2 class="text-base font-bold text-white">Relato de la Intervención</h2><div class="flex gap-2"><button onclick="state.showAlcCalc=!state.showAlcCalc;renderApp()" class="text-[11px] font-bold text-blue-300 hover:underline">🍷 Alcoholemia</button><button onclick="applyAnonimize()" class="text-[11px] font-bold text-amber-300 hover:underline">Anonimizar RGPD</button><button onclick="state.relato='';state.currentAnalysis=null;state.activeChecklistGroup=null;state.checkedItems={};state.recursos={bodycam:false,taser:false,lima1:false,summa:false,uvi:false,bomberos:false,gruaG:false};state.guided=null;renderApp()" class="text-xs text-slate-400 hover:text-red-400">Limpiar</button></div></div>
+            ${state.showAlcCalc ? `<div class="p-3 rounded-xl bg-slate-950 border border-blue-500/40 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between"><p class="font-bold text-blue-300">Calculadora de Alcoholemia (mg/l aire espirado)</p><button type="button" onclick="state.showAlcCalc=false;renderApp()" class="text-slate-400 hover:text-white text-[11px]">Cerrar</button></div>
+              <div class="grid grid-cols-3 gap-2">
+                <select onchange="state.alcTipo=this.value;renderApp()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white">
+                  <option value="general" ${state.alcTipo==='general'?'selected':''}>General (0,25)</option>
+                  <option value="novel" ${state.alcTipo==='novel'?'selected':''}>Novel / Prof. (0,15)</option>
+                </select>
+                <input type="number" step="0.01" min="0" value="${esc(state.alcT1)}" oninput="state.alcT1=this.value;renderApp()" placeholder="1ª prueba" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white font-mono"/>
+                <input type="number" step="0.01" min="0" value="${esc(state.alcT2)}" oninput="state.alcT2=this.value;renderApp()" placeholder="2ª prueba" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white font-mono"/>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><h3 class="text-xs font-bold uppercase text-slate-300 mb-2">Supuestos Rápidos (12 Bloques — Añade Checklist)</h3><div class="space-y-2 max-h-[460px] overflow-y-auto">${quickCards}</div></div>
+        </div>
+              ${alcResult ? `<div class="p-2.5 rounded-lg border ${alcResult.cls} space-y-1">
+                <p class="font-extrabold">${esc(alcResult.estado)}</p>
+                <p class="text-[11px] opacity-90">${esc(alcResult.detalle)}</p>
+                <button type="button" onclick="insertAlcoholemiaIntoRelato()" class="mt-1 px-2.5 py-1 rounded bg-slate-900/80 hover:bg-slate-800 text-[10px] font-bold text-white border border-slate-600">+ Añadir resultado al relato</button>
+              </div>` : `<p class="text-[11px] text-slate-400">Introduce la 1ª y/o 2ª prueba para calcular la infracción o posible delito (Art. 379.2 CP).</p>`}
+            </div>` : ''}
             ${sensitiveFound.length ? `<div class="px-3 py-1.5 rounded-lg bg-amber-950/80 border border-amber-500/60 text-[11px] text-amber-200">⚠️ Posibles datos personales: <strong>${sensitiveFound.join(', ')}</strong></div>` : ''}
             <textarea id="relato-textarea" oninput="state.relato=this.value" rows="5" placeholder="Relate o dicte la intervención en Torrejón de Ardoz..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white outline-none focus:border-blue-500">${esc(state.relato)}</textarea>
             <div class="grid grid-cols-2 gap-2.5">
               <button type="button" onclick="toggleVoice()" class="py-3 rounded-xl border text-xs font-bold text-white ${state.isRecording ? 'bg-red-600 border-red-400 animate-pulse' : 'bg-slate-800 border-slate-700'}">${state.isRecording ? '⏹ Detener Dictado' : '🎙️ Dictado por Voz'}</button>
-              <button type="button" onclick="runAnalysis()" class="py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-extrabold text-white">Analizar Intervención</button>
+              <button type="button" onclick="runAnalysis()" ${state.isAnalyzing ? 'disabled' : ''} class="py-3 rounded-xl ${state.isAnalyzing ? 'bg-blue-800 opacity-75 cursor-wait' : 'bg-blue-600 hover:bg-blue-500'} text-xs font-extrabold text-white">${state.isAnalyzing ? '⏳ Analizando con Gemini...' : 'Analizar Intervención'}</button>
             </div>
           </div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><h3 class="text-xs font-bold uppercase text-slate-300 mb-2">Supuestos Rápidos (11 Bloques)</h3><div class="space-y-2 max-h-[460px] overflow-y-auto">${quickCards}</div></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><h3 class="text-xs font-bold uppercase text-slate-300 mb-2">Supuestos Rápidos (11 Bloques — Añade Checklist)</h3><div class="space-y-2 max-h-[460px] overflow-y-auto">${quickCards}</div></div>
         </div>
         <div class="lg:col-span-7">
           ${!a ? `<div class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-8 text-center min-h-[380px] flex flex-col items-center justify-center"><h3 class="text-base font-bold text-white">Terminal Operativo - PL Torrejón de Ardoz</h3><p class="text-xs text-slate-400 mt-2 max-w-md">Escriba/dicte su intervención o seleccione un supuesto rápido y pulse <strong>Analizar Intervención</strong>.</p></div>` : `
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
               <div class="p-4 rounded-xl bg-blue-950/35 border border-blue-500/50 space-y-2.5 text-xs">
-                <p class="font-extrabold text-blue-300 uppercase">1. Análisis independiente de la IA</p>
-                <p class="text-slate-100 whitespace-pre-line"><strong>Solución propuesta:</strong> ${esc(a.analisis.analisisIA.solucion || a.analisis.analisisIA.actuacionPropuesta)}</p>
-                <p class="text-slate-200"><strong>Principios básicos de actuación:</strong> ${esc(a.analisis.analisisIA.principiosBasicos || 'Adecuación al ordenamiento jurídico, congruencia, oportunidad, proporcionalidad y protección de las personas (Art. 5 LO 2/1986).')}</p>
-                <p class="text-slate-300 whitespace-pre-line"><strong>Encuadre jurídico:</strong> ${esc(a.analisis.analisisIA.encuadreJuridico || a.analisis.analisisIA.fundamentacion)}</p>
-                <p class="text-slate-100 whitespace-pre-line"><strong>Procedimiento a seguir (PL Torrejón de Ardoz):</strong>\n${esc(a.analisis.analisisIA.procedimiento || a.analisis.analisisIA.actuacionPropuesta)}</p>
-
-                ${a.analisis.analisisIA.resumenEjecutivo ? `
-                  <div class="pt-2 border-t border-blue-500/30 space-y-1">
-                    <p class="font-bold text-amber-300 uppercase text-[11px]">Resumen ejecutivo</p>
-                    <p><strong>Tipo:</strong> ${esc(a.analisis.analisisIA.resumenEjecutivo.tipoIntervencion)} | <strong>Prioridad:</strong> ${esc(a.analisis.analisisIA.resumenEjecutivo.prioridad)}</p>
-                    <p><strong>Qué comprobar:</strong> ${esc(a.analisis.analisisIA.resumenEjecutivo.comprobar)}</p>
-                    <p><strong>No justificado ahora:</strong> ${esc(a.analisis.analisisIA.resumenEjecutivo.noJustificado)}</p>
-                    <p><strong>Servicios:</strong> ${esc(a.analisis.analisisIA.resumenEjecutivo.servicios)} | <strong>Docs:</strong> ${esc(a.analisis.analisisIA.resumenEjecutivo.documentacion)}</p>
-                  </div>
-                ` : ''}
-
-                ${a.analisis.analisisIA.fasesActuacion ? `
-                  <details class="rounded-lg bg-slate-950/70 border border-blue-500/30 overflow-hidden">
-                    <summary class="px-3 py-2 cursor-pointer font-bold text-blue-200">Guía de actuación paso a paso (6 fases)</summary>
-                    <div class="p-3 space-y-2 border-t border-blue-500/20 text-[11px]">
-                      ${a.analisis.analisisIA.fasesActuacion.map((f) => `<div class="p-2 rounded bg-slate-900/80 border border-slate-800 space-y-0.5"><p class="font-bold text-amber-300">${esc(f.fase)} <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">${esc(f.tipo)}</span></p><p><strong>Qué hacer:</strong> ${esc(f.que)}</p><p><strong>Cómo:</strong> ${esc(f.como)}</p><p><strong>Fundamento:</strong> ${esc(f.fundamento)}</p><p class="text-red-300"><strong>Evitar:</strong> ${esc(f.evitar)}</p></div>`).join('')}
-                    </div>
-                  </details>
-                ` : ''}
-
-                ${a.analisis.analisisIA.encuadreEstructurado ? `
-                  <details class="rounded-lg bg-slate-950/70 border border-blue-500/30 overflow-hidden">
-                    <summary class="px-3 py-2 cursor-pointer font-bold text-blue-200">Encuadre jurídico completo y facultades/límites</summary>
-                    <div class="p-3 space-y-2 border-t border-blue-500/20 text-[11px]">
-                      ${a.analisis.analisisIA.encuadreEstructurado.vias.map((v) => `<div class="p-2 rounded bg-slate-900/80 border border-slate-800"><p class="font-bold text-emerald-300">${esc(v.tipo)}</p><p><strong>Norma:</strong> ${esc(v.norma)}</p><p><strong>Requisitos:</strong> ${esc(v.requisitos)} • <strong>Pendiente:</strong> ${esc(v.pendientes)}</p><p><strong>Autoridad:</strong> ${esc(v.autoridad)}</p></div>`).join('')}
-                      <p class="text-slate-300"><strong>Diferenciación:</strong> ${esc(a.analisis.analisisIA.encuadreEstructurado.diferenciacion)}</p>
-                      ${(a.analisis.analisisIA.facultadesDerechos || []).map((fd) => `<p>• <strong>${esc(fd.facultad)}</strong> (${esc(fd.norma)}): ${esc(fd.condicion)}</p>`).join('')}
-                    </div>
-                  </details>
-                ` : ''}
-
-                ${a.analisis.analisisIA.arbolDecisiones ? `
-                  <details class="rounded-lg bg-slate-950/70 border border-blue-500/30 overflow-hidden">
-                    <summary class="px-3 py-2 cursor-pointer font-bold text-blue-200">Árbol de decisiones y Errores frecuentes</summary>
-                    <div class="p-3 space-y-2 border-t border-blue-500/20 text-[11px]">
-                      <p class="font-bold text-amber-300">Árbol de decisiones:</p>
-                      ${a.analisis.analisisIA.arbolDecisiones.map((d) => `<p>• <strong>${esc(d.condicion)}</strong> ${esc(d.accion)}</p>`).join('')}
-                      <p class="font-bold text-red-300 pt-1">Errores frecuentes y advertencias:</p>
-                      ${(a.analisis.analisisIA.erroresAdvertencias || []).map((e) => `<p>• ${esc(e)}</p>`).join('')}
-                    </div>
-                  </details>
-                ` : ''}
-
-                ${a.analisis.analisisIA.checklistEspecifico ? `
-                  <details class="rounded-lg bg-slate-950/70 border border-blue-500/30 overflow-hidden">
-                    <summary class="px-3 py-2 cursor-pointer font-bold text-blue-200">Lista de comprobación interactiva del análisis (${a.analisis.analisisIA.checklistEspecifico.length})</summary>
-                    <div class="p-3 space-y-1.5 border-t border-blue-500/20 text-[11px]">
-                      ${a.analisis.analisisIA.checklistEspecifico.map((ci) => `<div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded bg-slate-900 border border-slate-800"><span>${esc(ci.texto)}</span><select onchange="setAiChecklistStatus('${ci.id}', this.value)" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[10px] text-amber-300"><option ${ci.estado==='Realizado'?'selected':''}>Realizado</option><option ${ci.estado==='Pendiente'?'selected':''}>Pendiente</option><option ${ci.estado==='No procede'?'selected':''}>No procede</option><option ${ci.estado==='Pendiente de comprobación'?'selected':''}>Pendiente de comprobación</option></select></div>`).join('')}
-                    </div>
-                  </details>
-                ` : ''}
-
-                ${a.analisis.analisisIA.fuentesVerificables ? `
-                  <div class="pt-2 border-t border-blue-500/30 text-[10px] text-slate-300 flex flex-wrap gap-2 items-center">
-                    <span class="font-bold text-blue-300">Fuentes oficiales verificables:</span>
-                    ${a.analisis.analisisIA.fuentesVerificables.map((fv) => `<a href="${fv.url}" target="_blank" rel="noopener" class="underline text-amber-300 hover:text-amber-200">${esc(fv.nombre)} (${esc(fv.fecha)})</a>`).join(' • ')}
-                  </div>
-                ` : ''}
-
-                ${a.analisis.analisisIA.conclusionOperativa ? `
-                  <div class="pt-2 border-t border-blue-500/30 text-[11px] space-y-0.5">
-                    <p class="font-bold text-emerald-300 uppercase">Conclusión y actuación recomendada</p>
-                    <p><strong>Orden:</strong> ${esc(a.analisis.analisisIA.conclusionOperativa.enQueOrden)}</p>
-                    <p><strong>Evitar:</strong> ${esc(a.analisis.analisisIA.conclusionOperativa.queEvitar)}</p>
-                    <p><strong>Documentación:</strong> ${esc(a.analisis.analisisIA.conclusionOperativa.documentacion)}</p>
-                  </div>
-                ` : ''}
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="font-extrabold text-blue-300 uppercase">1. Análisis independiente de la IA ${a.analisis.analisisIA.geminiDirect ? '• GEMINI EN VIVO' : '• MOTOR LOCAL'}</p>
+                </div>
+                ${a.analisis.analisisIA.geminiDirect ? `
+                  <div class="p-3.5 rounded-xl bg-slate-950/90 border border-blue-400/50 text-slate-100 whitespace-pre-line leading-relaxed">${esc(a.analisis.analisisIA.geminiDirect.text)}</div>
+                  ${a.analisis.analisisIA.geminiDirect.sources?.length ? `<div class="text-[10px] text-slate-300 flex flex-wrap gap-2"><span class="font-bold text-blue-300">Fuentes consultadas por Gemini:</span>${a.analisis.analisisIA.geminiDirect.sources.map((s) => `<a href="${esc(s.uri)}" target="_blank" rel="noopener" class="underline text-amber-300">${esc(s.title)}</a>`).join(' • ')}</div>` : ''}
+                ` : `
+                  <p class="text-slate-100"><strong>Solución propuesta:</strong> ${esc(a.analisis.analisisIA.solucion || a.analisis.analisisIA.actuacionPropuesta || '')}</p>
+                  <p class="text-slate-200"><strong>Encuadre jurídico:</strong> ${esc(a.analisis.analisisIA.encuadreJuridico || a.analisis.analisisIA.fundamentacion || '')}</p>
+                  <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 whitespace-pre-line text-slate-200">${esc(a.analisis.analisisIA.procedimiento || '')}</div>
+                `}
               </div>
-              <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/40 space-y-2.5 text-xs">
-                <p class="font-extrabold text-emerald-300 uppercase">2. Criterios registrados (${(a.analisis.criteriosSemanticos || []).length} encontrados)</p>
-                ${(a.analisis.criteriosSemanticos || []).length === 0 ? `<p class="text-slate-400 italic">No se ha encontrado ningún criterio suficientemente relacionado.</p>` : a.analisis.criteriosSemanticos.map((c) => `
-                  <details class="rounded-lg bg-slate-900 border border-slate-800 overflow-hidden">
-                    <summary class="px-3 py-2 cursor-pointer font-semibold text-slate-100 flex justify-between gap-2"><span>${esc(c.titulo)}</span><span class="text-[10px] text-emerald-300">${esc(c.nivelRelevancia)} (${c.relevanciaPct}%)</span></summary>
-                    <div class="px-3 py-2.5 border-t border-slate-800 text-[11px] text-slate-300 space-y-1.5">
-                      <p><strong>Motivo:</strong> ${esc(c.motivo)}</p>
-                      <p><strong>Actuación recomendada:</strong> ${esc(c.actuacionRecomendada)}</p>
-                      <button type="button" onclick="startGuidedIntervention('${esc(c.id)}')" class="mt-2 w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Aceptar criterio e integrar solución</button>
+
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5 text-xs">
+                <p class="font-extrabold text-amber-400 uppercase">2. Criterios registrados</p>
+                ${(a.analisis.criteriosSemanticos || []).length ? (a.analisis.criteriosSemanticos || []).map((c) => `
+                  <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="font-bold text-white">${esc(c.titulo)}</span>
+                      <span class="text-[10px] px-2 py-0.5 rounded bg-blue-950 text-blue-300">${esc(c.nivelRelevancia)} (${c.relevanciaPct}%)</span>
                     </div>
-                  </details>`).join('')}
+                    <p class="text-[11px] text-slate-400">${esc(c.motivo)}</p>
+                    <p class="text-[11px] text-emerald-300">${esc(c.actuacionRecomendada)}</p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                      <button type="button" onclick="acceptCriterionIntoCuadro3('${c.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold">Integrar en Cuadro 3</button>
+                      <button type="button" onclick="startGuidedIntervention('${c.id}')" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-[11px] font-bold">Intervención guiada</button>
+                    </div>
+                  </div>
+                `).join('') : `<p class="text-slate-400">No se detectaron criterios automáticos. Puedes seleccionar uno manualmente:</p>`}
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <select id="manual-criterio-select" class="flex-1 min-w-[200px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">${activeSkillsOptions}</select>
+                  <button type="button" onclick="acceptCriterionIntoCuadro3(document.getElementById('manual-criterio-select').value)" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">Integrar criterio</button>
+              ${integ ? `<div class="p-4 rounded-xl bg-emerald-950/35 border border-emerald-500/60 space-y-2.5 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="font-extrabold text-emerald-300 uppercase">3. Solución Integrada (Gemini en Vivo${integ.criterioTitulo ? ' + Criterio' : ''}${integ.checklistItems?.length ? ' + Checklist' : ''})</p>
+                  <span class="text-[10px] text-emerald-200/80 font-mono">Actualizado ${esc(integ.updatedAt || '')}</span>
+                </div>
+                ${integ.geminiBase ? `<div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800"><p class="text-[10px] font-bold text-blue-300 uppercase mb-1">Análisis independiente de la IA${a.analisis.analisisIA.geminiDirect ? ' • GEMINI EN VIVO' : ''}</p><p class="text-slate-200 whitespace-pre-line max-h-40 overflow-y-auto leading-relaxed">${esc(integ.geminiBase)}</p></div>` : ''}
+                ${integ.criterioTitulo ? `<div class="p-2.5 rounded-lg bg-slate-950/80 border border-amber-500/30"><p class="text-[10px] font-bold text-amber-300 uppercase mb-1">Criterio registrado integrado</p><p class="text-slate-100"><strong>${esc(integ.criterioTitulo)}</strong> (${esc(integ.criterioCategoria)})</p><p class="text-slate-300 mt-0.5">${esc(integ.criterioActuacion)}</p></div>` : ''}
+                ${integ.checklistItems?.length ? `<div class="p-2.5 rounded-lg bg-slate-950/80 border border-emerald-500/30"><p class="text-[10px] font-bold text-emerald-300 uppercase mb-1">Checklist constatado (${esc(integ.checklistGrupo || '')})</p><ul class="space-y-1 text-slate-200">${integ.checklistItems.map((it) => `<li>• <strong>${esc(it.titulo)}</strong> <span class="text-amber-300 font-mono text-[10px]">(${esc(it.normativa)})</span></li>`).join('')}</ul></div>` : ''}
+              </div>` : ''}
+
+              ${grp ? `<div class="p-4 rounded-xl bg-slate-950 border border-blue-500/40 space-y-2 text-xs">
+                <div class="flex items-center justify-between"><p class="font-extrabold text-blue-300 uppercase">Checklist: ${esc(grp.titulo)}</p><button type="button" onclick="state.activeChecklistGroup=null;renderApp()" class="text-[11px] text-slate-400 hover:text-white">Ocultar</button></div>
+                <div class="space-y-1.5">${grp.items.map((it) => `<label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer"><input type="checkbox" ${checked.includes(it.id) ? 'checked' : ''} onchange="toggleChecklistItem('${grp.id}','${it.id}')" class="mt-0.5"/><span><strong class="text-white">${esc(it.titulo)}</strong> <span class="text-amber-400 font-mono text-[10px]">(${esc(it.normativa)})</span><br/><span class="text-slate-400 text-[11px]">${esc(it.texto)}</span></span></label>`).join('')}</div>
+              </div>` : ''}
+
+              <div class="flex flex-wrap gap-2">${recBtn('bodycam','Bodycam Axon','bg-blue-700 border-blue-400 text-white')}${recBtn('taser','TASER Axon','bg-amber-600 border-amber-400 text-white')}${recBtn('lima1','Lima 1','bg-emerald-700 border-emerald-400 text-white')}${recBtn('summa','SUMMA 112','bg-emerald-700 border-emerald-400 text-white')}${recBtn('uvi','UVI Móvil','bg-emerald-700 border-emerald-400 text-white')}${recBtn('bomberos','Bomberos CAM','bg-red-700 border-red-400 text-white')}${recBtn('gruaG','Grúa La G','bg-slate-700 border-slate-400 text-white')}</div>
+
+              <div class="space-y-2">
+                <div class="flex flex-wrap gap-1.5">${[['minuta','Minuta'],['comparecencia','Comparecencia'],['denuncia','Boletín / Acta'],['parte','Parte Rápido']].map(([id,label]) => `<button type="button" onclick="state.activeDocTab='${id}';renderApp()" class="px-3 py-1.5 rounded-lg text-xs font-bold ${state.activeDocTab === id ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300'}">${label}</button>`).join('')}</div>
+                <textarea rows="10" oninput="if(state.activeDocTab!=='parte'){state.currentAnalysis.analisis.documentos[state.activeDocTab]=this.value;saveStorage(STORAGE_KEYS.HISTORY,state.history)}" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-100">${esc(state.activeDocTab === 'parte' ? buildParteRapido(a) : (a.analisis.documentos[state.activeDocTab] || ''))}</textarea>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="copyCurrentDoc()" class="flex-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">Copiar documento</button>
+                  <button type="button" onclick="openCompletePdfPrint()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">PDF Completo</button>
+                  <button type="button" onclick="downloadUnifiedTxt()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">.TXT</button>
+                </div>
               </div>
               ${renderGuidedPanel()}
-              <div class="p-3.5 rounded-xl border text-xs ${a.analisis.detencion.nivel === 'detencion' ? 'bg-red-950/70 border-red-500/70 text-red-100' : 'bg-emerald-950/60 border-emerald-500/60 text-emerald-100'}"><p class="font-extrabold">${esc(a.analisis.detencion.estado)}</p><p class="mt-1 opacity-90">${esc(a.analisis.detencion.fundamentoLegal)}</p></div>
-              <div class="flex flex-wrap gap-2">${recBtn('bodycam', 'Bodycam Axon', 'bg-blue-950 border-blue-400 text-blue-200')}${recBtn('taser', 'TASER Axon', 'bg-yellow-950 border-yellow-400 text-yellow-200')}${recBtn('lima1', 'Lima 1', 'bg-emerald-950 border-emerald-400 text-emerald-200')}${recBtn('summa', 'SUMMA 112', 'bg-emerald-950 border-emerald-400 text-emerald-200')}${recBtn('uvi', 'UVI Móvil', 'bg-emerald-950 border-emerald-400 text-emerald-200')}${recBtn('bomberos', 'Bomberos CAM', 'bg-red-950 border-red-400 text-red-200')}${recBtn('gruaG', 'Grúa La G', 'bg-amber-950 border-amber-400 text-amber-200')}</div>
-              ${grp ? `<div class="p-3.5 rounded-xl bg-slate-950 border border-amber-500/40 space-y-2"><p class="text-xs font-bold text-amber-400 uppercase">Checklist: ${esc(grp.titulo)} (${checked.length}/${grp.items.length})</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${grp.items.map((it) => { const isOn = checked.includes(it.id); return `<button type="button" onclick="toggleChecklistItem('${grp.id}','${it.id}')" class="text-left p-2.5 rounded-xl border text-xs ${isOn ? 'bg-amber-950/60 border-amber-400 text-amber-100' : 'bg-slate-900 border-slate-800 text-slate-300'}"><p class="font-bold">${isOn ? '☑ ' : '☐ '}${esc(it.titulo)}</p><p class="text-[10px] text-amber-300 mt-0.5">${esc(it.normativa)}</p></button>`; }).join('')}</div></div>` : ''}
-              <div class="space-y-2.5 pt-2 border-t border-slate-800">
-                <div class="grid grid-cols-4 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold">
-                  <button type="button" onclick="state.activeDocTab='minuta';renderApp()" class="py-2 rounded-lg ${state.activeDocTab==='minuta'?'bg-blue-700 text-white':'text-slate-400'}">Minuta</button>
-                  <button type="button" onclick="state.activeDocTab='comparecencia';renderApp()" class="py-2 rounded-lg ${state.activeDocTab==='comparecencia'?'bg-blue-700 text-white':'text-slate-400'}">Comparecencia</button>
-                  <button type="button" onclick="state.activeDocTab='denuncia';renderApp()" class="py-2 rounded-lg ${state.activeDocTab==='denuncia'?'bg-amber-600 text-slate-950':'text-slate-400'}">Boletín / Acta</button>
-                  <button type="button" onclick="state.activeDocTab='parte';renderApp()" class="py-2 rounded-lg ${state.activeDocTab==='parte'?'bg-emerald-700 text-white':'text-slate-400'}">Parte Rápido</button>
-                </div>
-                <textarea readonly rows="9" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-100">${esc(state.activeDocTab === 'parte' ? buildParteRapido(a) : (a.analisis.documentos[state.activeDocTab] || ''))}</textarea>
-                <div class="flex flex-wrap gap-2"><button type="button" onclick="copyCurrentDoc()" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Copiar Documento</button><button type="button" onclick="openCompletePdfPrint()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">PDF Completo</button><button type="button" onclick="downloadUnifiedTxt()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">Descargar .TXT</button></div>
-              </div>
-            </div>`}
+            </div>
+          `}
         </div>
       </div>`;
+    }
+
+    function computeAlcoholemiaResult() {
+      const t1 = parseFloat(String(state.alcT1 || '').replace(',', '.'));
+      const t2 = parseFloat(String(state.alcT2 || '').replace(',', '.'));
+      if (isNaN(t1) && isNaN(t2)) return null;
+      const val = (!isNaN(t1) && !isNaN(t2)) ? Math.min(t1, t2) : (!isNaN(t1) ? t1 : t2);
+      const limite = state.alcTipo === 'novel' ? 0.15 : 0.25;
+      const limiteGrave = state.alcTipo === 'novel' ? 0.30 : 0.50;
+      const tipoTxt = state.alcTipo === 'novel' ? 'Novel / Profesional' : 'General';
+      if (val > 0.60) {
+        return {
+          val,
+          estado: `DELITO CONTRA LA SEGURIDAD VIAL (${val.toFixed(2)} mg/l)`,
+          detalle: `Art. 379.2 CP (tasa > 0,60 mg/l en aire espirado). Procede atestado e inmovilización del vehículo (Grúa La G). Conductor: ${tipoTxt}.`,
+          cls: 'bg-red-950/80 border-red-500 text-red-100',
+        };
+      }
+      if (val > limiteGrave) {
+        return {
+          val,
+          estado: `SANCIÓN MUY GRAVE: 1.000 € / 6 PUNTOS (${val.toFixed(2)} mg/l)`,
+          detalle: `Art. 20.1 RGCir (doble del límite para ${tipoTxt}: > ${limiteGrave.toFixed(2)} mg/l). Procede inmovilización.`,
+          cls: 'bg-amber-950/80 border-amber-500 text-amber-100',
+        };
+      }
+      if (val > limite) {
+        return {
+          val,
+          estado: `SANCIÓN ADMINISTRATIVA: 500 € / 4 PUNTOS (${val.toFixed(2)} mg/l)`,
+          detalle: `Art. 20.1 RGCir (supera el límite de ${limite.toFixed(2)} mg/l para ${tipoTxt}). Procede inmovilización.`,
+          cls: 'bg-yellow-950/70 border-yellow-500 text-yellow-100',
+        };
+      }
+      return {
+        val,
+        estado: `TASA NEGATIVA / DENTRO DEL LÍMITE (${val.toFixed(2)} mg/l)`,
+        detalle: `No supera el límite legal de ${limite.toFixed(2)} mg/l para conductor ${tipoTxt}.`,
+        cls: 'bg-emerald-950/70 border-emerald-500 text-emerald-100',
+      };
+    }
+
+    function insertAlcoholemiaIntoRelato() {
+      const res = computeAlcoholemiaResult();
+      if (!res) return;
+      const t1Txt = state.alcT1 ? `${state.alcT1} mg/l` : 'sin dato';
+      const t2Txt = state.alcT2 ? `${state.alcT2} mg/l` : 'sin dato';
+      const line = `Pruebas de alcoholemia (${state.alcTipo === 'novel' ? 'novel/profesional' : 'general'}): 1ª prueba ${t1Txt}, 2ª prueba ${t2Txt}. ${res.estado}.`;
+      state.relato = state.relato ? `${state.relato.trim()}\n${line}` : line;
+      showBanner('Resultado de alcoholemia añadido al relato.', 'success');
+      renderApp();
     }
 
     function renderOrdenes() {
@@ -1902,73 +2152,11 @@ function doGet(e) {
     }
 
     function renderHistorial() {
-      return `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.history.length===0?`<div class="col-span-2 p-10 text-center text-slate-400 text-sm">Sin intervenciones guardadas.</div>`:state.history.map((item)=>`<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2"><span class="text-xs font-mono text-slate-400">${esc(item.fecha)}</span><h3 class="text-sm font-bold text-white">${esc(item.analisis?.tituloCorto||'Intervención')}</h3><p class="text-xs text-slate-400 line-clamp-2">${esc(item.relato)}</p><div class="flex justify-between pt-2 border-t border-slate-800"><button onclick="openHistoryItem('${item.id}')" class="px-3 py-1 rounded bg-blue-950 text-blue-300 text-xs font-bold">Abrir</button><button onclick="deleteHistoryItem('${item.id}')" class="px-3 py-1 rounded bg-red-950 text-red-300 text-xs font-bold">Eliminar</button></div></div>`).join('')}</div>`;
-    }
-
-    function renderCriterios() {
-      const e = state.editingSkillId ? state.skills.find((s) => s.id === state.editingSkillId) : null;
-      return `<div class="grid grid-cols-1 lg:grid-cols-12 gap-6"><form onsubmit="handleSkillSubmit(event)" class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 h-fit"><h2 class="text-base font-bold text-white">${e ? 'Editar Criterio' : 'Añadir Criterio'}</h2><input id="sk-tit" required value="${esc(e?.titulo||'')}" placeholder="Título *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/><select id="sk-cat" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"><option>Ordenanza Municipal</option><option>Penal / LECrim</option><option>Seguridad Ciudadana</option><option>Tráfico / Seguridad Vial</option><option>Operativa Local Torrejón</option><option>Normativa CAM</option><option>Actualización BOE/BOCM</option></select><textarea id="sk-con" required rows="6" placeholder="Instrucción *" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white">${esc(e?.contenido||'')}</textarea><button class="w-full py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold">${e?'Guardar Cambios':'Guardar'}</button></form><div class="lg:col-span-7 space-y-3">${state.skills.map((s)=>`<div class="p-4 rounded-2xl border ${s.activa?'bg-slate-900 border-slate-800':'bg-slate-900/40 border-slate-800/50 opacity-60'}"><div class="flex justify-between gap-2"><span class="text-[11px] px-2 py-0.5 rounded bg-blue-950 text-blue-300">${esc(s.categoria)}</span><div class="flex gap-1.5"><button onclick="toggleSkillActive('${s.id}')" class="px-2 py-1 rounded text-xs font-bold ${s.activa?'bg-emerald-950 text-emerald-300':'bg-slate-800 text-slate-400'}">${s.activa?'Activo':'Inactivo'}</button><button onclick="startEditSkill('${s.id}')" class="px-2 py-1 rounded bg-blue-950 text-blue-300 text-xs font-bold">Editar</button><button onclick="deleteSkill('${s.id}')" class="px-2 py-1 rounded bg-red-950 text-red-300 text-xs font-bold">Eliminar</button></div></div><h3 class="text-sm font-bold text-white mt-1.5">${esc(s.titulo)}</h3><p class="text-xs text-slate-300 mt-1 whitespace-pre-line">${esc(s.contenido)}</p></div>`).join('')}</div></div>`;
-    }
-
-    function renderPerfil() {
-      const p = state.profile;
-      const gh = state.github || {};
-      return `<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-6 space-y-6">
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-            <h2 class="text-base font-bold text-white">Perfil del Agente (Local)</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div><label class="text-xs text-slate-400">Nombre</label><input value="${esc(p.nombre)}" oninput="state.profile.nombre=this.value;state.profile.rol=isCarlosAdmin(this.value,state.profile.tip)?'admin':state.profile.rol;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/></div>
-              <div><label class="text-xs text-slate-400">TIP</label><input value="${esc(p.tip)}" oninput="state.profile.tip=this.value;state.profile.rol=isCarlosAdmin(state.profile.nombre,this.value)?'admin':state.profile.rol;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white font-mono"/></div>
-              <div><label class="text-xs text-slate-400">TIP Compañero</label><input value="${esc(p.compañeroTip)}" oninput="state.profile.compañeroTip=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white font-mono"/></div>
-              <div><label class="text-xs text-slate-400">Indicativo</label><input value="${esc(p.indicativo)}" oninput="state.profile.indicativo=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/></div>
-              <div class="sm:col-span-2"><label class="text-xs text-slate-400">Unidad</label><input value="${esc(p.unidad)}" oninput="state.profile.unidad=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/></div>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5 pt-1">
-              <button type="button" onclick="exportBackupJson()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">Exportar .JSON</button>
-              <label class="py-2.5 rounded-xl bg-blue-950 hover:bg-blue-900 border border-blue-700/60 text-xs font-bold text-blue-200 text-center cursor-pointer">Importar .JSON<input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden"/></label>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800">
-              <button type="button" onclick="saveBackupToCloud()" class="py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-xs font-bold text-white">☁️ Guardar en mi Nube</button>
-              <button type="button" onclick="loadBackupFromCloud()" class="py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white">☁️ Cargar de mi Nube</button>
-            </div>
-            <div class="pt-1">
-              <label class="text-[11px] text-slate-400">URL de sincronización en la Nube (opcional, para otros dispositivos)</label>
-              <input value="${esc(state.cloudEndpoint || '')}" oninput="state.cloudEndpoint=this.value;saveStorage(STORAGE_KEYS.CLOUD_URL,state.cloudEndpoint)" placeholder="https://tu-proyecto.firebaseio.com/backups" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-[11px] text-white font-mono mt-1"/>
-            </div>
-          </div>
-
-          <form onsubmit="handleCreateCompanionProfile(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-            <h2 class="text-base font-bold text-white">Crear Perfiles de Compañeros (Solo Admin)</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input id="cp-nom" placeholder="Nombre" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/>
-              <input id="cp-tip" placeholder="TIP" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/>
-              <input id="cp-ind" placeholder="Indicativo" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/>
-              <input id="cp-uni" placeholder="Unidad" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"/>
-              <select id="cp-rol" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white">
-                <option value="usuario">Permiso: Usuario</option>
-                <option value="admin">Permiso: Admin</option>
-              </select>
-              <button type="submit" class="py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">Crear Perfil</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="lg:col-span-6 bg-slate-900 border border-amber-500/60 rounded-2xl p-5 space-y-3">
-          <h2 class="text-base font-bold text-white">Actualizar Web en GitHub</h2>
-          <div class="grid grid-cols-2 gap-2.5">
-            <input value="${esc(gh.owner||'')}" oninput="state.github.owner=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="Usuario GitHub" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/>
-            <input value="${esc(gh.repo||'pl-torrejon')}" oninput="state.github.repo=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="pl-torrejon" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/>
-            <input value="${esc(gh.path||'index.html')}" oninput="state.github.path=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="index.html" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/>
-            <input value="${esc(gh.branch||'main')}" oninput="state.github.branch=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="main" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/>
-            <input type="password" value="${esc(gh.token||'')}" oninput="state.github.token=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="Token GitHub" class="col-span-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"/>
-          </div>
-          <label class="block w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-dashed border-amber-500/70 text-center text-xs font-bold text-amber-300 cursor-pointer">
-            ${state.ghFileName ? `✓ Seleccionado: ${esc(state.ghFileName)}` : '1. Seleccionar .HTML Descargado'}
-            <input type="file" accept=".html,.htm" onchange="handleGhHtmlSelect(event)" class="hidden"/>
-          </label>
-          <button type="button" onclick="publishHtmlToGithub()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">2. Publicar Nuevo HTML en GitHub</button>
-        </div>
+      const q = (state.searchHistory || '').toLowerCase().trim();
+      const filtered = state.history.filter((item) => !q || String(item.fecha || '').toLowerCase().includes(q) || String(item.analisis?.tituloCorto || '').toLowerCase().includes(q) || String(item.relato || '').toLowerCase().includes(q));
+      return `<div class="space-y-4">
+        <input type="text" value="${esc(state.searchHistory || '')}" oninput="state.searchHistory=this.value;renderApp()" placeholder="Buscar en historial por fecha, asunto o palabra clave..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white outline-none focus:border-blue-500"/>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${filtered.length===0?`<div class="col-span-2 p-10 text-center text-slate-400 text-sm">${state.history.length===0?'Sin intervenciones guardadas.':'No hay coincidencias para esa búsqueda.'}</div>`:filtered.map((item)=>`<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2"><span class="text-xs font-mono text-slate-400">${esc(item.fecha)}</span><h3 class="text-sm font-bold text-white">${esc(item.analisis?.tituloCorto||'Intervención')}</h3><p class="text-xs text-slate-400 line-clamp-2">${esc(item.relato)}</p><div class="flex justify-between pt-2 border-t border-slate-800"><button onclick="openHistoryItem('${item.id}')" class="px-3 py-1 rounded bg-blue-950 text-blue-300 text-xs font-bold">Abrir</button><button onclick="deleteHistoryItem('${item.id}')" class="px-3 py-1 rounded bg-red-950 text-red-300 text-xs font-bold">Eliminar</button></div></div>`).join('')}</div>
       </div>`;
     }
 
@@ -2024,6 +2212,98 @@ function doGet(e) {
       } catch (err) {
         showBanner(`Error al publicar en GitHub: ${err.message}`, 'warning');
       }
+    }
+
+    function renderCriterios() {
+      const e = state.editingSkillId ? state.skills.find((s) => s.id === state.editingSkillId) : null;
+      return `<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form onsubmit="handleSkillSubmit(event)" class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 h-fit">
+          <h2 class="text-base font-bold text-white">${e ? 'Editar Criterio' : 'Nuevo Criterio Operativo'}</h2>
+          <input id="sk-tit" required value="${esc(e?.titulo || '')}" placeholder="Título del criterio *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white"/>
+          <select id="sk-cat" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white">
+            ${['Ordenanza Municipal', 'Seguridad Ciudadana', 'Penal / LECrim', 'Tráfico / Seguridad Vial', 'Normativa CAM', 'Operativa Local Torrejón', 'Actualización BOE/BOCM'].map((cat) => `<option ${e?.categoria === cat ? 'selected' : ''}>${cat}</option>`).join('')}
+          </select>
+          <textarea id="sk-con" required rows="7" placeholder="Contenido jurídico y operativo del criterio *" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white">${esc(e?.contenido || '')}</textarea>
+          <div class="flex gap-2">
+            ${e ? `<button type="button" onclick="state.editingSkillId=null;renderApp()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm font-bold">Cancelar</button>` : ''}
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold">${e ? 'Guardar Cambios' : 'Guardar Criterio'}</button>
+          </div>
+        </form>
+        <div class="lg:col-span-7 space-y-3">
+          ${state.skills.map((s) => `<div class="p-4 rounded-2xl bg-slate-900 border ${s.activa ? 'border-emerald-500/40' : 'border-slate-800 opacity-65'} space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-950 text-blue-300">${esc(s.categoria)}</span>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="toggleSkillActive('${s.id}')" class="px-2 py-1 rounded text-[11px] font-bold ${s.activa ? 'bg-emerald-950 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${s.activa ? 'Activo' : 'Inactivo'}</button>
+                <button type="button" onclick="startEditSkill('${s.id}')" class="px-2 py-1 rounded bg-blue-950 text-blue-300 text-[11px] font-bold">Editar</button>
+                <button type="button" onclick="deleteSkill('${s.id}')" class="px-2 py-1 rounded bg-red-950 text-red-300 text-[11px] font-bold">Eliminar</button>
+              </div>
+            </div>
+            <h3 class="text-sm font-bold text-white">${esc(s.titulo)}</h3>
+            <p class="text-xs text-slate-300 whitespace-pre-line max-h-36 overflow-y-auto">${esc(s.contenido)}</p>
+          </div>`).join('')}
+        </div>
+      </div>`;
+    }
+
+    function renderPerfil() {
+      const p = state.profile;
+      const gh = state.github || {};
+      return `<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h2 class="text-base font-bold text-white">Perfil del Agente</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div><label class="text-slate-400">Nombre</label><input value="${esc(p.nombre)}" oninput="state.profile.nombre=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"/></div>
+              <div><label class="text-slate-400">TIP</label><input value="${esc(p.tip)}" oninput="state.profile.tip=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono"/></div>
+              <div><label class="text-slate-400">TIP Compañero</label><input value="${esc(p.compañeroTip || '')}" oninput="state.profile.compañeroTip=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono"/></div>
+              <div><label class="text-slate-400">Indicativo / Turno</label><input value="${esc(p.indicativo)}" oninput="state.profile.indicativo=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile);renderNavigation()" class="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"/></div>
+              <div class="sm:col-span-2"><label class="text-slate-400">Unidad</label><input value="${esc(p.unidad)}" oninput="state.profile.unidad=this.value;saveStorage(STORAGE_KEYS.PROFILE,state.profile)" class="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white"/></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-blue-500/40 rounded-2xl p-5 space-y-3 text-xs">
+            <h2 class="text-base font-bold text-blue-300">API Key de Gemini (Opcional)</h2>
+            <p class="text-slate-400">Necesaria únicamente si publicas la web en GitHub Pages fuera de este entorno y quieres usar Gemini en Vivo.</p>
+            <input type="password" value="${esc(state.geminiApiKey || '')}" oninput="state.geminiApiKey=this.value;saveStorage(STORAGE_KEYS.GEMINI_KEY,state.geminiApiKey)" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono"/>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 text-xs">
+            <h2 class="text-base font-bold text-white">Copias de Seguridad y Nube</h2>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="exportBackupJson()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold">Exportar .JSON</button>
+              <label class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-center cursor-pointer">Importar .JSON<input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden"/></label>
+            </div>
+            <div class="pt-2 border-t border-slate-800 space-y-2">
+              <label class="text-slate-400">URL de sincronización en Google Drive / Gmail (opcional)</label>
+              <input value="${esc(state.cloudEndpoint || '')}" oninput="state.cloudEndpoint=this.value;saveStorage(STORAGE_KEYS.CLOUD_URL,state.cloudEndpoint)" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono"/>
+              <button type="button" onclick="copyGoogleAppsScriptTemplate()" class="text-[11px] font-bold text-amber-400 hover:underline">📋 Copiar script para conectar mi cuenta de Gmail / Google Drive (1 minuto)</button>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="saveBackupToCloud()" class="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold">☁️ Guardar en mi Nube</button>
+                <button type="button" onclick="loadBackupFromCloud()" class="py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold">☁️ Cargar de mi Nube</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-4">
+          <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-5 space-y-3 text-xs">
+            <h2 class="text-base font-bold text-amber-300">Actualizar Web en GitHub Pages</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="text-slate-400">Usuario GitHub</label><input value="${esc(gh.owner || '')}" oninput="state.github.owner=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="tu-usuario" class="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono"/></div>
+              <div><label class="text-slate-400">Repositorio</label><input value="${esc(gh.repo || 'pl-torrejon')}" oninput="state.github.repo=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="pl-torrejon" class="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono"/></div>
+              <div><label class="text-slate-400">Archivo</label><input value="${esc(gh.path || 'index.html')}" oninput="state.github.path=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="index.html" class="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono"/></div>
+              <div><label class="text-slate-400">Rama</label><input value="${esc(gh.branch || 'main')}" oninput="state.github.branch=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="main" class="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono"/></div>
+              <div class="sm:col-span-2"><label class="text-slate-400">Token de GitHub (permiso repo)</label><input type="password" value="${esc(gh.token || '')}" oninput="state.github.token=this.value;saveStorage(STORAGE_KEYS.GITHUB,state.github)" placeholder="ghp_..." class="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono"/></div>
+            </div>
+            <label class="block w-full py-2.5 px-3 rounded-xl bg-slate-950 border border-dashed border-amber-500/60 text-center text-xs font-bold text-amber-300 cursor-pointer">
+              ${state.ghFileName ? `✓ Seleccionado: ${esc(state.ghFileName)}` : '1. Seleccionar .HTML Descargado'}
+              <input type="file" accept=".html,.htm" onchange="handleGhHtmlSelect(event)" class="hidden"/>
+            </label>
+            <button type="button" onclick="publishHtmlToGithub()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">2. Publicar Nuevo HTML en GitHub</button>
+          </div>
+        </div>
+      </div>`;
     }
 
     function renderApp() {
