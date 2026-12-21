@@ -743,7 +743,6 @@
       if (!apiKey) {
         return { error: 'No has configurado una API Key de Gemini en Perfil / Backup.' };
       }
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
       const systemPrompt = `Eres un asesor jurídico y operativo experto para un agente de la Policía Local de Torrejón de Ardoz (Comunidad de Madrid, España).
 Analiza el relato de la intervención de forma independiente, práctica, rigurosa y estructurada.
 No inventes artículos ni ordenanzas. Adapta tu respuesta a la legislación estatal, de la Comunidad de Madrid y ordenanzas municipales de Torrejón de Ardoz.
@@ -754,15 +753,20 @@ Responde en español con este formato claro y directo:
 4. DETENCIÓN / FACULTADES Y LÍMITES (Arts. 490, 492 y 495 LECrim; Art. 16 y 20 LOPSC; derechos Art. 520 LECrim).
 5. ERRORES FRECUENTES A EVITAR Y PREGUNTAS CLAVE.`;
 
-      const payload = {
-        contents: [{ parts: [{ text: `Relato de la intervención en Torrejón de Ardoz:\n"${relato}"` }] }],
-        tools: [{ google_search: {} }],
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-      };
+      const attempts = [
+        { model: 'gemini-3-flash-preview', useSearch: true },
+        { model: 'gemini-3-flash-preview', useSearch: false },
+        { model: 'gemini-2.5-flash', useSearch: false },
+      ];
 
-      const delays = [1000, 2000, 4000];
       let lastError = 'No se pudo conectar con Gemini en Vivo.';
-      for (let i = 0; i <= delays.length; i++) {
+      for (const att of attempts) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${att.model}:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{ parts: [{ text: `Relato de la intervención en Torrejón de Ardoz:\n"${relato}"` }] }],
+          ...(att.useSearch ? { tools: [{ google_search: {} }] } : {}),
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+        };
         try {
           const response = await fetch(apiUrl, {
             method: 'POST',
@@ -770,12 +774,13 @@ Responde en español con este formato claro y directo:
             body: JSON.stringify(payload),
           });
           if (!response.ok) {
-            lastError = `Error HTTP ${response.status} al consultar Gemini en Vivo.`;
-            if (i < delays.length && (response.status === 429 || response.status >= 500)) {
-              await new Promise((r) => setTimeout(r, delays[i]));
+            if (response.status === 429) {
+              lastError = 'Error HTTP 429: cuota o límite de peticiones de tu API Key alcanzado temporalmente. Espera 1 minuto o revisa tu cuota en aistudio.google.com.';
+              await new Promise((r) => setTimeout(r, 800));
               continue;
             }
-            return { error: lastError };
+            lastError = `Error HTTP ${response.status} al consultar Gemini (${att.model}).`;
+            continue;
           }
           const result = await response.json();
           const candidate = result.candidates?.[0];
@@ -784,11 +789,9 @@ Responde en español con este formato claro y directo:
             .map((a) => ({ uri: a.web?.uri, title: a.web?.title }))
             .filter((s) => s.uri && s.title);
           if (text) return { text, sources };
-          return { error: 'Gemini devolvió una respuesta vacía.' };
+          lastError = 'Gemini devolvió una respuesta vacía.';
         } catch (err) {
           lastError = `Error de red al conectar con Gemini: ${err.message}`;
-          if (i < delays.length) { await new Promise((r) => setTimeout(r, delays[i])); continue; }
-          return { error: lastError };
         }
       }
       return { error: lastError };
