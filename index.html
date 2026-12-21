@@ -740,6 +740,9 @@
 
     async function callGeminiIndependentAI(relato) {
       const apiKey = (state.geminiApiKey || '').trim();
+      if (!apiKey) {
+        return { error: 'No has configurado una API Key de Gemini en Perfil / Backup.' };
+      }
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
       const systemPrompt = `Eres un asesor jurídico y operativo experto para un agente de la Policía Local de Torrejón de Ardoz (Comunidad de Madrid, España).
 Analiza el relato de la intervención de forma independiente, práctica, rigurosa y estructurada.
@@ -758,6 +761,7 @@ Responde en español con este formato claro y directo:
       };
 
       const delays = [1000, 2000, 4000];
+      let lastError = 'No se pudo conectar con Gemini en Vivo.';
       for (let i = 0; i <= delays.length; i++) {
         try {
           const response = await fetch(apiUrl, {
@@ -766,8 +770,12 @@ Responde en español con este formato claro y directo:
             body: JSON.stringify(payload),
           });
           if (!response.ok) {
-            if (i < delays.length) { await new Promise((r) => setTimeout(r, delays[i])); continue; }
-            return null;
+            lastError = `Error HTTP ${response.status} al consultar Gemini en Vivo.`;
+            if (i < delays.length && (response.status === 429 || response.status >= 500)) {
+              await new Promise((r) => setTimeout(r, delays[i]));
+              continue;
+            }
+            return { error: lastError };
           }
           const result = await response.json();
           const candidate = result.candidates?.[0];
@@ -776,13 +784,14 @@ Responde en español con este formato claro y directo:
             .map((a) => ({ uri: a.web?.uri, title: a.web?.title }))
             .filter((s) => s.uri && s.title);
           if (text) return { text, sources };
-          return null;
-        } catch {
+          return { error: 'Gemini devolvió una respuesta vacía.' };
+        } catch (err) {
+          lastError = `Error de red al conectar con Gemini: ${err.message}`;
           if (i < delays.length) { await new Promise((r) => setTimeout(r, delays[i])); continue; }
-          return null;
+          return { error: lastError };
         }
       }
-      return null;
+      return { error: lastError };
     }
 
     async function runIndependentAIAnalysis(relato, fallbackLocal) {
@@ -1082,6 +1091,7 @@ Responde en español con este formato claro y directo:
         history: state.history,
         feedbackLog: state.feedbackLog,
         boeLastCheck: state.boeLastCheck,
+        geminiApiKey: state.geminiApiKey || '',
         updatedAt: new Date().toISOString(),
       };
       saveStorage(`${STORAGE_KEYS.CLOUD_PREFIX}${tipKey}`, payload);
@@ -1135,6 +1145,7 @@ Responde en español con este formato claro y directo:
       if (Array.isArray(payload.history)) { state.history = payload.history; saveStorage(STORAGE_KEYS.HISTORY, state.history); }
       if (Array.isArray(payload.feedbackLog)) { state.feedbackLog = payload.feedbackLog; saveStorage(STORAGE_KEYS.FEEDBACK, state.feedbackLog); }
       if (payload.boeLastCheck) { state.boeLastCheck = payload.boeLastCheck; saveStorage(STORAGE_KEYS.BOE_CHECK, state.boeLastCheck); }
+      if (payload.geminiApiKey) { state.geminiApiKey = payload.geminiApiKey; saveStorage(STORAGE_KEYS.GEMINI_KEY, state.geminiApiKey); }
       showBanner(`☁️ Datos cargados desde tu Nube (${endpoint ? 'Google Drive / remota' : 'local'}) para TIP ${state.profile.tip}.`, 'success');
       renderApp();
     }
@@ -1992,15 +2003,21 @@ function doGet(e) {
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
               <div class="p-4 rounded-xl bg-blue-950/35 border border-blue-500/50 space-y-2.5 text-xs">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <p class="font-extrabold text-blue-300 uppercase">1. Análisis independiente de la IA ${a.analisis.analisisIA.geminiDirect ? '• GEMINI EN VIVO' : '• MOTOR LOCAL'}</p>
+                  <p class="font-extrabold text-blue-300 uppercase">1. Análisis independiente de la IA • GEMINI EN VIVO</p>
+                  ${(!a.analisis.analisisIA.geminiDirect || a.analisis.analisisIA.geminiDirect.error) ? `<button type="button" onclick="runAnalysis()" class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-[10px] font-bold">↻ Reintentar con Gemini</button>` : ''}
                 </div>
-                ${a.analisis.analisisIA.geminiDirect ? `
+                ${a.analisis.analisisIA.geminiDirect?.text ? `
                   <div class="p-3.5 rounded-xl bg-slate-950/90 border border-blue-400/50 text-slate-100 whitespace-pre-line leading-relaxed">${esc(a.analisis.analisisIA.geminiDirect.text)}</div>
                   ${a.analisis.analisisIA.geminiDirect.sources?.length ? `<div class="text-[10px] text-slate-300 flex flex-wrap gap-2"><span class="font-bold text-blue-300">Fuentes consultadas por Gemini:</span>${a.analisis.analisisIA.geminiDirect.sources.map((s) => `<a href="${esc(s.uri)}" target="_blank" rel="noopener" class="underline text-amber-300">${esc(s.title)}</a>`).join(' • ')}</div>` : ''}
                 ` : `
-                  <p class="text-slate-100"><strong>Solución propuesta:</strong> ${esc(a.analisis.analisisIA.solucion || a.analisis.analisisIA.actuacionPropuesta || '')}</p>
-                  <p class="text-slate-200"><strong>Encuadre jurídico:</strong> ${esc(a.analisis.analisisIA.encuadreJuridico || a.analisis.analisisIA.fundamentacion || '')}</p>
-                  <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 whitespace-pre-line text-slate-200">${esc(a.analisis.analisisIA.procedimiento || '')}</div>
+                  <div class="p-3.5 rounded-xl bg-red-950/50 border border-red-500/60 text-red-100 space-y-2">
+                    <p class="font-bold">⚠️ No se ha podido obtener la respuesta de Gemini en Vivo</p>
+                    <p class="text-[11px] opacity-90">${esc(a.analisis.analisisIA.geminiDirect?.error || 'Revisa tu conexión o tu API Key de Gemini.')}</p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                      <button type="button" onclick="state.activeTab='perfil';renderApp()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-600 text-white text-[11px] font-bold">Ir a Perfil / Backup (API Key)</button>
+                      <button type="button" onclick="runAnalysis()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold">Reintentar ahora</button>
+                    </div>
+                  </div>
                 `}
               </div>
 
@@ -2264,7 +2281,7 @@ function doGet(e) {
 
           <div class="bg-slate-900 border border-blue-500/40 rounded-2xl p-5 space-y-3 text-xs">
             <h2 class="text-base font-bold text-blue-300">API Key de Gemini (Opcional)</h2>
-            <p class="text-slate-400">Necesaria únicamente si publicas la web en GitHub Pages fuera de este entorno y quieres usar Gemini en Vivo.</p>
+            <p class="text-slate-400">Necesaria únicamente si publicas la web en GitHub Pages fuera de este entorno y quieres usar Gemini en Vivo. Se guarda en este navegador y también se sincroniza al pulsar <strong>Guardar en mi Nube</strong>.</p>
             <input type="password" value="${esc(state.geminiApiKey || '')}" oninput="state.geminiApiKey=this.value;saveStorage(STORAGE_KEYS.GEMINI_KEY,state.geminiApiKey)" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono"/>
           </div>
 
