@@ -126,25 +126,33 @@
 - VEH 22 B-2-5A | No disponer de certificado de circulación | 200€ / 100€ | Inmovilización: NO
 - VEH 22 B-2-5B | No inscribir en el Registro Nacional | 100€ / 50€ | Inmovilización: NO
 - VEH 22 B-2-5C | No disponer/exhibir etiqueta identificativa | 80€ / 40€ | Inmovilización: NO
-- VEH 22 B-2-5D | Incumplimiento muy grave Anexo XXI (ej. manipulación velocidad, modificación estructural) | 500€ / 250€ | Inmovilización: SÍ
-- VEH 22 B-2-5E | Incumplimiento grave Anexo XXI (ej. sin/no funciona iluminación, ruedas, etc.) | 200€ / 100€ | Inmovilización: SÍ
+- VEH 22 B-2-5D (orig. B-2-50) | Incumplimiento muy grave Anexo XXI (ej. manipulación velocidad, modificación estructural) | 500€ / 250€ | Inmovilización: SÍ (riesgo especialmente grave seguridad vial)
+- VEH 22 B-2-5E | Incumplimiento grave Anexo XXI (ej. sin/no funciona iluminación, ruedas, etc.) | 200€ / 100€ | Inmovilización: SÍ (riesgo especialmente grave seguridad vial)
 - VEH 22 B-2-5F | Incumplimiento leve Anexo XXI (ej. dispositivo sonoro, pata de cabra) | 80€ / 40€ | Inmovilización: NO
 
 2. SEGURO
-- SDA 15A | Circular vehículo personal ligero sin seguro RC en vigor | 300€ / 150€ | Inmovilización: SÍ
-- SDA 15B | Incumplir propietario obligación de suscribir/mantener seguro RC (VPL) | 200€ / 100€ | Inmovilización: SÍ
-- SOA 215N | Circular vehículo reseñado sin seguro RC en vigor | 800€ / 400€ | Inmovilización: SÍ
-- SOA 215O | Incumplir propietario obligación de suscribir/mantener seguro RC | 610€ / 305€ | Inmovilización: SÍ
+- SDA 15A Aseguramiento | Circular vehículo personal ligero sin seguro RC en vigor | 300€ / 150€ | Inmovilización: SÍ (Titular)
+- SDA 15B Aseguramiento | Incumplir propietario obligación de suscribir/mantener seguro RC (VPL) | 200€ / 100€ | Inmovilización: SÍ (Titular)
+- SOA 215N Aseguramiento | Circular vehículo reseñado sin seguro RC en vigor | 800€ / 400€ | Inmovilización: SÍ (Titular)
+- SOA 215O Aseguramiento (orig. 2150) | Incumplir propietario obligación de suscribir/mantener seguro RC | 610€ / 305€ | Inmovilización: SÍ (Titular)
 
 3. CONDUCCIÓN, ALCOHOL Y DROGAS
-- RGCIR 3.1.5.A | Conducción temeraria | 500€ / 250€
-- RGCIR 3.1.5.D | Conducción negligente | 200€ / 100€
-- RGCIR 9.1.5.E | Transportar pasajero en VMP | 100€ / 50€
-- RGCIR 18.2.5.A | Auriculares / móvil | 200€ / 100€
-- RGCIR 20.1 (Alcohol): 0,26 a 0,50 mg/l (500€ / 250€); >= 0,51 mg/l (1000€ / 500€) | Inmovilización: SÍ
+- RGCIR 3.1.5.A | Conducción temeraria | 500€ / 250€ | Inmovilización: NO
+- RGCIR 3.1.5.D | Conducción negligente | 200€ / 100€ | Inmovilización: NO
+- RGCIR 9.1.5.E | Transportar pasajero en VMP | 100€ / 50€ | Inmovilización: NO
+- RGCIR 18.2.5.A | Auriculares / móvil | 200€ / 100€ | Inmovilización: NO
+- RGCIR 20.1 (Alcohol):
+- 0,26 mg/l a 0,50 mg/l (Art. 20.1.5e RGCIR) | 500€ / 250€ | Inmovilización: SÍ
+- 0,51 mg/l en adelante (Art. 20.1.5i RGCIR) | 1000€ / 500€ | Inmovilización: SÍ
 - RGCIR 21.5F | Negativa de alcohol | 1000€ / 500€ | Inmovilización: SÍ
+- LSV 14.1.5.A / 14.1.5b | Alcohol menores (tasa 0): 0,01 a 0,25 mg/l | 500€ | Inmovilización: SÍ
 - LSV 14.1.5.A | Drogas | 1000€ / 500€ | Inmovilización: SÍ
-- RGCIR 121.5.5.B | Circular por acera o zona peatonal | 100€ / 50€`,
+- LSV 14.2.5.A | Negativa de drogas | 1000€ / 500€ | Inmovilización: SÍ
+- RGCIR 121.5.5.B | Circular por acera o zona peatonal | 100€ / 50€ | Inmovilización: NO
+
+4. OTRAS INFRACCIONES
+- RGCIR 143.1.5.B | No respetar la luz roja intermitente | 200€ / 100€ | Inmovilización: NO
+- RGCIR 145 2-B 5B | No obedecer señal | 80€ / 40€ | Inmovilización: NO`,
         activa: true,
       },
       {
@@ -152,9 +160,70 @@
         titulo: 'Criterio Operativo: Permisos de Conducir Extranjeros, Vehículos e ITV en España (DGT 26/06/2026)',
         categoria: 'Tráfico / Seguridad Vial',
         contenido: `PERMISOS Y SU CONDUCCIÓN EN ESPAÑA (DGT - ACTUALIZADO 26/06/2026)
-- Comunitario (UE/EEE): -2 años residencia (vigente OK / caducado Art. 12.4.5B RGCond.); +2 años (caducado Art. 15.4.5B RGCond.).
-- Convenio de Canje: -6 meses residencia (vigente OK); +6 meses (sin canje Art. 1.1.5B 200€; expedido posterior a residencia Art. 1.1.5E 500€).
-- Sin Convenio de Canje: -6 meses con PIC OK; +6 meses Art. 1.1.5E 500€.`,
+
+1. PERMISOS DE CONDUCIR EXTRANJEROS
+A) PERMISO COMUNITARIO (Edad exigida en España y dentro de periodo de validez)
+- NO RESIDENTE O - DE 2 AÑOS DE RESIDENCIA:
+- Vigencia: SÍ -> Infracción: NO -> Sanción: NO
+- Vigencia: CADUCADO -> ART. 12.4.5B RGCond. -> 200€ (50% -- 100€)
+- +2 AÑOS DE RESIDENCIA:
+- Vigencia: SÍ -> Infracción: NO -> Sanción: NO
+- Vigencia: CADUCADO -> ART. 15.4.5B RGCond. -> 200€ (50% -- 100€)
+- Vigencia: INSCRITO CADUCADO -> ART. 12.4.5B RGCond. -> 200€ (50% -- 100€)
+- PNC VIGENCIA SUP. A 15 AÑOS O VITALICIO (Grupo 1):
+- Residencia obtenida el 19/01/2013 o antes -> Renovar a partir del 19/01/2015 (ART. 15.4) -> 200€ (50% -- 100€)
+- Residencia obtenida después del 19/01/2013 -> Renovar +2 años desde la residencia (ART. 15.4.5B RGCond.) -> 200€ (50% -- 100€)
+- TODOS:
+- Sin permiso / Con pérdida de vigencia -> DELITO 384 CP -> DELITO
+
+B) TITULAR DE PERMISO CON CONVENIO DE CANJE
+(Obligación de residencia legal en España para canjear y no haberlo obtenido siendo residente)
+- -6 MESES DE RESIDENCIA:
+- Vigencia PNC: SÍ -> Infracción: NO -> Sanción: NO
+- Vigencia PNC: CADUCADO -> ART. 12.4.5B RGCond. -> 200€ (50% -- 100€)
+- +6 MESES DE RESIDENCIA:
+- Vigencia PNC: CANJEADO -> Infracción: NO -> Sanción: NO
+- Vigencia PNC: SIN PNC ESPAÑOL -> ART. 1.1.5B RGCond. -> 200€ (50% -- 100€)
+- Vigencia PNC: EXPEDIDO POSTERIOR A RESIDENCIA -> ART. 1.1.5E RGCond. -> 500€ (50% -- 250€)
+- Vigencia PNC: CANJE REVOCADO O ANULADO -> ART. 1.1.5A RGCond. -> 500€ (50% -- 250€)
+
+PAÍSES COMUNITARIOS (UE):
+Alemania (D), Austria (A), Bélgica (B), Bulgaria (BG), Chipre (CY), Croacia (HR), Dinamarca (DK), Eslovaquia (SK), Eslovenia (SL), España (E), Estonia (EE), Finlandia (FIN), Francia (F), Grecia (GR), Hungría (H), Irlanda (IRL), Italia (I), Letonia (LV), Lituania (LT), Luxemburgo (LU), Malta (MT), Países Bajos (NL), Polonia (PL), Portugal (P), Rep. Checa (CZ), Rumanía (RO), Suecia (S).
+
+PAÍSES E.E.E.:
+Islandia (IS), Noruega (N), Liechtenstein (LI).
+
+PAÍSES CON CONVENIO DE CANJE (Actualizado DGT 26/06/2026):
+Andorra (AND), Argelia (DZ), Argentina (AR), Bolivia (BO), Brasil (BR), Chile (CL), Colombia (CO), Corea del Sur (KR), Costa Rica (CR), Ecuador (EC), El Salvador (SV), Filipinas (PH), Georgia (GE), Guatemala (GT), Honduras (HN), Japón (JP), Macedonia del Norte (MK), Marruecos (MA), Moldavia (MO), Mónaco (MC), Nicaragua (NI), Nueva Zelanda (NZ), Panamá (PA), Paraguay (PY), Perú (PE), Reino Unido e Irlanda del Norte (UK), Rep. Dominicana (DO), Serbia (SR), Suiza (CH), Túnez (TN), Turquía (TR), Ucrania (UA), Uruguay (UY).
+
+C) PAÍS SIN CONVENIO DE CANJE
+- -6 MESES DE RESIDENCIA:
+- Vigencia PNC: SÍ (Acompaña PIC) -> Infracción: NO -> Sanción: NO
+- Vigencia PNC: CADUCADO -> ART. 12.4.5B RGCond. -> 200€ (50% -- 100€)
+- +6 MESES DE RESIDENCIA:
+- Vigencia PNC: SIN PNC ESPAÑOL -> ART. 1.1.5E RGCond. -> 500€ (50% -- 250€)
+
+D) PERMISOS DE CONDUCIR INTERNACIONALES
+(3 cuerpos, Convenios Ginebra 1949, Viena 1968 y París 1926)
+- Válidos si acompañan al permiso nacional en vigor y su traducción oficial (art. 21.1.c RGCond.).
+- Expedido por España: 1 año de validez (art. 31 RGCond.). Otros países: 1 a 3 años según Convenio y emisor.
+- NO es válido el Permiso Internacional Interamericano.
+- Precaución con permisos de fantasía tipo tarjeta de plástico.
+
+2. VEHÍCULOS EXTRANJEROS EN ESPAÑA (CIRCULACIÓN Y MATRICULACIÓN)
+- Residente en España (UE/EEE): Uso temporal (estancias cortas). Puede circular con matrícula de origen mientras mantenga residencia en otro Estado UE y no supere 6 meses/año en España (Art. 93 LSV / Directiva 1999/37/CE).
+- Residente en España (terceros países): Debe matricular en España si fija residencia (uso habitual). Puede circular temporalmente en estancias cortas (Art. 93 LSV / RD 2822/1998 RVE).
+- No residente en España: Puede circular con matrícula extranjera (uso temporal). Acreditar seguro, ITV (si procede) y documentación de origen (Art. 94 LSV).
+- Estancias temporales (turismo, vacaciones, etc.): Uso temporal con matrícula extranjera mientras no adquiera condición de residente (Art. 94 LSV).
+- Importación definitiva: Debe matricular en España; presentar documentación aduanera y pagar impuestos (IVA, IEDMT, etc.) (Código Aduanero de la Unión / Regl. UE 952/2013).
+
+3. ITV EN VEHÍCULOS EXTRANJEROS
+- Matriculado en otro país UE/EEE: ITV realizada en el país de matriculación. Puede circular si está en vigor (Directiva 2014/45/UE / RD 920/2017).
+- Terceros países en estancia temporal: No se exige ITV española durante estancia temporal si está matriculado en su país e ITV en vigor (RD 920/2017).
+- Matriculado en España (importado): Debe someterse a la ITV española en los plazos establecidos (RD 920/2017).
+
+NORMATIVA DE REFERENCIA:
+RD 818/2009 (RGCond.) | RDL 6/2015 (LSV) | RD 2822/1998 (RVE) | RD 920/2017 (ITV) | Código Aduanero (UE) 952/2013 | Datos DGT 26/06/2026.`,
         activa: true,
       },
       {
@@ -162,120 +231,534 @@
         titulo: 'Criterio Operativo: Ocupación de Bienes Inmuebles (Allanamiento de Morada / Usurpación)',
         categoria: 'Penal / LECrim',
         contenido: `ACTUACIÓN OPERATIVA ANTE SUPUESTOS DE OCUPACIÓN DE BIENES INMUEBLES
-1. MORADA (1ª o 2ª vivienda): ALLANAMIENTO DE MORADA (arts. 202 y 203 CP). Entrada por flagrancia, detención, pruebas y restitución/precinto.
-2. NO ES MORADA: USURPACIÓN (art. 245 CP). Con violencia/intimidación -> entrada y detención. Sin violencia -> filiación plena; si no abren valorar desobediencia grave.
-3. Sin plazos temporales (no existe la regla de las 48 horas).`,
+
+1. MORADA (Vivienda legal habitual o segunda/s vivienda/s, en propiedad o alquiler)
+- Delito: ALLANAMIENTO DE MORADA (arts. 202 y 203 CP). Persona física o jurídica.
+- Actuación:
+- ENTRADA por delito flagrante (si no abren voluntariamente la puerta).
+- DETENCIÓN de los autores.
+- Recopilación de PRUEBAS: vídeo y fotografías de la escena, especialmente del acceso (puerta, cerraduras, etc.); constatar extremos que reflejen que es morada de sus legítimos propietarios.
+- Revisar inmueble para verificar si faltan enseres de los legítimos moradores.
+- RESTITUCIÓN de la propiedad al titular (si no se presenta durante la intervención, PRECINTAR).
+
+2. NO ES MORADA (Inmueble sin uso o dedicado al alquiler sin inquilinos, conocimiento previo)
+- Delito: USURPACIÓN (art. 245 CP).
+PRIMERO: ACTUACIÓN (Identificación de autores)
+¿Se está cometiendo con violencia o intimidación?
+- SÍ: ENTRADA por delito flagrante, DETENCIÓN de los autores, recopilación de PRUEBAS (vídeo/fotos del acceso) y RESTITUCIÓN al titular (si no se presenta, precintar).
+- NO: ¿Abren la puerta de acceso?
+- SÍ: FILIACIÓN plena (DNI, NIE, Pasaporte) — continuar en punto Segundo. Si CARECEN de filiación, DETENCIÓN (art. 495 LECrim) — continuar en punto Segundo.
+- NO: La LECrim exige identificación; si no abren se niegan, cometiendo delito flagrante de DESOBEDIENCIA GRAVE A AGENTE DE LA AUTORIDAD. Procede ENTRADA por delito flagrante (desobediencia grave y usurpación) y DETENCIÓN de autores.
+
+SEGUNDO: RESTITUCIÓN PROPIEDAD AL TITULAR (con independencia de lo actuado en Primero)
+¿Los autores desarrollan plenamente su vida en el inmueble? (Sin plazos temporales)
+- NO (todavía no es su morada): DESALOJAR y restituir al titular, PRECINTAR inmueble y ordenar no volver a ocupar (en caso de nueva ocupación, proceder por DESOBEDIENCIA GRAVE).
+- SÍ: No desalojar. Prima su derecho a la inviolabilidad del domicilio sobre el derecho de propiedad.
+
+3. SE DESCONOCE (No consta con certeza si es o no morada)
+Comprobaciones previas:
+1º Titularidad del inmueble (única persona que asegura si es morada; vecinos solo dan indicios).
+2º Existencia o no de autorización para la estancia.
+3º Existencia o no de título legítimo en la ocupación.
+- Si se obtiene información -> actuar como ALLANAMIENTO o USURPACIÓN.
+- Si NO se obtiene -> ENTRADA por delito flagrante (posible allanamiento, usurpación u otro delito: robo con fuerza/violencia, secuestro...). Una vez asegurada la escena y recabada información, actuar según el delito.
+
+REQUISITOS DE LA FLAGRANCIA DELICTIVA:
+- Inmediatez temporal (allanamiento y usurpación son continuados).
+- Presencia del autor en el momento de la actuación.
+- Consecución de pruebas (estar dentro es prueba de haber entrado/ocupado/mantenerse).
+- Necesidad urgente de intervención.
+
+FASE DOCUMENTAL (COMPARECENCIA):
+- Daños en inmueble/zonas comunes (fotos/vídeo), instalación de cerraduras o cadenas.
+- Listar bienes sustraídos a la propiedad.
+- Existencia o no de enseres personales (tanto del titular como de los autores).
+- Amenazas o coacciones hacia el titular o vecinos.
+- Desobediencia grave, resistencia y/o atentado.
+
+NOTAS ACLARATORIAS:
+(1) Morada (= domicilio): Espacio apto para desarrollar vida privada (STC 94/1999), incluye dependencias comunicadas interiormente, caravana, barco, tienda... Independiente del tiempo que se resida; requiere disponibilidad de uso (enseres personales). 1ª o 2ª vivienda (STS 852/2014).
+(2) Usurpación (CP y STS 800/2014): No es morada, vocación de permanencia, titular ejerce posesión (no abandono/ruina), sin título jurídico, contra voluntad del titular y conocimiento de la ajenidad.
+NOTA: NO existen plazos temporales (ni 48 horas ni ningún otro) para que un inmueble usurpado pueda considerarse morada.`,
         activa: true,
       },
       {
         id: 'sk-molestias-domicilio-torrejon',
         titulo: 'Criterio Actuación y Resolución: Molestias en Domicilios (Torrejón de Ardoz y CAM / STSJ Madrid 291/2024)',
         categoria: 'Ordenanza Municipal',
-        contenido: `MOLESTIAS EN DOMICILIOS (TORREJÓN DE ARDOZ)
-- Inviolabilidad del domicilio (art. 18.2 CE): prohibida entrada forzada por ruidos.
-- Límites interiores: dormitorios/salones 40 dB(A) día / 35 dB(A) noche.
-- Negativa a identificarse o persistencia -> art. 36.6 LOPSC.`,
+        contenido: `CRITERIO PARA LA ACTUACIÓN Y RESOLUCIÓN POLICIAL EN INTERVENCIONES POR MOLESTIAS EN DOMICILIOS (TORREJÓN DE ARDOZ Y COMUNIDAD DE MADRID)
+
+1. LÍMITE CONSTITUCIONAL: PROHIBICIÓN DE ENTRADA FORZADA
+- Inviolabilidad del domicilio (art. 18.2 CE): Ninguna entrada o registro puede efectuarse sin consentimiento expreso del titular, resolución judicial o flagrante delito. Si para inspeccionar es necesario entrar y el residente se opone, es preceptiva autorización judicial.
+- Exclusión del delito flagrante: Las molestias por ruidos y la negativa a abrir la puerta o identificarse son infracciones administrativas, NUNCA delito flagrante, por lo que no autorizan el acceso forzado. Según la doctrina del TSJ de Madrid (caso Lagasca, sentencia 291/2024), la negativa reiterada a abrir e identificarse tampoco transmuta la infracción administrativa en delito de desobediencia grave que habilite la entrada sin orden judicial. Acceso por la fuerza solo ante auxilio en catástrofes o autorización judicial previa.
+
+2. PROTOCOLO OPERATIVO POLICIAL POR FASES
+- Paso 1 (Verificación preliminar exterior): Prospección acústica sin aparatos desde el exterior, patios de luces o descansillos comunitarios para confirmar la llamada y valorar indiciariamente la molestia.
+- Paso 2 (Personación en vivienda del denunciante y medición sonométrica): Solicitar consentimiento voluntario del vecino afectado para entrar, identificarlo y tomar datos.
+- Competencia en Torrejón: Comprobaciones sin instrumentación -> Policía Municipal. Uso de sonómetros -> personal técnico competente o funcionarios con formación específica (>=50 h lectivas); informes sancionadores/medidas correctoras -> servicios municipales.
+- Protocolo metrológico obligatorio: Puertas y ventanas cerradas, sonómetro a >=1,20 m de suelo/techos/paredes y >=1,50 m de puertas/ventanas (o centro si no es posible), calibración antes y después con desviación < ± 0,3 dB, penalizaciones por componentes impulsivos, tonales o baja frecuencia.
+- Límites de inmisión en interiores residenciales (Torrejón):
+- Dormitorios y salones: 40 dB(A) diurno/vespertino | 35 dB(A) nocturno.
+- Cocinas, aseos y pasillos: 45 dB(A) diurno/vespertino | 40 dB(A) nocturno.
+- Zonas comunes: 55 dB(A) diurno/vespertino | 50 dB(A) nocturno.
+- Paso 3 (Requerimiento directo de cesación e identificación): Identificarse formalmente como Agentes de la Autoridad e impartir dos órdenes claras: inmediata cesación/atenuación del foco molesto y presentación de documento oficial (DNI, NIE o pasaporte).
+
+3. RESOLUCIÓN ANTE LA FALTA DE COOPERACIÓN
+- Acta-denuncia sin acceso coercitivo: No entrar en la vivienda; extender acta-denuncia reflejando franja horaria, estimación del ruido transmitido y negativa explícita de recepción.
+- Infracción LO 4/2015: Negativa a identificarse o desacato deliberado a la orden de cesar el ruido -> art. 36.6 LOPSC.
+- Filiación e imputación posterior: Averiguar titularidad mediante Padrón Municipal, Catastro o Presidencia de la Comunidad de Propietarios. La citación o sanción se dirige al titular o arrendatario (carga de identificar a los ocupantes).
+- Vía penal (excepcional): Solo si trasciende la pasividad domiciliaria y deriva en agresión directa, injurias u hostigamiento desde zonas comunes o balcones -> diligencias penales y atestado al Juzgado de Instrucción de Guardia de Torrejón de Ardoz.
+
+4. RÉGIMEN SANCIONADOR Y PRESCRIPCIÓN EN TORREJÓN DE ARDOZ
+- Leve: Hasta 4 dB(A); ruidos domésticos fuera de horario nocturno sin reincidencia; resistencia leve a la inspección. Multa: hasta 1.800,00 €. Prescripción: 1 año.
+- Grave: Exceso 4,1 a 7 dB(A); inmisiones acusadas en periodo nocturno; reincidencia en faltas leves en 1 año; desobediencia al requerimiento de minoración. Multa: 1.801,00 € a 3.000,00 €. Prescripción: 3 años.
+- Muy Grave: > 7 dB(A) en periodo nocturno; reincidencia en faltas graves; obstrucción absoluta a la inspección. Multa: 3.001,00 € a 6.000,00 € (hasta 300.000 € en actividades industriales/comerciales). Prescripción: 4 años.`,
         activa: true,
       },
       {
         id: 'sk-animales-domesticos-madrid',
         titulo: 'Criterio Actuación y Resolución: Animales Domésticos (CAM / Ley 7/2023 / LO 3/2023 / Antirrábico)',
         categoria: 'Normativa CAM',
-        contenido: `ANIMALES DOMÉSTICOS (CAM)
-- Lectura de microchip y filiación completa.
-- Maltrato/lesiones/abandono grave -> arts. 340 bis ss. CP.
-- Mordeduras: observación veterinaria obligatoria de 14 días naturales (prohibido vacunar/eutanasia).`,
+        contenido: `CRITERIO PARA LA ACTUACIÓN Y RESOLUCIÓN POLICIAL EN INTERVENCIONES CON ANIMALES DOMÉSTICOS (COMUNIDAD DE MADRID)
+
+Marco normativo: Estatal (Ley 7/2023, Ley 50/1999 y RD 287/2002 PPP, arts. 340 bis a 340 quinquies CP tras LO 3/2023), autonómico y municipal.
+
+1. EVALUACIÓN DE SEGURIDAD E IDENTIFICACIÓN
+- Control e identificación: Lectura del microchip o anillado de todo animal involucrado y filiación completa de las personas presentes.
+- PPP sueltos o sin licencia: Priorizar la protección de personas asegurando la zona, conteniendo al animal o solicitando recogida municipal. Si se constata tenencia de PPP sin licencia administrativa (muy grave), decomiso e intervención cautelar inmediata con traslado al Centro de Protección Animal municipal hasta resolución.
+
+2. EVALUACIÓN DE LA VÍA PROCEDIMENTAL (PENAL VS. ADMINISTRATIVA)
+- Vía Penal (maltrato, lesiones, ensañamiento, muerte o abandono - arts. 340 bis ss. CP): Delitos públicos perseguibles de oficio (art. 282 LECrim). Precintar escena, mediciones térmicas a 3 alturas (suelo, media y techo), fotografías detalladas, disponer necropsia si hay cadáver y redactar atestado de oficio tras 72 horas de indagaciones previas (arts. 282 y 284.2.b LECrim).
+- Vía Administrativa: Incumplimientos documentales, suelta no autorizada, falta de vacunación, ausencia de licencia PPP o superación de plazos de desatención (24 h en perros). Acta-denuncia objetiva: lugar, fecha, hora, TIP agentes, titular, datos del animal, hechos, estado físico, condiciones higiénico-sanitarias/alojamiento, testigos y medidas adoptadas.
+
+3. ACTUACIÓN ANTE AGRESIONES Y MORDEDURAS (VIGILANCIA ANTIRRÁBICA - ED. 3, JUNIO 2023)
+- Filiación y notificación: Filiar a agredido, tenedor y animal agresor; remitir de inmediato a Madrid Salud (Madrid capital) o a la Dirección General de Salud Pública / Consejería de Sanidad (resto de municipios).
+- Observación veterinaria de 14 días: Todo perro, gato o hurón implicado debe someterse a observación veterinaria obligatoria durante 14 días naturales desde la agresión.
+- Prohibiciones taxativas: Prohibido vacunar contra la rabia o practicar la eutanasia durante esos 14 días. Si fallece, comunicar de inmediato y coordinar con SARSP para traslado urgente de muestras al Laboratorio Regional de Sanidad Animal (<20 kg) o VISAVET (>20 kg).
+- Animales sin dueño o silvestres: Vagabundos/dueño desconocido -> laceros municipales o centros concertados (<5.000 hab. convenio autonómico -> CIAAM). Murciélagos -> nunca transportar vivo a laboratorio; contactar con Vigilancia de Riesgos Ambientales o SARSP y requerir al CRAS (fallecido -> contenedor bioseguridad al ISCIII Majadahonda o VISAVET en fines de semana).
+
+4. EJECUCIÓN DE MEDIDAS CAUTELARES
+- Ante indicios de maltrato, abandono, riesgo para salud/bienestar animal o seguridad pública: retirar e incautar cautelarmente al animal (y otros especímenes/armas/instrumentos prohibidos) trasladándolo a un Centro de Protección Animal autorizado.
+- Ámbito penal (art. 340 quinquies CP): Motivar suficientemente la petición ante el juzgado detallando necesidades de los animales y medidas urgentes adoptadas.
+
+5. PROTOCOLOS INTERSECCIONALES Y OTROS SUPUESTOS
+- Violencia de género (VIOPET / VIOGEN): Reflejar el maltrato animal en los formularios VPR/VPER de VIOGEN y activar el protocolo VIOPET para alojamiento protegido de la mascota.
+- Colonias felinas (Método CER): Conocer colonias registradas, verificar acreditación municipal de cuidadores y facilitar su labor. Envenenamiento, sustracción, abandono o ataque a colonias/refugios -> recoger muestras e instruir atestado por infracción muy grave y delito penal (arts. 340 bis y ter CP).
+- Animales desatendidos o en vehículos: Atado prolongado o en riesgo -> requerir presencia inmediata del titular (si no localizable y riesgo grave/abandono, recogida municipal). Atados a vehículos en marcha -> detener inmediatamente el vehículo y proceder por vía administrativa o penal si hay sufrimiento o lesiones.`,
         activa: true,
       },
       {
         id: 'sk-hurto-robo-madrid',
         titulo: 'Criterio Actuación y Resolución: Sustracción de Efectos (Hurto o Robo) en Establecimiento o Vía Pública (CAM)',
         categoria: 'Penal / LECrim',
-        contenido: `HURTO O ROBO (CAM)
-- Robo (fuerza/violencia/intimidación): detención obligatoria con independencia de cuantía.
-- Hurto > 400 € o multirreincidente: detención (Art. 234.1 CP / Art. 492 LECrim).
-- Hurto leve <= 400 € con domicilio conocido: NO detención (Art. 495 LECrim), citación Juicio Inmediato.`,
+        contenido: `CRITERIOS DE ACTUACIÓN Y RESOLUCIÓN POLICIAL POR SUSTRACCIÓN DE EFECTOS (HURTO O ROBO) EN ESTABLECIMIENTO O VÍA PÚBLICA EN LA COMUNIDAD DE MADRID
+
+Marco normativo: Título XIII del Código Penal (CP), Ley de Enjuiciamiento Criminal (LECrim) y protocolos operativos vigentes en la Comunidad de Madrid.
+
+1. CRITERIO DE DECISIÓN OPERATIVA: DETENCIÓN FRENTE A CITACIÓN
+A) Valoración de los medios ejecutivos (Robo vs. Hurto)
+- Robo (fuerza en las cosas o violencia/intimidación): Si concurre fuerza en las cosas (fracturas, llaves falsas, escalo) o violencia/intimidación sobre personas (arts. 237, 238 y 242 CP), no existe modalidad leve. Procede detención obligatoria (arts. 490 y 492 LECrim) con independencia de la cuantía.
+- Hurto (sin fuerza ni violencia): Se califica como hurto (art. 234 CP) según valor económico y agravantes/multirreincidencia.
+
+B) Valoración de la cuantía (umbral 400 €) y circunstancias del autor
+- Hurto menos grave o agravado (> 400 €): Prisión de 6 a 18 meses (art. 234.1 CP). También con agravantes del art. 235 CP o multirreincidencia penal activa. Procede detención y tramitación por Juicio Rápido (art. 795 LECrim).
+- Hurto leve (<= 400 € sin agravantes ni multirreincidencia): Delito leve (art. 234.2 CP, multa 1 a 3 meses). Prohibición legal de detener del art. 495 LECrim salvo falta de domicilio conocido o fianza bastante:
+- Con domicilio acreditado y filiación idónea: NO se detiene; atestado por delito leve flagrante y cédula de citación directa para juicio inmediato ante Juzgado de Guardia (art. 962 LECrim), apercibiendo de celebración en ausencia.
+- Sin domicilio conocido, indocumentado, datos falsos o negativa a identificarse: Procede detención penal (art. 495 LECrim) o traslado para identificación (LO 4/2015).
+
+Resumen rápido:
+- Hurto leve flagrante (<= 400 €) con domicilio acreditado -> Citación in situ para Juicio Inmediato (arts. 495 y 962 LECrim).
+- Hurto leve flagrante (<= 400 €) sin domicilio o indocumentado -> Detención o traslado para identificación (art. 495 LECrim / LO 4/2015).
+- Hurto multirreincidente -> Detención y conducción a dependencias (art. 234.2 CP / art. 492 LECrim).
+- Hurto menos grave (> 400 €) -> Detención preventiva / Juicio Rápido (art. 234.1 CP / art. 795 LECrim).
+- Robo con fuerza o violencia/intimidación -> Detención obligatoria en todo caso (arts. 490 y 492 LECrim / art. 237 CP).
+
+2. PROTOCOLOS ESPECÍFICOS EN LA COMUNIDAD DE MADRID
+- Protocolo Coordinación CNP - Policía Municipal de Madrid (Policía Judicial): Actuación autónoma en 1) delitos leves de hurto en comercios o vía pública; 2) sustracción/uso indebido de vehículos sin redes organizadas; y 3) delitos menos graves contra el patrimonio con aprehensión in situ.
+- Protocolo de Denuncia Telemática "In Situ" en Establecimientos Comerciales:
+1) Retención por Seguridad Privada (Ley 5/2014): retienen in fraganti, aseguran mercancía e imágenes CCTV y entregan sin interrogar.
+2) Verificación policial: filiación, antecedentes (PERPOL/SIGO) y requisitorias.
+3) Formalización telemática: el comercio registra la denuncia en sede electrónica con valoración y disponibilidad de grabaciones.
+4) Citación directa o detención: si es delito leve con domicilio conocido, citación para Juzgado de Guardia sin traslado a comisaría; si hay multirreincidencia o indocumentación, detención física.
+
+3. ATESTADO, TASACIÓN IN SITU Y GARANTÍAS
+- Valoración económica provisional: Precisar si supera 400 € mediante justificantes, tiques o valoraciones oficiales para evitar detenciones improcedentes o nulidades (art. 495 LECrim).
+- Atestado y cadena de custodia: El atestado tiene valor de denuncia (art. 297 LECrim); constataciones objetivas (inspección ocular, actas de aprensión, grabaciones CCTV, instrumentos) son prueba documental/pericial ratificable con rigurosa cadena de custodia.
+- Registro y detención: Registro superficial inmediato respetando la dignidad, fuerza mínima/proporcionada ante resistencia, y tiempo imprescindible dentro del máximo legal de 72 horas.`,
         activa: true,
       },
       {
         id: 'sk-vmp-madrid',
         titulo: 'Criterio Actuación y Resolución: Interceptación de VMP (Patinete Eléctrico - CAM / SSTS 944 y 5337/2025)',
         categoria: 'Tráfico / Seguridad Vial',
-        contenido: `INTERCEPTACIÓN DE VMP (CAM)
-- Si supera 25 km/h o 1.000 W por diseño o trucaje -> reclasificación a ciclomotor L1e-B (Art. 384.2 CP si carece de permiso AM).
-- Menores de 18 años: responsabilidad solidaria padres/tutores (Art. 82.b LSV).`,
+        contenido: `CRITERIO PARA LA ACTUACIÓN Y RESOLUCIÓN POLICIAL EN INTERCEPTACIÓN DE VMP (PATINETE ELÉCTRICO) EN LA COMUNIDAD DE MADRID
+
+1. PROTOCOLO DE ACTUACIÓN E INSPECCIÓN EN LA VÍA PÚBLICA (4 FASES)
+- Fase 1 (Detección e Interceptación Segura): Elegir punto con visibilidad y seguro, alejado de intersecciones o vías rápidas. Alto con señales acústicas, luminosas o manuales normalizadas; desconexión total del motor y descenso del conductor a espacio seguro.
+- Fase 2 (Identificación y Documentación Administrativa): DNI/NIE/pasaporte para comprobar edad mínima municipal (general: 15 años en Madrid capital —excepciones 10-14 en espacios cerrados o rutas autorizadas— y 16 años en municipios como Las Rozas). Verificar inscripción en Registro de Vehículos Personales Ligeros (VPL) de la DGT, etiqueta identificativa oficial, seguro obligatorio de RC y marcaje de fábrica troquelado en chasis (nº serie, fabricante, año, certificado homologación y velocidad máx. declarada).
+- Fase 3 (Inspección Mecánica y de Seguridad - Manual DGT):
+- Frenado: 2 mandos independientes con deceleración mín. 3,5 m/s².
+- Ruedas: diámetro mín. 203,2 mm (8") y cubiertas con relieve adherente.
+- Alumbrado y avisador: luz blanca delantera, roja trasera con freno, reflectantes homologados y timbre.
+- Plegado y pantalla: doble cierre de seguridad en abatibles e indicador visible de velocidad y carga.
+- Fase 4 (Evaluación de Alteraciones Técnicas y Manipulación): Inspeccionar cableado visible (potenciómetros, interruptores ocultos, centralitas secundarias) y comprobar en vacío/dinámica si corta asistencia a >25 km/h o si tiene firmware modificado.
+
+2. CRITERIO DE CALIFICACIÓN JURÍDICA: ¿VMP O CICLOMOTOR?
+Atender a características técnicas reales y no a apariencia estética o denominación comercial (SSTS 944/2025 y 5337/2025):
+- Límites legales VMP: velocidad por diseño 6-25 km/h, potencia nominal máx. 1.000 W sin autoequilibrado (hasta 2.500 W con autoequilibrado y 1.500 W mercancías), y sin sillín salvo autoequilibrado homologado.
+- Reclasificación a ciclomotor: si supera por diseño o "trucaje" los 25 km/h o excede la potencia nominal (ej. 1.900 W o 45 km/h), pierde la condición de VMP y pasa a ciclomotor de dos ruedas (categoría L1e-B, Reglamento UE 168/2013).
+
+3. CRITERIOS DE RESOLUCIÓN POLICIAL SEGÚN EL ESCENARIO
+A) Patinete trucado o altas prestaciones (>25 km/h o >1.000 W) sin permiso AM o superior:
+- Encuadre: Delito contra la seguridad vial (art. 384.2 CP).
+- Cauce: Paralizar vía adm. e instruir atestado penal al Juzgado de Guardia con acta de inspección detallada (potencia, velocidad y modificaciones). Retención del conductor e intervención/depósito para posible ensayo en banco de potencia homologado.
+
+B) Infracción de circulación estándar en VMP (auriculares, acera, semáforo, etc.):
+- Encuadre: Infracción administrativa de tráfico.
+- Cauce: Denuncia sin detracción de puntos del permiso de conducir. Notificación en el acto; inmovilización si persiste la falta o el riesgo.
+
+C) Conductor menor de edad (<18 años):
+- Encuadre: Infracción administrativa con responsabilidad solidaria (art. 82.b LTSV).
+- Cauce: Se imputa autoría al menor; padres/tutores responden solidariamente de la multa (notificar a ambos para evitar indefensión/nulidad). Exigir casco (obligatorio en <18 años en Madrid) y entrega a tutores si <15 años.
+
+D) Falta de certificación DGT, registro VPL o seguro obligatorio:
+- Encuadre: Infracción Ley de Tráfico y RGV. Incoación de expediente sancionador, inmovilización cautelar y traslado al depósito municipal.
+
+E) Estacionamiento indebido u obstructivo:
+- Encuadre: Ordenanza de Movilidad Sostenible. Denuncia al usuario o al operador de flota; retirada por grúa municipal y traslado al depósito.
+
+4. SUPUESTOS ESPECÍFICOS DE INMOVILIZACIÓN Y TRASLADO A DEPÓSITO
+1. Alcohol o drogas: positivo o negativa a pruebas, salvo otro usuario habilitado y en condiciones idóneas.
+2. Deficiencias técnicas graves: fallos estructurales, trucaje electrónico o ausencia de 2 frenos independientes.
+3. Obstaculización grave: abandono o aparcamiento bloqueando itinerarios peatonales, esquinas, pasos de peatones o reservas PMR.`,
         activa: true,
       },
       {
         id: 'sk-bandas-juveniles-madrid',
         titulo: 'Criterio Actuación y Resolución: Grupos / Bandas Juveniles Violentas (CAM / Plan GRUVIO)',
         categoria: 'Seguridad Ciudadana',
-        contenido: `BANDAS JUVENILES VIOLENTAS (Plan GRUVIO / ISES 8/2022)
-- Identificación Art. 16 LOPSC basada en indicios objetivos (no perfiles étnicos).
-- Menores <14 años: inimputables (prohibida detención). 14-17 años: LORPM 5/2000 (máx. 24h custodia).`,
+        contenido: `CRITERIO DE ACTUACIÓN Y RESOLUCIÓN POLICIAL EN IDENTIFICACIÓN DE GRUPOS DE JÓVENES CON ESTÉTICA O SIMBOLOGÍA ASOCIADA A BANDAS JUVENILES VIOLENTAS (COMUNIDAD DE MADRID)
+
+Marco normativo de referencia: Plan de Actuación contra las bandas juveniles violentas de la Comunidad de Madrid, Plan GRUVIO (Instrucción 8/2022 de la Secretaría de Estado de Seguridad), Ley Orgánica 4/2015 de Protección de la Seguridad Ciudadana (LOPSC), Protocolo de Actuación Policial con Menores (Instrucción 1/2017), LORPM 5/2000 y Código Penal.
+
+1. CRITERIO DE DETECCIÓN E IDENTIFICACIÓN INICIAL EN VÍA PÚBLICA (ART. 16 LOPSC)
+- Prohibición de perfiles raciales o étnicos: Exclusivamente en indicios objetivos derivados de simbología, comportamiento e indumentaria.
+- Concurrencia de indicadores: La sola vestimenta holgada o gorras aisladas no basta. La concurrencia simultánea de múltiples indicadores estéticos y conductuales en zonas de incidencia del Plan Antibandas constituye base objetiva suficiente (art. 16 LOPSC):
+- Indumentaria y códigos cromáticos (riesgo medio): Colores combinados (amarillo/negro, verde/blanco, azul/blanco), gorras beisboleras, bandanas y referencias numéricas (13, 18, Sur, Norte).
+- Joyería y accesorios (riesgo alto): Collares de cuentas con combinaciones fijas de color, anillos con picos/puntas y cinturones de hebilla pesada (arma blanca/contundente).
+- Objetos modificados (riesgo muy alto): Bolígrafos manipulados, lápices afilados, cúteres pequeños o herramientas cortantes (art. 36.10 LOPSC).
+- Iconografía y tatuajes (riesgo alto): Leones, dragones, águilas, murciélagos, escorpiones, coronas o números rituales.
+- Lenguaje gestual y corporal (riesgo medio-alto): Señas manuales (manoteros), marcha subordinada tras el líder y jerga excluyente.
+- Traslado a dependencias para identificación: Solo si no es posible in situ, tiempo estrictamente imprescindible, NUNCA > 6 horas. Anotar en libro registro y expedir volante acreditativo.
+
+2. CRITERIOS PARA EL REGISTRO CORPORAL EXTERNO O CACHEO (ARTS. 18 Y 20 LOPSC)
+- Objetivo: Detectar e incautar armas u objetos peligrosos o ilícitos (machetes, navajas, armas de fuego o drogas).
+- Idoneidad, necesidad, proporcionalidad e injerencia mínima: Solo con indicios fundados.
+- Agente del mismo sexo (salvo urgencia por riesgo grave e inminente).
+- Intimidad y constancia documental: En lugar reservado si deja a la vista partes cubiertas, constando por escrito causas e identidad del agente.
+- Desnudo integral (excepcional): Prohibido de forma rutinaria; solo razones individuales, objetivas y contrastadas. En menores detenidos (Instr. 1/2017 y Defensor del Pueblo), máxima ponderación, motivación exhaustiva y comunicación urgente a Fiscalía y Juez de Menores.
+
+3. CRITERIOS DE RESOLUCIÓN POLICIAL Y DILIGENCIAL SEGÚN LOS HALLAZGOS Y LA EDAD
+Regla ante duda sobre la edad: Duda entre mayor o menor de edad -> actuar como menor. Duda entre mayor o menor de 14 años -> archivar actuaciones respecto al menor con remisión a Fiscalía y entrega a responsables o entidad de protección.
+
+A) MENORES DE 14 AÑOS (INIMPUTABLES PENALES)
+- Responsabilidad penal y administrativa (LOPSC): Exento (art. 3.3 LORPM).
+- Detención: Rotundamente prohibida (art. 3.3 Instr. 1/2017 y art. 3 LORPM).
+- Custodia cautelar y protección: Carácter exclusivamente protector y asistencial en salas/depósitos de asistencia de menores.
+- Entrega e informe: Comunicación inmediata a progenitores/tutores bajo recibo diligenciado (o servicios de protección de menores CAM si desamparo) y remisión a Fiscalía de Menores.
+
+B) MENORES ENTRE 14 Y 17 AÑOS (LORPM 5/2000)
+- Criterio restrictivo de detención: Solo cuando no sean eficaces otras medidas y sea indispensable (valorar gravedad, flagrancia, alarma social, riesgo fuga, reincidencia y edad 16-18). Menor perjuicio posible, sin espectacularidad ni violencia innecesaria.
+- Plazo máximo de custodia: Máximo absoluto de 24 horas.
+- Garantías: Notificación inmediata a padres/tutores y Fiscalía. Declaración con presencia obligatoria de abogado y representantes legales. Dependencias separadas de adultos.
+- Vía administrativa (LOPSC): Denuncia con datos de padres/tutores (responsables solidarios) y copia del acta a Fiscalía de Menores.
+
+C) MAYORES DE 18 AÑOS (CÓDIGO PENAL Y LECRIM)
+- Vía penal (detención): Pertenencia a organización/grupo criminal (arts. 570 bis a 570 quáter CP) o tenencia ilícita de armas -> LECrim, máx. 72 horas ordinarias, calabozos ordinarios y asistencia letrada.
+- Vía administrativa (sin delito): Incautación de armas prohibidas (art. 36.10 LOPSC) o drogas -> decomiso y propuesta de sanción LOPSC.`,
         activa: true,
       },
       {
         id: 'sk-identificacion-atentado',
         titulo: 'Criterio Actuación: Identificación, Desobediencia, Resistencia y Atentado (LOPSC / Arts. 550 y 556 CP)',
         categoria: 'Seguridad Ciudadana',
-        contenido: `IDENTIFICACIÓN, DESOBEDIENCIA, RESISTENCIA Y ATENTADO
-- Falta respeto: Art. 37.4 LOPSC.
-- Negativa a identificarse / desobediencia leve: Art. 36.6 LOPSC (traslado máx. 6h Art. 16.2 LOPSC).
-- Desobediencia/resistencia grave: Art. 556.1 CP.
-- Atentado (agresión/acometimiento): Art. 550 CP.`,
+        contenido: `ESQUEMA OPERATIVO DE BOLSILLO: IDENTIFICACIÓN, DESOBEDIENCIA, RESISTENCIA Y ATENTADO
+
+1. IDENTIFICACIÓN EN VÍA PÚBLICA (Art. 16.1 LOPSC)
+- Cuándo procede:
+a) Indicios de haber podido participar en una infracción (penal o adm.).
+b) Razonablemente necesario para prevenir la comisión de un delito.
+- Prohibiciones: Prohibida la identificación rutinaria o por perfil étnico/discriminatorio.
+- Medios: DNI, otros documentos oficiales, vía telemática o telefónica. Puede requerirse descubrir el rostro si una prenda lo dificulta.
+- Información: Comunicar de modo inmediato y comprensible las razones del requerimiento.
+
+2. TRASLADO A DEPENDENCIAS PARA IDENTIFICACIÓN (Art. 16.2 - 16.4 LOPSC)
+- Carácter: Subsidiario (último recurso), solo si no es posible identificar in situ por ningún medio o si la persona se niega, para impedir un delito o sancionar una infracción.
+- Naturaleza: No es detención penal (no exige formalidades del art. 520 LECrim; art. 19.1 LOPSC).
+- Límite máximo: Tiempo estrictamente necesario, NUNCA más de 6 HORAS (superarlo o desviar su fin = detención ilegal / Habeas Corpus).
+- Garantías obligatorias:
+- Traslado a dependencias más próximas con medios adecuados.
+- Anotación en Libro-Registro (motivos, circunstancias y duración; comunicación exclusiva a Juez y Ministerio Fiscal; cancelación a los 3 años).
+- Entrega de volante acreditativo a la salida (tiempo de permanencia, causa e identidad de los agentes).
+
+3. ESCALA DE CALIFICACIÓN Y ENCAJE LEGAL (De menor a mayor gravedad)
+[A] FALTAS DE RESPETO A AGENTES -> Art. 37.4 LOPSC (Infracción LEVE)
+- Conducta: Insultos, burlas, descalificaciones o vejaciones a FCS en funciones de seguridad.
+- Sanción: Multa de 100 a 600 €. (El art. 556.2 CP solo protege a la Autoridad, no a sus agentes).
+
+[B] NEGATIVA A IDENTIFICARSE / DATOS FALSOS -> Art. 36.6 LOPSC (Infracción GRAVE)
+- Conducta: Negarse a identificarse o dar filiación falsa/inexacta. No es delito por sí sola.
+- Sanción: Multa de 601 a 30.000 € (+ posible traslado del art. 16.2 LOPSC).
+
+[C] DESOBEDIENCIA O RESISTENCIA LEVE -> Art. 36.6 LOPSC (Infracción GRAVE)
+- Conducta: Incumplir una orden expresa, concreta, legítima y notificada sin contumacia grave; u oposición física pasiva/leve sin violencia relevante.
+- Criterio (Instr. 13/2018 SES): Una primera o leve negativa no basta si no quiebra la acción/omisión ordenada ni impide la función policial.
+- Sanción: Multa de 601 a 30.000 €.
+
+[D] DESOBEDIENCIA O RESISTENCIA GRAVE -> Art. 556.1 CP (DELITO)
+- Desobediencia grave: Negativa abierta, persistente y contumaz tras requerimiento y apercibimiento formal.
+- Resistencia no grave (residual frente al 550 CP): Resistencia pasiva grave (oposición tenaz) o resistencia activa moderada/defensiva (forcejeo para zafarse, tirones, agarrarse a un objeto) sin agresión ni violencia grave.
+- Pena: Prisión de 3 meses a 1 año, o multa de 6 a 18 meses.
+
+[E] ACOMETIMIENTO, AGRESIÓN O RESISTENCIA ACTIVA GRAVE -> Art. 550 CP (DELITO DE ATENTADO)
+- Conducta: Agredir (golpear, empujar con fuerza, lanzar objetos), acometer (embestir o atacar con el cuerpo o vehículo) o resistir gravemente con violencia o intimidación grave.
+- Claves: Delito de mera actividad (se consuma con el ataque/embestida aunque no haya contacto ni lesión; si hay lesiones, se penan aparte). Exige dolo y conocimiento de la condición de agente.
+- Intimidación verbal (Consulta 1/2017 FGE): Solo es atentado si va ligada a acometividad inminente o resistencia activa violenta; si no, amenazas (art. 169 ss. CP) o art. 37.4 LOPSC.
+- Pena: Contra agentes/funcionarios públicos: prisión de 6 meses a 3 años (contra Autoridad: 1 a 4 años + multa 3-6 meses; autoridades art. 550.3: 1 a 6 años + multa 6-12 meses).`,
         activa: true,
       },
       {
         id: 'sk-viogen-domicilio',
         titulo: 'Criterio Actuación y Resolución: Violencia de Género / Doméstica en Domicilio (Protocolo Cero / VioGén-2)',
         categoria: 'Penal / LECrim',
-        contenido: `VIOLENCIA DE GÉNERO / DOMÉSTICA (Protocolo Cero / VioGén-2)
-- Asegurar víctima separada del agresor. Actuación de oficio aunque no denuncie (ISES 5/2021).
-- Revisar lesiones (especialmente cuello), presencia de menores, armas y órdenes de alejamiento (Art. 468.2 CP).
-- Valoración del riesgo VPR en VioGén-2.`,
+        contenido: `CRITERIOS PARA LA ACTUACIÓN Y RESOLUCIÓN POLICIAL EN INTERVENCIÓN POR EPISODIO DE VIOLENCIA EN EL ÁMBITO DE LA PAREJA O FAMILIAR EN DOMICILIO
+
+1. Criterios legales para la entrada en el domicilio (art. 18.2 CE)
+- Delito flagrante (art. 18.2 CE y art. 553 LECrim; STC 341/1993): Percepción sensorial directa, inmediatez temporal/personal y necesidad urgente de intervención (agresiones físicas o verbales severas audibles/visibles desde el exterior).
+- Auxilio urgente o estado de necesidad (art. 15 CE y art. 21.3 LOPSC): Peligro inminente y grave para la vida o integridad física (llamadas 112/091/062, gritos interrumpidos, peticiones de ayuda desde ventanas/balcones).
+- Consentimiento válido del titular o morador (SSTC 22/2003 y 209/2007): Expreso, libre de intimidación/engaño. La autorización explícita de la víctima residente prevalece sobre la negativa del presunto agresor.
+- Límite posterior a la detención (STC 22/2003): Una vez detenido el agresor, a salvo la víctima y practicada la primera inspección ocular, cualquier registro posterior orientado a buscar pruebas incriminatorias requiere autorización judicial o consentimiento libre del detenido (no basta solo el otro cotitular).
+
+2. Primera actuación en la escena: Protocolo Cero (Instrucción SES 5/2021)
+- Aseguramiento táctico y separación física inmediata: Entrevistar a la víctima en entorno privado, alejada del agresor, terceros y menores.
+- Actuación de oficio: Investigar y realizar diligencias y valoración del riesgo aunque la víctima no denuncie o dude inicialmente.
+- Observación técnico-indiciaria:
+- Lesiones: Especial atención a marcas o presiones en el cuello (estrangulamiento/sofocación).
+- Armas u objetos peligrosos: Localización e incautación cautelar.
+- Inspección ocular del domicilio: Documentación descriptiva y gráfica (mobiliario fracturado, puertas forzadas, impactos, restos hemáticos).
+- Conducta del presunto autor: Amenazas indirectas, faltas de respeto o actitud desafiante.
+- Situación de menores: Comprobar si estaban presentes, si han presenciado o sufrido agresiones/amenazas o están en riesgo.
+- Información obligatoria a la víctima: Recursos asistenciales inmediatos y confidenciales, teléfonos de emergencia y 016, orden de protección y asistencia jurídica gratuita especializada.
+
+3. Investigación, Valoración del Riesgo y Protección (VioGén / VioGén-2)
+- Comprobaciones previas: Consultar VioGén-2 (y Registro Central Violencia Doméstica). Recabar testigos, vecinos y partes médicos.
+- Estimación inicial (Formulario VPR): Cumplimentado solo por el personal policial antes de que la víctima abandone dependencias (incluso sin denuncia). Nivel de riesgo: Bajo, Medio, Alto o Extremo (en VioGén-2). Actualizable/consolidable en máx. 72 h antes de remitir el atestado.
+- Medidas y casos especiales: Plan de Seguridad Personalizado (PSP), Casos de Especial Relevancia, Menores en Riesgo/Vulnerabilidad y Agresores Persistentes (en riesgo Medio de especial relevancia, Alto o Extremo con antecedentes violentos no prescritos en últimos 5 años, informar únicamente que "los datos de la persona denunciada constan en el Sistema VioGén/VioGén-2").
+- Seguimiento (VPER): VPER-S (sin incidencia) o VPER-C (con incidencia ante nueva denuncia o quebrantamiento).
+
+4. Resolución policial: Atestado y puesta a disposición judicial
+- Estructura mínima del atestado:
+1. Diligencia de Entrada en Domicilio (título legal habilitante).
+2. Diligencia de Manifestación de la Víctima (literal y cronológica; constar si desea ocultar domicilio/localización).
+3. Diligencia de Inspección Ocular del estado de la vivienda.
+4. Diligencias Médico-Sanitarias (partes de lesiones).
+5. Diligencia de Evaluación del Riesgo y Medidas Adoptadas (informe VioGén/VioGén-2, armas incautadas y medidas aplicadas).
+- Remisión judicial: Atestados, orden de protección, citaciones y detenidos al Juzgado de Violencia sobre la Mujer competente (domicilio de la víctima). Fuera de horas de audiencia, detenido al Juzgado de Instrucción de guardia. Evitar en todo caso la coincidencia física del agresor con víctima, hijos y familiares.`,
         activa: true,
       },
       {
         id: 'sk-ppp-madrid',
         titulo: 'Criterio Actuación y Resolución: Inspección y Control de PPP en Vía Pública y Parques (CAM)',
         categoria: 'Normativa CAM',
-        contenido: `PPP (Ley 50/1999 y RD 287/2002)
-- Bozal homologado, correa no extensible < 2 m, 1 PPP por persona, licencia municipal y seguro RC >= 120.000 €.
-- Sin licencia o riesgo inminente -> intervención cautelar.`,
+        contenido: `CRITERIOS PARA LA ACTUACIÓN Y RESOLUCIÓN POLICIAL EN LA INSPECCIÓN Y CONTROL DE PERROS POTENCIALMENTE PELIGROSOS (PPP) EN VÍA PÚBLICA Y PARQUES (COMUNIDAD DE MADRID)
+
+Marco normativo aplicable: Ley 50/1999, Real Decreto 287/2002, Decreto 30/2003 de la Comunidad de Madrid, Ley 4/2016 y ordenanzas municipales correspondientes. Este régimen específico sigue plenamente vigente de forma transitoria tras la Ley 7/2023 mientras no se desarrollen reglamentariamente los test de sociabilidad.
+
+1. CRITERIOS DE IDENTIFICACIÓN Y CLASIFICACIÓN COMO PPP
+- Razas del Anexo I o sus cruces directos: Pit Bull Terrier, Staffordshire Bull Terrier, American Staffordshire Terrier, Rottweiler, Dogo Argentino, Fila Brasileiro, Tosa Inu y Akita Inu, así como sus cruces.
+- Morfología fenotípica (Anexo II del RD 287/2002): Fuerte musculatura, pelo corto, peso > 20 kg, perímetro torácico 60-80 cm, altura a la cruz 50-70 cm, cabeza voluminosa y cuboide, cuello ancho y musculoso, pecho macizo y extremidades robustas. En caso de duda razonable, el titular puede aportar informe técnico de veterinario colegiado.
+- Conducta agresiva o agresiones previas: Carácter marcadamente agresivo o agresiones previas a personas u otros animales, apreciado por la autoridad competente previo informe veterinario.
+
+2. PROTOCOLO DE INSPECCIÓN EN VÍA PÚBLICA Y PARQUES
+A) Control físico y contención inmediata (prioritario):
+- Bozal: Obligatorio en todo momento, homologado y apropiado para la tipología racial. No son válidos bozales blandos de tela que no impidan abrir la boca ni collares antitirada.
+- Correa o cadena: Irrompible, no extensible y de longitud inferior a 2 metros.
+- Límite de conducción: Máximo un solo PPP por persona.
+- Prohibición de suelta: Terminantemente prohibido llevarlos sueltos en cualquier espacio público, incluidos parques, jardines y pipicanes (no aplican franjas horarias de suelta).
+
+B) Verificación documental:
+- Licencia administrativa individual: Mayor de edad, propia licencia vigente (renovable cada 5 años) y llevarla consigo (no basta la del propietario si no está presente).
+- Certificado de inscripción en el Registro Municipal de PPP (plazo de 15 días tras obtener la licencia).
+- Seguro de responsabilidad civil: Póliza en vigor con cobertura mínima de 120.000 euros y recibo de pago actualizado.
+- Documentación sanitaria e identificación: Microchip obligatorio, vacunación antirrábica al día y certificado de revisión sanitaria anual.
+
+3. INFRACCIONES Y CUADRO SANCIONADOR (LEY 50/1999 Y NORMATIVA AUTONÓMICA/LOCAL)
+- Muy graves (2.404,06 € a 15.025,30 €): Poseer o conducir un PPP sin licencia administrativa, cederlo o venderlo a alguien sin licencia, o adiestrarlo para incitar la agresividad o sin capacitación legal.
+- Graves (300,52 € a 2.404,05 €): Circular sin bozal o con bozal inadecuado, correa extensible o > 2 m, suelto en vía pública/parques, conducir más de un PPP a la vez, carecer de seguro RC, omitir inscripción en Registro Municipal o carecer de microchip o vacuna antirrábica.
+- Leves (150,25 € a 300,51 €): Tener títulos en vigor pero no portar la documentación física en el momento.
+
+4. CRITERIOS DE RESOLUCIÓN POLICIAL Y MEDIDAS CAUTELARES
+- Escenario A (Resolución conforme): Cumple todas las medidas físicas y acredita toda la documentación vigente; finaliza sin denuncia.
+- Escenario B (Denuncia administrativa sin decomiso): Infracciones meramente formales o documentales sin riesgo inminente para terceros. Se extiende boletín de denuncia, se exige corrección inmediata y se requiere presentar documentación en dependencias municipales.
+- Escenario C (Intervención cautelar y decomiso provisional): Retirada preventiva y traslado al Centro de Protección Animal municipal en estos supuestos:
+1. Carencia absoluta de licencia administrativa o de seguro de responsabilidad civil.
+2. Incapacidad o negligencia manifiesta del portador (menor de edad, embriaguez, drogas o incapacidad física para sujetarlo).
+3. Peligro inminente o agresión: Perro suelto y sin bozal con actitud agresiva o agresión a personas/animales.
+4. Animal desamparado o sin identificar (carencia de microchip que impida identificar al titular en el acto).
+
+Acta de Intervención Cautelar motivada (copia al interesado) y remisión al órgano sancionador en 24-48 horas. Plazo máximo de 15 días para confirmar, modificar o levantar la medida cautelar al iniciar el expediente; si no, queda sin efecto. Gastos de traslado, custodia y veterinario a cargo del titular.`,
         activa: true,
       },
       {
         id: 'sk-drogas-madrid',
         titulo: 'Criterio Actuación y Resolución: Sustancias Estupefacientes (Tenencia, Consumo y Tráfico - CAM / ISES 7/2025)',
         categoria: 'Seguridad Ciudadana',
-        contenido: `DROGAS (CAM / ISES 7/2025)
-- Autoconsumo vía pública -> Art. 36.16 LOPSC (Delegación del Gobierno).
-- Indicios de tráfico (dosis, báscula, dinero pequeño) -> Art. 368 CP (detención).
-- Vehículo particular estacionado sin proyección pública -> no sancionable si cumple los 4 requisitos ISES 7/2025.`,
+        contenido: `CRITERIO PARA LA ACTUACIÓN Y RESOLUCIÓN POLICIAL EN INTERVENCIONES CON SUSTANCIAS ESTUPEFACIENTES EN LA COMUNIDAD DE MADRID
+
+1. DELIMITACIÓN ENTRE ILÍCITO PENAL E INFRACCIÓN ADMINISTRATIVA
+- El autoconsumo de drogas no constituye delito penal en España. Sin embargo, el consumo o la tenencia ilícita en vías, lugares, establecimientos públicos o transportes colectivos es una infracción administrativa grave (art. 36.16 de la Ley Orgánica 4/2015, LOPSC).
+- Para que la conducta sea típica (tanto penal como administrativamente), la sustancia intervenida debe superar la dosis mínima psicoactiva fijada por el Instituto Nacional de Toxicología y Ciencias Forenses (INTCF):
+- Cocaína (clorhidrato): 0,05 g (50 mg)
+- Hachís (resina de cannabis): 10 mg (THC)
+- Marihuana (cogollos secos): 10 mg (THC)
+- Heroína: 0,66 mg
+- MDMA (éxtasis): 20 mg
+- Anfetamina (sulfato): 10 mg
+- LSD: 0,003 mg
+Por debajo de este umbral, la conducta resulta atípica por falta de objeto material psicoactivo.
+- Como límite orientativo de autoconsumo (previsión de acopio para 5 días según el INTCF):
+- Cocaína: hasta 7,5 g
+- Hachís: hasta 25 g
+- Marihuana: hasta 100 g
+- Heroína: hasta 3 g
+- MDMA: hasta 1,44 g – 2,4 g
+- Anfetamina (sulfato): hasta 3 g (o 90 comprimidos)
+- Metanfetamina: hasta 2 g
+- LSD: hasta 0,12 mg – 3 mg
+
+2. CRITERIOS PARA LA IMPUTACIÓN PENAL (PRESUNTO TRÁFICO – ARTS. 368 A 378 CP)
+- Superar la tabla del INTCF no implica imputación penal automática, pero invierte la carga indiciaria y obliga a valorar las circunstancias concurrentes para confirmar o descartar el animus traficandi.
+- Prueba indiciaria basada en factores objetivos:
+- Fraccionamiento de la sustancia en múltiples dosis o papelinas dispuestas para la venta.
+- Instrumental de dosificación (balanzas de precisión, sustancias de corte, rollos de alambre, recortes de plástico termoformado o selladoras).
+- Dinero en efectivo fraccionado en billetes pequeños, incompatible con la capacidad económica o actividad laboral.
+- Cuadernos con contabilidad informal, registros de deudas o comunicaciones telefónicas sobre entregas y precios.
+- Falta de acreditación de la condición de consumidor habitual mediante informes médicos, psiquiátricos o analíticos.
+- Exención atípica por consumo compartido: consumidores habituales acreditados, espacio privado cerrado inaccesible a terceros, grupo reducido e identificado, cantidad mínima para consumo inmediato sin acopio y ausencia de lucro.
+- Penas art. 368 CP: 3 a 6 años de prisión y multa del tanto al triplo (grave daño a la salud: cocaína, heroína, MDMA); 1 a 3 años y multa del tanto al duplo (menor daño: cannabis, hachís). Notoria importancia (art. 369.1.5ª CP): pena superior en grado.
+
+3. RÉGIMEN ADMINISTRATIVO Y COMPETENCIA EN LA COMUNIDAD DE MADRID
+- Infracciones graves art. 36 LOPSC: consumo/tenencia ilícita en vía/lugar público y abandono de instrumentos (36.16); traslado de personas en vehículos para facilitar acceso a drogas (36.17); plantación ilícita visible desde espacio público (36.18); y tolerancia/permisividad en locales comerciales por sus responsables (36.19).
+- Competencia sancionadora en vía pública: toda acta-denuncia por el art. 36.16 LOPSC debe remitirse preceptivamente a la Delegación del Gobierno en Madrid (única autoridad competente en la región). Las multas impuestas directamente por un Ayuntamiento por este concepto son nulas de pleno derecho.
+- Locales de ocio: si se detecta tolerancia al consumo o falta de diligencia del titular, Acta de Inspección al amparo de la LEPAR 17/1997 e Instrucción 3/2015/GT, remitiendo al órgano municipal competente.
+- Sanción y plazos: multa de 601 € a 30.000 € (grado mínimo 601 € a 10.400 €), reducción del 50 % por pago voluntario en 15 días hábiles (300,50 € escala básica). Caducidad: 1 año desde incoación; prescripción infracciones 1 año, sanciones 2 años. En menores, posible suspensión si se someten a tratamiento/rehabilitación.
+
+4. ACTUACIÓN EN EL INTERIOR DE VEHÍCULOS PARTICULARES (INSTRUCCIÓN 7/2025 DE LA SES)
+- No es sancionable bajo el art. 36.16 LOPSC cuando concurran simultáneamente:
+1. Vehículo de propiedad particular o uso privado (excluidos transportes colectivos o servicio público).
+2. Vehículo completamente estacionado o aparcado en la vía pública.
+3. Habitáculo utilizado exclusivamente como medio de transporte privado.
+4. Ausencia de indicios o finalidad de distribución al tráfico.
+- Si manipula/consume sacando la mano por la ventanilla, abandona restos o exhibe la droga al exterior, recupera proyección pública y se redacta acta.
+- Si está en circulación: seguridad vial (art. 14 Ley de Tráfico o art. 379.2 CP) o vía penal por tráfico si hay entregas a terceros.
+
+5. CADENA DE CUSTODIA, ANALÍTICA Y DESTRUCCIÓN
+- Acta de Aprehensión con filiación, ubicación exacta, circunstancias, descripción organoléptica y peso bruto provisional.
+- Introducción inmediata en bolsas de seguridad numeradas con cierre estanco e inalterable.
+- Remisión al Área de Sanidad y Política Social de la Delegación del Gobierno en Madrid o al INTCF para pesaje de precisión y análisis cromatográfico.
+- Conforme al art. 367 ter LECrim e Instrucción 5/2012 FGE, se conservan alícuotas/muestras testigo y se procede a destrucción anticipada del resto.`,
         activa: true,
       },
       {
         id: 'sk-armas-madrid',
         titulo: 'Criterio Actuación y Resolución: Armas Blancas, Objetos Contundentes, Aire Comprimido y Armas Prohibidas (CAM / ISES 9/2025)',
         categoria: 'Seguridad Ciudadana',
-        contenido: `ARMAS (ISES 9/2025 / Art. 563 CP / Art. 36.10 LOPSC)
-- Prohibidas (Art. 4 RD 137/1993): automáticas, puñal, mariposa, inercia -> incautación y valorar Art. 563 CP si peligro concreto.
-- Navaja <=11 cm / contundente -> Art. 36.10 LOPSC.`,
+        contenido: `CRITERIO DE ACTUACIÓN Y RESOLUCIÓN POLICIAL EN LA COMUNIDAD DE MADRID
+(Armas blancas, objetos contundentes, aire comprimido y armas prohibidas en vía pública)
+
+Marco normativo aplicable: Reglamento de Armas (RD 137/1993), Ley Orgánica 4/2015 de Protección de la Seguridad Ciudadana (LOPSC), Código Penal (art. 563) e Instrucción 9/2022 de la Secretaría de Estado de Seguridad (actualizada por ISES 9/2025).
+
+1. CRITERIO DE ACTUACIÓN SEGÚN EL TIPO DE ARMA U OBJETO
+A) Armas prohibidas (Art. 4 RD 137/1993):
+- Supuestos: Puñales (hoja < 11 cm, dos filos y puntiaguda), bastones-estoque, llaves de pugilato, nunchacos, xiriquetes, defensas de alambre o plomo, armas combinadas con armas blancas y navajas automáticas. Tras la actualización ISES 9/2025, se incluyen las que tienen muelles/resortes, navajas de inercia y de mariposa (salvo las de apertura con una sola mano sin ayuda mecánica ni inercia).
+- Consecuencia policial inmediata: Incautación preceptiva, confección de acta de aprehensión y denuncia administrativa o atestado penal.
+
+B) Armas prohibidas a particulares (Art. 5 RD 137/1993):
+- Supuestos: Sprays de defensa no homologados por Sanidad, defensas eléctricas (DEC/Taser), defensas extensibles o tonfas no reglamentarias e imitaciones de armas de fuego que induzcan a confusión.
+- Consecuencia policial inmediata: Ocupación temporal e incoación de expediente sancionador, salvo funcionarios especialmente habilitados en ejercicio de sus funciones.
+
+C) Armas de aire o gas comprimido (4.ª Categoría):
+- Supuestos: Carabinas y pistolas de aire comprimido. Requieren Tarjeta de Armas expedida por el Alcalde y su uso está prohibido fuera de galerías de tiro o recintos privados acotados. Si superan los 24,2 Julios de energía cinética, pasan a 3.ª categoría (exigen licencia específica).
+- Consecuencia policial inmediata: Retirada preventiva del arma y denuncia si se porta o utiliza en vía pública, fuera de recintos habilitados o sin Tarjeta de Armas.
+
+D) Armas blancas permitidas (5.ª Categoría):
+- Supuestos: Cuchillos, machetes de campo o navajas no automáticas con hoja <= 11 cm. El art. 146 del Reglamento de Armas prohíbe portarlas, exhibirlas o usarlas fuera del domicilio, lugar de trabajo o actividad deportiva.
+- Consecuencia policial inmediata: Aprehensión preventiva en función del contexto de riesgo, la actitud del portador o el entorno.
+
+E) Objetos contundentes e instrumentos peligrosos:
+- Supuestos: Bates de béisbol, barras metálicas, cadenas, herramientas de obra fuera de contexto o elementos arrojadizos. No son armas per se, pero se someten a control preventivo.
+- Consecuencia policial inmediata: Intervención temporal (art. 18 LOPSC) ante amenaza concreta, comportamiento objetivamente peligroso o riesgo real para la seguridad.
+
+2. CRITERIO DE RESOLUCIÓN: VÍA ADMINISTRATIVA VS. VÍA PENAL
+A) Vía Administrativa (Arts. 36.10 Grave y 37.2 Leve de la LO 4/2015):
+- Cuándo aplica: Ante un peligro genérico o eventual para la tranquilidad ciudadana (portar, exhibir o usar armas prohibidas o blancas fuera de lugares habilitados, o usar de forma negligente/intimidatoria instrumentos peligrosos sin amenaza letal inmediata).
+- Resolución policial: Incautación cautelar del instrumento, entrega de recibo/acta de aprehensión y remisión de denuncia para incoación de expediente sancionador ante la Delegación del Gobierno u órgano competente.
+- Ocupación meramente preventiva sin ilícito: Si el porte obedece a una causa justificada (p. ej., herramienta de trabajo al acceder a un edificio público), se interviene temporalmente dejando constancia escrita o entregando recibo, y se devuelve al finalizar la situación que motivó la medida.
+
+B) Vía Penal (Art. 563 del Código Penal):
+- Cuándo aplica: Exige una tenencia dinámica (portarla en espacios públicos o de concurrencia en situación de riesgo, no la mera posesión domiciliaria) y la concurrencia cumulativa de cuatro requisitos constitucionales:
+1. Entidad material de arma: El objeto debe ser técnicamente un arma (los utensilios domésticos o herramientas circunstanciales no integran el art. 563 CP, aunque se usen en otro delito).
+2. Reserva de ley estricta: Prohibición recogida en norma con rango de ley o reglamento en desarrollo directo de la ley.
+3. Especial potencialidad lesiva: Capacidad objetiva y grave para causar la muerte o lesiones graves.
+4. Concreto peligro para la seguridad ciudadana: Riesgo inminente y ponderable derivado del entorno, la hora o la actitud del portador.
+- Resolución policial: Detención si procede, instrucción de atestado policial, depósito del arma a disposición de la Autoridad Judicial y puesta del detenido ante el Juzgado de Guardia.
+
+C) Regla de simultaneidad (non bis in idem):
+Si se inician Diligencias Previas penales por los mismos hechos, el procedimiento administrativo sancionador queda suspendido hasta que recaiga resolución judicial firme, cuyos hechos probados vincularán a la Administración.
+
+3. DIRECTRICES OPERATIVAS Y DOCUMENTACIÓN (INSTRUCCIÓN 9/2022)
+- Registros preventivos (Art. 18 LO 4/2015): Los agentes están habilitados para comprobar personas, equipajes y vehículos en vías públicas, zonas de ocio nocturno, eventos masivos y transporte colectivo cuando existan indicios razonables para prevenir delitos o alteraciones graves.
+- Contenido mínimo del acta o atestado:
+- Circunstancias contextuales y personales: Lugar exacto, actitud del sujeto (intimidatoria, ocultación, desafiante), afluencia de público, altercados provocados, forma de porte (en mano, ropa de acceso rápido, bolso, sin funda), posibles antecedentes por delitos contra las personas/propiedad o infracciones al Reglamento de Armas, e identificadores de bandas juveniles violentas o delitos de odio.
+- Análisis técnico y fotográfico: Longitud total, longitud y anchura de la hoja, número de filos, presencia de sierras o acanaladuras, mecanismo de apertura/fijación, estado de conservación (mellas, oxidación) y reportaje fotográfico con escala métrica.
+- Uso de la fuerza y Dispositivos Electrónicos de Control (DEC / Taser):
+- Cualquier uso de la fuerza debe regirse por los principios de idoneidad, necesidad racional y proporcionalidad (art. 20.7 CP). En ataques inminentes con arma blanca a corta distancia, la STS de 19 de abril de 2023 integra la Regla de Tueller y el estrés de combate en la legítima defensa.
+- Si se emplea un DEC/Taser, debe solicitarse asistencia médica extrahospitalaria inmediata (SAMUR-Protección Civil en Madrid capital y SUMMA 112 en el resto de la Comunidad) para monitorización cardiovascular, ECG (si hay síntomas o riesgo), control de cuadros de delirio agitado y valoración de lesiones o retirada de dardos, integrando sondas, cartuchos y grabaciones corporales en la cadena de custodia.`,
         activa: true,
       },
       {
         id: 'sk-lepar-inspeccion',
         titulo: 'Criterio Actuación y Resolución en Locales de Hostelería y Ocio Nocturno (LEPAR 17/1997 y D. 184/1998)',
         categoria: 'Normativa CAM',
-        contenido: `LEPAR 17/1997 Y DECRETO 184/1998
-- Control de epígrafe (10.2 / 9.1 / 4.1), aforo, salidas de emergencia, horarios (Orden 42/2017), seguro RC, cartel y menores.`,
+        contenido: `En la Comunidad de Madrid, la actuación policial y la resolución administrativa en inspecciones a locales de hostelería y ocio nocturno se rigen por la Ley 17/1997, de 4 de julio, de Espectáculos Públicos y Actividades Recreativas (LEPAR) y el Catálogo del Decreto 184/1998, de 22 de octubre.
+1. CRITERIO DE CLASIFICACIÓN Y CONTROL DE LA ACTIVIDAD AUTORIZADA
+- Bares, Cafeterías y Café-Bares (Epígrafe 10.2): Solo hilo musical o televisión en límites reglamentarios, sin actuaciones en directo ni pista de baile. Acceso a menores libre; prohibida venta y consumo de alcohol a menores de 18 años.
+- Bares Especiales / Bares de copas (Epígrafe 9.1): Equipos de reproducción musical o actuaciones en directo (según subepígrafe), sin pista de baile. Exigen aislamiento acústico reforzado con vestíbulo acústico. Prohibido acceso y permanencia de menores de 16 años (salvo excepciones normativas).
+- Discotecas y Salas de Baile (Epígrafe 4.1): Música de alta potencia, cabina de DJ, actuaciones en directo y pista de baile. Exigen control de accesos acreditado, medidas reforzadas de evacuación y prohíben la entrada a menores de 18 años (salvo sesiones de juventud autorizadas para 14-17 años sin alcohol ni tabaco).
+Si ejerce actividad distinta a la licencia (ej. mesa de mezclas, pista de baile o actuaciones en 10.2), es modificación ilegal de la actividad: iniciar expediente y medidas cautelares si hay riesgo.
+
+2. PROTOCOLO DE INSPECCIÓN POLICIAL Y REQUISITOS DEL ACTA
+- Agentes de la autoridad (art. 30.2 LEPAR) y deber de colaboración (art. 30.3): la negativa, demora injustificada u obstrucción es infracción muy grave (art. 37.12 LEPAR).
+- Documentación: Licencia de funcionamiento o declaración responsable, seguro RC e incendios en vigor (capital mínimo según tramo de aforo), cartel oficial de aforo y actividad, lista de precios visible y hojas de reclamaciones.
+- Seguridad, aforo y ruidos: Recuento frente al aforo autorizado y al aforo de riesgo, operatividad de salidas de evacuación, limitadores acústicos y acreditación de controladores de acceso.
+- Menores: Control de edad y vigilancia de venta/consumo de alcohol a menores de 18 años (muy grave, art. 37.10 LEPAR).
+- Formalidades del acta y presunción de veracidad: Localización, fecha y hora de inicio y fin, TIP agentes, filiación del responsable (o negativa), documentación comprobada y hechos objetivos, entregando copia (constar si rehúsa firmar o recibirla). Presunción iuris tantum (art. 77.5 Ley 39/2015 y art. 52 LO 4/2015) solo para hechos percibidos directamente (in visu et in auditu).
+
+3. CRITERIOS DE RESOLUCIÓN, MEDIDAS CAUTELARES Y SANCIONES
+- Trámite de subsanación (art. 31 LEPAR): Solo si no afecta a seguridad, aforo, horarios ni molestias. Si afecta a aforo, seguridad u horarios, se eleva directamente para sanción.
+- Medidas cautelares (art. 36 LEPAR): Previa audiencia (10 días / 2 por urgencia), suspensión de licencia/actividad, clausura o decomiso (máx. mitad de la sanción máxima). Ante peligro cierto e inmediato, medidas urgentes inmediatas (órdenes verbales, desalojo y precinto).
+- Priorización de actas (Criterio 02/2016 Ayto. Madrid): 1) exceso de aforo; 2) negativa de acceso u obstrucción junto a otras infracciones; 3) incumplimiento de horarios; 4) quebrantamiento de clausuras/suspensiones; 5) resto.
+- Escala sancionadora (art. 41 LEPAR) y prescripción:
+- Leve: hasta 4.500 €; apercibimiento. Prescripción: 6 meses.
+- Grave: 4.501 € a 60.000 € (hasta 90.000 € arts. 38.8 y 38.17); clausura/suspensión 1 día a 6 meses; inhabilitación hasta 1 año. Prescripción: 1 año.
+- Muy Grave: 60.001 € a 600.000 € (hasta 900.000 € art. 37.10); clausura/suspensión 6 meses y 1 día a 2 años (o cierre definitivo); inhabilitación 1 a 3 años. Prescripción: 2 años.
+Multa incrementable hasta el doble del beneficio obtenido (art. 41.5 LEPAR).
+- Caducidad y recursos: Plazo máximo resolver y notificar: 6 meses desde iniciación (si no, caduca y se archiva). Recurso alzada/reposición: 1 mes; contencioso-administrativo: 2 meses (6 meses por silencio).`,
         activa: true,
       },
       { id: 'sk-1', titulo: 'Ordenanza Contaminación Acústica Torrejón (Mod. Abril 2025)', categoria: 'Ordenanza Municipal', contenido: 'Horario nocturno 22:00 a 08:00h. Constatación sensorial desde rellano/vía pública si no hay sonómetro.', activa: true },
       { id: 'sk-2', titulo: 'Hurto Leve (< 400 €) - Criterio Detención Art. 495 LECrim', categoria: 'Penal / LECrim', contenido: 'Art. 234.2 CP delito leve: NO cabe detención salvo falta de domicilio conocido ni fianza bastante (Art. 495 LECrim).', activa: true },
       { id: 'sk-3', titulo: 'Negativa a Identificarse (Arts. 16 y 36.6 LOPSC 4/2015)', categoria: 'Seguridad Ciudadana', contenido: 'Valorar traslado a dependencias (máx. 6h, Art. 16.2 LOPSC) y acta Art. 36.6 LOPSC (grave).', activa: true },
-      { id: 'sk-4', titulo: 'VMP (Patinetes) - Ordenanza Fluidez Tráfico (BOCM 28/11/2024)', categoria: 'Ordenanza Municipal', contenido: 'Casco obligatorio, prohibido dos personas, prohibido aceras/zonas peatonales, alumbrado nocturno.', activa: true },
       { id: 'sk-5', titulo: 'Dotación Axon: Bodycam (-30s) y TASER Axon', categoria: 'Operativa Local Torrejón', contenido: 'Hacer constar grabación Bodycam Axon (pre-buffer 30s) y activación TASER Axon.', activa: true },
     ];
 
