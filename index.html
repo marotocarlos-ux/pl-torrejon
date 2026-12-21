@@ -767,155 +767,193 @@ Multa incrementable hasta el doble del beneficio obtenido (art. 41.5 LEPAR).
         id: 'bares', numero: '1', titulo: 'Bar, Bar Especial, Discoteca de Ocio Nocturno', subtitulo: 'LEPAR 17/1997 / Orden 42/2017 / Terrazas 2025',
         relato: 'Inspección administrativa en establecimiento de hostelería / ocio nocturno en Torrejón de Ardoz.',
         items: [
-          { id: 'b-horario', titulo: 'Cierre más tarde del horario autorizado (Orden 42/2017)', normativa: 'Art. 38.11 LEPAR 17/1997', gravedad: 'Grave', texto: 'Permanecer abierto con clientes consumiendo rebasando el horario máximo autorizado.' },
-          { id: 'b-terraza-hora', titulo: 'Terraza fuera de horario (01:00h inv. / 01:30h ver.)', normativa: 'Orden 42/2017 y Ord. Terrazas 27/08/2025', gravedad: 'Grave', texto: 'Mantener instalada la terraza fuera del horario límite.' },
-          { id: 'b-aforo', titulo: 'Exceso de aforo', normativa: 'Art. 37.3 / 38.9 LEPAR 17/1997', gravedad: 'Muy Grave / Grave', texto: 'Superar el aforo máximo autorizado en licencia.' },
-          { id: 'b-mesas', titulo: 'Exceso de mesas/veladores o invasión peatonal (<1,50m)', normativa: 'Ord. Terrazas BOCM 27/08/2025', gravedad: 'Grave / Leve', texto: 'Instalar más veladores de los autorizados o invadir el itinerario peatonal accesible.' },
-          { id: 'b-musica', titulo: 'Música sin licencia / puertas abiertas', normativa: 'Art. 37.1 / 38.12 LEPAR 17/1997', gravedad: 'Muy Grave / Grave', texto: 'Emitir música sin licencia o con puertas/ventanas abiertas al exterior.' },
-          { id: 'b-salidas', titulo: 'Salidas de emergencia bloqueadas o con llave', normativa: 'Art. 37.3 / 37.4 LEPAR 17/1997', gravedad: 'Muy Grave', texto: 'Mantener la salida de emergencia obstaculizada o cerrada con llave.' },
-          { id: 'b-seguro', titulo: 'Falta de Seguro RC o recibo vigente', normativa: 'Art. 37.11 LEPAR 17/1997', gravedad: 'Muy Grave', texto: 'No acreditar la vigencia del Seguro obligatorio de Responsabilidad Civil.' },
-          { id: 'b-cartel', titulo: 'Ausencia de Cartel Identificativo exterior', normativa: 'Arts. 13 y 39.2 LEPAR 17/1997', gravedad: 'Leve', texto: 'Carecer de cartel identificativo exterior con titular, epígrafe, aforo y horario.' },
+          { id: 'b-horario', titulo: 'Incumplimiento de horario de cierre (rebasar Orden 42/2017)', normativa: 'Art. 38.11 LEPAR 17/1997 (CAM)', gravedad: 'Grave • 4.501 € a 60.000 €', texto: 'Permanecer abierto con clientes consumiendo rebasando el horario máximo autorizado.' },
+          { id: 'b-terraza-hora', titulo: 'Terraza abierta fuera de horario (01:00h inv. / 01:30h ver.)', normativa: 'Orden 42/2017 y Ord. Terrazas BOCM 27/08/2025', gravedad: 'Grave • 751 € a 1.500 €', texto: 'Mantener instalada o con actividad la terraza fuera del horario límite permitido.' },
+          { id: 'b-aforo-mg', titulo: 'Exceso de aforo (riesgo grave para la seguridad)', normativa: 'Art. 37.3 LEPAR 17/1997 (CAM)', gravedad: 'Muy Grave • 60.001 € a 600.000 €', texto: 'Superar el aforo máximo autorizado comprometiendo la seguridad de las personas.' },
+          { id: 'b-aforo-g', titulo: 'Exceso de aforo (sin riesgo grave inmediato)', normativa: 'Art. 38.9 LEPAR 17/1997 (CAM)', gravedad: 'Grave • 4.501 € a 60.000 €', texto: 'Superar el aforo permitido en licencia sin riesgo inminente.' },
+          { id: 'b-mesas', titulo: 'Exceso de mesas/veladores sobre licencia', normativa: 'Ord. Terrazas BOCM 27/08/2025', gravedad: 'Grave • 751 € a 1.500 €', texto: 'Instalar más mesas o sillas de las autorizadas en la concesión municipal.' },
+          { id: 'b-paso', titulo: 'Invasión de itinerario peatonal accesible (< 1,50 m)', normativa: 'Ord. Terrazas BOCM 27/08/2025', gravedad: 'Leve/Grave • Hasta 1.500 €', texto: 'Obstaculizar el paso peatonal mínimo exigido de 1,50 metros.' },
+          { id: 'b-musica', titulo: 'Música sin licencia o modificación ilegal de actividad', normativa: 'Art. 37.1 LEPAR 17/1997 (CAM)', gravedad: 'Muy Grave • 60.001 € a 600.000 €', texto: 'Disponer de equipo musical, DJ o pista de baile no amparados en la licencia.' },
+          { id: 'b-puertas', titulo: 'Puertas o ventanas abiertas emitiendo ruido al exterior', normativa: 'Art. 38.12 LEPAR 17/1997 / Ord. Acústica 2025', gravedad: 'Grave • 1.801 € a 3.000 €', texto: 'Mantener huecos abiertos trascendiendo música o ruido a la vía pública.' },
+          { id: 'b-salidas', titulo: 'Salidas de emergencia bloqueadas o cerradas con llave', normativa: 'Art. 37.3 / 37.4 LEPAR 17/1997 (CAM)', gravedad: 'Muy Grave • 60.001 € a 600.000 €', texto: 'Obstaculizar o cerrar con llave las vías de evacuación.' },
+          { id: 'b-seguro', titulo: 'Falta de Seguro RC o recibo de pago vigente', normativa: 'Art. 37.11 LEPAR 17/1997 (CAM)', gravedad: 'Muy Grave • 60.001 € a 600.000 €', texto: 'No acreditar la vigencia de la póliza obligatoria de Responsabilidad Civil.' },
+          { id: 'b-menores-alc', titulo: 'Venta o consumo de alcohol a menores de 18 años', normativa: 'Art. 37.10 LEPAR 17/1997 (CAM)', gravedad: 'Muy Grave • 60.001 € a 900.000 €', texto: 'Permitir la venta o el consumo de bebidas alcohólicas a menores de edad.' },
+          { id: 'b-obstruccion', titulo: 'Negativa de acceso u obstrucción a la inspección', normativa: 'Art. 37.12 LEPAR 17/1997 (CAM)', gravedad: 'Muy Grave • 60.001 € a 600.000 €', texto: 'Impedir o demorar injustificadamente la labor inspectora de los agentes.' },
+          { id: 'b-cartel', titulo: 'Ausencia de cartel identificativo exterior', normativa: 'Arts. 13 y 39.2 LEPAR 17/1997 (CAM)', gravedad: 'Leve • Hasta 4.500 €', texto: 'Carecer de placa exterior con titular, epígrafe, aforo y horario.' },
         ],
       },
       drogas: {
         id: 'drogas', numero: '2', titulo: 'Drogas (Tenencia, Consumo y Tráfico)', subtitulo: 'LOPSC 4/2015 vs Art. 368 CP',
         relato: 'Intervención relacionada con sustancias estupefacientes en Torrejón de Ardoz.',
         items: [
-          { id: 'd-tenencia', titulo: 'Tenencia / consumo en vía pública (autoconsumo)', normativa: 'Art. 36.16 LOPSC 4/2015', gravedad: 'Grave', texto: 'Portar o consumir droga tóxica/estupefaciente en vía o lugar público.' },
-          { id: 'd-trafico', titulo: 'Presunto Tráfico de Drogas (dosis, báscula, dinero)', normativa: 'Art. 368 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Portar sustancia preparada en dosis, báscula o dinero fraccionado con indicios de tráfico ilícito (Art. 368 CP).' },
-          { id: 'd-vehiculo-ises', titulo: 'Interior vehículo estacionado sin proyección pública', normativa: 'ISES 7/2025', gravedad: 'Exclusión sanción', texto: 'Comprobar los 4 requisitos ISES 7/2025 (no sancionable si se cumplen).' },
-          { id: 'd-menor', titulo: 'Implicación de menor de edad (consumo/tenencia)', normativa: 'LOPSC / Fiscalía Menores', gravedad: 'Grave / Especial', texto: 'Comunicar a padres/tutores legales y reseñar en el acta de aprehensión.' },
+          { id: 'd-tenencia', titulo: 'Tenencia ilícita de drogas en vía pública (autoconsumo)', normativa: 'Art. 36.16 LOPSC 4/2015', gravedad: 'Grave • 601 € a 30.000 € (50%: 300,50 €)', texto: 'Portar sustancias estupefacientes superando dosis mínima psicoactiva (INTCF). Remitir a Delegación del Gobierno.' },
+          { id: 'd-consumo', titulo: 'Consumo de drogas en vías o lugares públicos', normativa: 'Art. 36.16 LOPSC 4/2015', gravedad: 'Grave • 601 € a 30.000 € (50%: 300,50 €)', texto: 'Consumo activo de droga tóxica o estupefaciente en espacio público.' },
+          { id: 'd-abandono', titulo: 'Abandono de instrumentos/útiles de consumo en vía pública', normativa: 'Art. 36.16 LOPSC 4/2015', gravedad: 'Grave • 601 € a 30.000 €', texto: 'Arrojar o abandonar jeringuillas u otros efectos usados para consumo.' },
+          { id: 'd-traslado', titulo: 'Traslado en vehículo para facilitar acceso a drogas', normativa: 'Art. 36.17 LOPSC 4/2015', gravedad: 'Grave • 601 € a 30.000 €', texto: 'Trasladar personas en vehículo con la finalidad de adquirir o acceder a drogas.' },
+          { id: 'd-plantacion', titulo: 'Plantación ilícita visible desde vía pública', normativa: 'Art. 36.18 LOPSC 4/2015', gravedad: 'Grave • 601 € a 30.000 €', texto: 'Ejecución de actos de plantación y cultivo visibles desde espacios públicos.' },
+          { id: 'd-tolerancia', titulo: 'Tolerancia al consumo/tráfico en local comercial', normativa: 'Art. 36.19 LOPSC 4/2015 / LEPAR 17/1997', gravedad: 'Grave • 601 € a 30.000 €', texto: 'Falta de diligencia del propietario o encargado para impedir el consumo en el establecimiento.' },
+          { id: 'd-trafico', titulo: 'Presunto Tráfico de Drogas (dosis, báscula, dinero fraccionado)', normativa: 'Art. 368 Código Penal', gravedad: 'DELITO (Detención • Art. 492 LECrim)', penalDetencion: true, texto: 'Indicios objetivos de tráfico: 3-6 años prisión (grave daño) / 1-3 años (cannabis/hachís).' },
+          { id: 'd-vehiculo-ises', titulo: 'Interior vehículo particular estacionado sin proyección pública', normativa: 'ISES 7/2025', gravedad: 'Exclusión sanción (0 €)', texto: 'Si cumple los 4 requisitos ISES 7/2025 no procede sanción por Art. 36.16 LOPSC.' },
+          { id: 'd-menor', titulo: 'Implicación de menor de edad', normativa: 'LOPSC 4/2015 / Fiscalía de Menores', gravedad: 'Diligencia / Suspensión si tratamiento', texto: 'Comunicar a padres/tutores legales (responsables solidarios) y reseñar en el acta.' },
         ],
       },
       armas: {
         id: 'armas', numero: '3', titulo: 'Armas (Blancas, Prohibidas, Aire Comprimido)', subtitulo: 'LOPSC 36.10 vs Arts. 563 / 564 CP',
         relato: 'Intervención policial con arma blanca u objeto peligroso en vía pública.',
         items: [
-          { id: 'a-navaja', titulo: 'Navaja simple (<11 cm) / objeto contundente', normativa: 'Art. 36.10 LOPSC 4/2015', gravedad: 'Grave', texto: 'Portar arma blanca no prohibida penalmente u objeto contundente en lugar público.' },
-          { id: 'a-prohibida', titulo: 'Arma prohibida penal (automática, puñal, machete)', normativa: 'Art. 563 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Tenencia en vía pública de arma prohibida por el Reglamento de Armas (Art. 563 CP).' },
-          { id: 'a-aire', titulo: 'Arma de aire comprimido / airsoft sin tarjeta', normativa: 'Art. 36.10 LOPSC / RD 137/1993', gravedad: 'Grave', texto: 'Incautación y verificación de numeración y tarjeta de armas municipal.' },
-          { id: 'a-custodia', titulo: 'Cadena de custodia, embalaje y fotografía', normativa: 'ISES 9/2025', gravedad: 'Diligencia', texto: 'Precintar, fotografiar y reflejar medidas exactas de hoja/objeto en el acta.' },
+          { id: 'a-navaja', titulo: 'Navaja simple (≤ 11 cm) no automática fuera de contexto', normativa: 'Art. 36.10 LOPSC 4/2015 / Art. 146 RA', gravedad: 'Grave • 601 € a 30.000 €', texto: 'Portar arma blanca permitida fuera de domicilio, trabajo o actividad deportiva.' },
+          { id: 'a-contundente', titulo: 'Objeto contundente o instrumento peligroso (bate, barra, cadena)', normativa: 'Art. 36.10 / Art. 18 LOPSC 4/2015', gravedad: 'Grave • 601 € a 30.000 €', texto: 'Intervención cautelar por porte peligroso o intimidatorio en vía pública.' },
+          { id: 'a-negligente', titulo: 'Exhibición o uso negligente/temerario sin peligro penal', normativa: 'Art. 37.2 LOPSC 4/2015', gravedad: 'Leve • 100 € a 600 €', texto: 'Exhibición negligente o uso temerario de armas o instrumentos.' },
+          { id: 'a-aire', titulo: 'Arma de aire/gas comprimido (4ª cat.) sin Tarjeta de Armas', normativa: 'Art. 36.10 LOPSC / RD 137/1993', gravedad: 'Grave • 601 € a 30.000 €', texto: 'Uso o porte fuera de galería/recinto privado o carecer de Tarjeta municipal.' },
+          { id: 'a-particular', titulo: 'Arma prohibida a particulares (spray no homologado, extensible, imitación)', normativa: 'Art. 5 RD 137/1993 / Art. 36.10 LOPSC', gravedad: 'Grave • 601 € a 30.000 €', texto: 'Ocupación temporal e incoación de expediente sancionador.' },
+          { id: 'a-prohibida', titulo: 'Arma prohibida penal (automática, puñal, machete, mariposa)', normativa: 'Art. 563 CP / Art. 4 RA / ISES 9/2025', gravedad: 'DELITO (Detención • Art. 492 LECrim)', penalDetencion: true, texto: 'Tenencia dinámica en vía pública con especial potencialidad lesiva y peligro concreto.' },
+          { id: 'a-fuego', titulo: 'Arma de fuego sin licencia o guía', normativa: 'Art. 564 Código Penal', gravedad: 'DELITO (Detención • Art. 492 LECrim)', penalDetencion: true, texto: 'Tenencia ilícita de arma de fuego reglamentada o modificada.' },
+          { id: 'a-custodia', titulo: 'Medición exacta, fotografía con escala y cadena de custodia', normativa: 'ISES 9/2025', gravedad: 'Diligencia probatoria', texto: 'Documentar longitud total/hoja, filos, mecanismo y embalaje estanco.' },
         ],
       },
       ppp: {
         id: 'ppp', numero: '4', titulo: 'Perros Potencialmente Peligrosos (PPP)', subtitulo: 'Ley 50/1999 y Ordenanza Torrejón',
         relato: 'Inspección y control de Perro Potencialmente Peligroso (PPP) en vía pública.',
         items: [
-          { id: 'p-licencia', titulo: 'Carecer de Licencia Municipal PPP', normativa: 'Art. 13.1.b Ley 50/1999', gravedad: 'Muy Grave', texto: 'Tener o pasear un PPP careciendo de Licencia Municipal.' },
-          { id: 'p-bozal', titulo: 'Sin bozal o correa extensible / > 2 m', normativa: 'Art. 13.2.d Ley 50/1999', gravedad: 'Grave', texto: 'Hallarse un PPP en lugar público sin bozal o sin correa no extensible inferior a 2 m.' },
-          { id: 'p-seguro', titulo: 'Sin seguro RC >= 120.000 € en vigor', normativa: 'Art. 3.1.e RD 287/2002', gravedad: 'Grave / Muy Grave', texto: 'No acreditar póliza ni recibo de pago en vigor.' },
-          { id: 'p-dos', titulo: 'Llevar más de un PPP por persona', normativa: 'Art. 8.3 RD 287/2002', gravedad: 'Grave', texto: 'Prohibido conducir simultáneamente más de un PPP por persona.' },
+          { id: 'p-licencia', titulo: 'Tener o conducir un PPP sin Licencia Municipal', normativa: 'Art. 13.1.b Ley 50/1999', gravedad: 'Muy Grave • 2.404,06 € a 15.025,30 €', texto: 'Carecer de licencia administrativa individual vigente (renovable cada 5 años). Decomiso cautelar.' },
+          { id: 'p-cesion', titulo: 'Ceder o vender un PPP a persona sin licencia', normativa: 'Art. 13.1.c Ley 50/1999', gravedad: 'Muy Grave • 2.404,06 € a 15.025,30 €', texto: 'Entrega del animal a un tercero no habilitado legalmente.' },
+          { id: 'p-bozal', titulo: 'Sin bozal homologado o bozal inadecuado', normativa: 'Art. 13.2.d Ley 50/1999', gravedad: 'Grave • 300,52 € a 2.404,05 €', texto: 'No valen bozales blandos de tela que no impidan abrir la boca.' },
+          { id: 'p-correa', titulo: 'Correa extensible o superior a 2 metros', normativa: 'Art. 13.2.d Ley 50/1999', gravedad: 'Grave • 300,52 € a 2.404,05 €', texto: 'Obligatorio cadena o correa no extensible menor de 2 metros.' },
+          { id: 'p-suelto', titulo: 'PPP suelto en vía pública, parque o pipicán', normativa: 'Art. 13.2.d Ley 50/1999', gravedad: 'Grave • 300,52 € a 2.404,05 €', texto: 'Terminantemente prohibida la suelta en cualquier espacio público.' },
+          { id: 'p-dos', titulo: 'Llevar más de un PPP por persona', normativa: 'Art. 8.3 RD 287/2002', gravedad: 'Grave • 300,52 € a 2.404,05 €', texto: 'Límite legal estricto de un solo PPP por portador.' },
+          { id: 'p-seguro', titulo: 'Sin seguro RC ≥ 120.000 € o recibo en vigor', normativa: 'Art. 3.1.e RD 287/2002', gravedad: 'Grave • 300,52 € a 2.404,05 €', texto: 'Carecer de póliza de Responsabilidad Civil mínima o impagada.' },
+          { id: 'p-registro', titulo: 'No inscribir el PPP en el Registro Municipal', normativa: 'Art. 13.2.e Ley 50/1999', gravedad: 'Grave • 300,52 € a 2.404,05 €', texto: 'Incumplir plazo de inscripción de 15 días tras obtener la licencia.' },
+          { id: 'p-no-porta', titulo: 'Tener títulos en vigor pero no portarlos físicamente', normativa: 'Art. 13.3 Ley 50/1999', gravedad: 'Leve • 150,25 € a 300,51 €', texto: 'Se requiere presentación posterior en dependencias municipales.' },
         ],
       },
       animales: {
         id: 'animales', numero: '5', titulo: 'Animales Domésticos y de Compañía', subtitulo: 'Ord. Animales / Ley 4/2016 CAM / CPA',
         relato: 'Intervención relacionada con animal doméstico en Torrejón de Ardoz.',
         items: [
-          { id: 'an-suelto', titulo: 'Perro suelto / no recoger deyecciones', normativa: 'Ord. Animales / Medio Amb. 2025', gravedad: 'Leve / Grave', texto: 'Llevar perro suelto o no recoger deyecciones en vía pública.' },
-          { id: 'an-chip', titulo: 'Lectura de microchip / falta de identificación', normativa: 'Ley 7/2023 / Ley 4/2016 CAM', gravedad: 'Grave', texto: 'Comprobar titularidad y registro obligatorio de identificación animal.' },
-          { id: 'an-mordedura', titulo: 'Mordedura a persona o animal (14 días obs.)', normativa: 'Protocolo Antirrábico CAM', gravedad: 'Especial', texto: 'Observación veterinaria obligatoria durante 14 días naturales (prohibido vacunar/eutanasia).' },
-          { id: 'an-maltrato', titulo: 'Maltrato animal grave con lesiones o muerte', normativa: 'Art. 340 bis Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Causar lesiones graves o muerte a un animal doméstico (Art. 340 bis CP).' },
+          { id: 'an-suelto', titulo: 'Perro suelto en vía pública o fuera de horario/zona', normativa: 'Ord. Animales Torrejón / Ley 4/2016 CAM', gravedad: 'Leve • Hasta 750 €', texto: 'Llevar perro sin correa en espacios públicos no autorizados.' },
+          { id: 'an-deyeccion', titulo: 'No recoger deyecciones en vía pública', normativa: 'Ord. Medio Ambiente BOCM 22/09/2025', gravedad: 'Leve • 100 € a 750 €', texto: 'Abandonar excrementos de mascotas en aceras, parques o calzada.' },
+          { id: 'an-chip', titulo: 'Carecer de microchip o identificación obligatoria', normativa: 'Ley 7/2023 / Ley 4/2016 CAM', gravedad: 'Grave • 10.001 € a 50.000 € (Ley 7/2023)', texto: 'Comprobar lectura del microchip y titularidad en registro.' },
+          { id: 'an-rabia', titulo: 'Carecer de vacunación antirrábica obligatoria al día', normativa: 'Ley 4/2016 CAM', gravedad: 'Grave • 3.001 € a 9.000 €', texto: 'Obligatoria anualmente en la Comunidad de Madrid.' },
+          { id: 'an-mordedura', titulo: 'Mordedura a persona o animal (14 días obs. veterinaria)', normativa: 'Protocolo Antirrábico CAM (Ed. 3)', gravedad: 'Diligencia Sanitaria Obligatoria', texto: 'Prohibido vacunar o eutanasiar durante 14 días naturales desde la agresión.' },
+          { id: 'an-desatendido', titulo: 'Animal desatendido > 24 h (perros) o en vehículo cerrado', normativa: 'Ley 7/2023', gravedad: 'Grave/Muy Grave • Desde 10.001 €', texto: 'Localizar titular o activar recogida municipal si existe riesgo.' },
+          { id: 'an-maltrato', titulo: 'Maltrato animal grave con lesiones o muerte', normativa: 'Art. 340 bis Código Penal (LO 3/2023)', gravedad: 'DELITO (Detención • Art. 492 LECrim)', penalDetencion: true, texto: 'Instruir atestado de oficio, necropsia si cadáver y decomiso cautelar.' },
         ],
       },
       vmp: {
-        id: 'vmp', numero: '6', titulo: 'VMP (Patinetes Eléctricos)', subtitulo: 'Ord. Fluidez Tráfico BOCM 28/11/2024',
+        id: 'vmp', numero: '6', titulo: 'VMP (Patinetes Eléctricos)', subtitulo: 'Guía Unificada VMP 2026 / Ord. Torrejón',
         relato: 'Interceptación de Vehículo de Movilidad Personal (VMP) en Torrejón de Ardoz.',
         items: [
-          { id: 'v-acera', titulo: 'Circular por acera o zona peatonal', normativa: 'Ord. Tráfico 28/11/2024 / Art. 121.4 RGC', gravedad: 'Grave', texto: 'Circular con VMP por zona peatonal.' },
-          { id: 'v-casco', titulo: 'Circular sin casco / dos personas en VMP', normativa: 'Ord. Tráfico Torrejón 28/11/2024', gravedad: 'Grave', texto: 'Conducir VMP sin casco homologado o transportando dos personas.' },
-          { id: 'v-trucado', titulo: 'Manipulación velocidad (>25 km/h) o potencia (>1.000 W)', normativa: 'VEH 22 B-2-5D / Art. 384.2 CP', gravedad: 'Muy Grave / DELITO', penalDetencion: true, texto: 'Posible reclasificación como ciclomotor L1e-B e inmovilización cautelar.' },
-          { id: 'v-seguro', titulo: 'Sin certificado circulación / registro VPL / seguro RC', normativa: 'Guía VMP 2026 (SDA 15A)', gravedad: 'Grave', texto: 'Comprobar etiqueta identificativa, certificado y póliza en vigor.' },
+          { id: 'v-certificado', titulo: 'No disponer de certificado de circulación VMP', normativa: 'VEH 22 B-2-5A', gravedad: 'Admin. • 200 € / 100 € (Inmov.: NO)', texto: 'VMP sin certificado de homologación DGT.' },
+          { id: 'v-registro', titulo: 'No inscribir en el Registro Nacional VPL', normativa: 'VEH 22 B-2-5B', gravedad: 'Admin. • 100 € / 50 € (Inmov.: NO)', texto: 'Falta de inscripción en el Registro Nacional.' },
+          { id: 'v-etiqueta', titulo: 'No disponer/exhibir etiqueta identificativa', normativa: 'VEH 22 B-2-5C', gravedad: 'Admin. • 80 € / 40 € (Inmov.: NO)', texto: 'Carecer de etiqueta identificativa visible.' },
+          { id: 'v-trucado', titulo: 'Manipulación de velocidad (> 25 km/h) o potencia (> 1.000 W)', normativa: 'VEH 22 B-2-5D / Art. 384.2 CP', gravedad: 'Muy Grave • 500 € / 250 € (Inmov.: SÍ) / DELITO', penalDetencion: true, texto: 'Si carece de permiso AM, posible reclasificación penal como ciclomotor L1e-B.' },
+          { id: 'v-anexo-g', titulo: 'Incumplimiento grave Anexo XXI (sin luces, frenos, ruedas)', normativa: 'VEH 22 B-2-5E', gravedad: 'Grave • 200 € / 100 € (Inmov.: SÍ)', texto: 'Deficiencias técnicas graves con riesgo para la seguridad vial.' },
+          { id: 'v-anexo-l', titulo: 'Incumplimiento leve Anexo XXI (timbre, pata de cabra)', normativa: 'VEH 22 B-2-5F', gravedad: 'Leve • 80 € / 40 € (Inmov.: NO)', texto: 'Carecer de dispositivo sonoro o elemento auxiliar leve.' },
+          { id: 'v-seguro-vpl', titulo: 'Circular VPL sin seguro RC en vigor', normativa: 'SDA 15A Aseguramiento', gravedad: 'Admin. • 300 € / 150 € (Inmov.: SÍ)', texto: 'Vehículo personal ligero sin seguro obligatorio.' },
+          { id: 'v-seguro-prop', titulo: 'Propietario sin suscribir/mantener seguro RC (VPL)', normativa: 'SDA 15B Aseguramiento', gravedad: 'Admin. • 200 € / 100 € (Inmov.: SÍ)', texto: 'Incumplimiento de la obligación del propietario.' },
+          { id: 'v-pasajero', titulo: 'Transportar pasajero en VMP (dos personas)', normativa: 'RGCIR 9.1.5.E', gravedad: 'Admin. • 100 € / 50 € (Inmov.: NO)', texto: 'VMP autorizado exclusivamente para una sola persona.' },
+          { id: 'v-acera', titulo: 'Circular por acera o zona peatonal', normativa: 'RGCIR 121.5.5.B / Ord. Tráfico 28/11/2024', gravedad: 'Admin. • 100 € / 50 € (Inmov.: NO)', texto: 'Prohibida la circulación por aceras y áreas peatonales.' },
+          { id: 'v-auriculares', titulo: 'Usar auriculares o teléfono móvil conduciendo', normativa: 'RGCIR 18.2.5.A', gravedad: 'Admin. • 200 € / 100 € (Inmov.: NO)', texto: 'Conducción con cascos/auriculares o manipulando el móvil.' },
+          { id: 'v-casco', titulo: 'Circular sin casco homologado', normativa: 'Ord. Tráfico Torrejón 28/11/2024', gravedad: 'Admin. • 200 € / 100 €', texto: 'Obligatorio el uso de casco homologado en Torrejón de Ardoz.' },
+          { id: 'v-alcohol-1', titulo: 'Alcohol VMP: 0,26 a 0,50 mg/l', normativa: 'RGCIR 20.1.5e', gravedad: 'Admin. • 500 € / 250 € (Inmov.: SÍ)', texto: 'Supera tasa general de aire espirado.' },
+          { id: 'v-alcohol-2', titulo: 'Alcohol VMP: ≥ 0,51 mg/l', normativa: 'RGCIR 20.1.5i', gravedad: 'Admin. • 1.000 € / 500 € (Inmov.: SÍ)', texto: 'Doble del límite general de aire espirado.' },
+          { id: 'v-drogas', titulo: 'Presencia de drogas / negativa a pruebas VMP', normativa: 'LSV 14.1.5.A / 14.2.5.A / RGCIR 21.5F', gravedad: 'Admin. • 1.000 € / 500 € (Inmov.: SÍ)', texto: 'Positivo en drogas o negativa a pruebas de alcohol/drogas.' },
         ],
       },
       atentado: {
         id: 'atentado', numero: '7', titulo: 'Atentado, Desobediencia y Resistencia', subtitulo: 'Arts. 550/556 CP vs LOPSC 36.6/37.4',
         relato: 'Intervención por falta de respeto, negativa a identificarse, desobediencia o atentado.',
         items: [
-          { id: 'at-respeto', titulo: 'Falta de respeto y consideración a los Agentes', normativa: 'Art. 37.4 LOPSC 4/2015', gravedad: 'Leve', texto: 'Insultos, increpar o menosprecio verbal sin acometimiento físico.' },
-          { id: 'at-negativa', titulo: 'Negativa a identificarse / datos falsos', normativa: 'Arts. 16 y 36.6 LOPSC 4/2015', gravedad: 'Grave', texto: 'Negarse a exhibir documentación o facilitar datos falsos.' },
-          { id: 'at-traslado', titulo: 'Traslado a dependencias para identificación (máx. 6h)', normativa: 'Art. 16.2 LOPSC 4/2015', gravedad: 'Diligencia', texto: 'Anunciar motivo, hora de inicio/fin y expedir volante acreditativo.' },
-          { id: 'at-desob-leve', titulo: 'Desobediencia leve o persistencia en la conducta', normativa: 'Art. 36.6 LOPSC 4/2015', gravedad: 'Grave', texto: 'Incumplir órdenes legítimas y reiteradas de los agentes.' },
-          { id: 'at-desob-grave', titulo: 'Desobediencia o resistencia grave', normativa: 'Art. 556.1 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Oposición activa, forcejeo o negativa grave y contumaz.' },
-          { id: 'at-atentado', titulo: 'Atentado a Agentes (agresión / acometimiento)', normativa: 'Art. 550 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Agredir o acometer contra agentes de la autoridad (Art. 550 CP).' },
-          { id: 'at-bodycam', titulo: 'Grabación Bodycam Axon y expresiones literales', normativa: 'Prueba documental / ISES', gravedad: 'Diligencia', texto: 'Hacer constar las palabras literales proferidas y la activación de Bodycam Axon.' },
-          { id: 'at-lesiones', titulo: 'Parte médico de lesiones de los agentes', normativa: 'Hospital Univ. Torrejón', gravedad: 'Diligencia', texto: 'Acudir a centro médico si existe contacto físico o lesión para adjuntar parte.' },
+          { id: 'at-respeto', titulo: 'Falta de respeto y consideración a Agentes', normativa: 'Art. 37.4 LOPSC 4/2015', gravedad: 'Leve • 100 € a 600 €', texto: 'Insultos, burlas o descalificaciones sin acometimiento físico.' },
+          { id: 'at-negativa', titulo: 'Negativa a identificarse o facilitar datos falsos', normativa: 'Arts. 16 y 36.6 LOPSC 4/2015', gravedad: 'Grave • 601 € a 30.000 €', texto: 'Negarse a exhibir documentación oficial o dar filiación inexacta.' },
+          { id: 'at-traslado', titulo: 'Traslado a dependencias para identificación (máx. 6h)', normativa: 'Art. 16.2 LOPSC 4/2015', gravedad: 'Diligencia (no es detención)', texto: 'Anotar en Libro-Registro y expedir volante acreditativo a la salida.' },
+          { id: 'at-desob-leve', titulo: 'Desobediencia o resistencia leve', normativa: 'Art. 36.6 LOPSC 4/2015', gravedad: 'Grave • 601 € a 30.000 €', texto: 'Incumplir una orden concreta y legítima sin contumacia grave.' },
+          { id: 'at-desob-grave', titulo: 'Desobediencia o resistencia grave', normativa: 'Art. 556.1 Código Penal', gravedad: 'DELITO (Detención • Prisión 3m-1a)', penalDetencion: true, texto: 'Negativa abierta, persistente y contumaz o resistencia activa moderada.' },
+          { id: 'at-atentado', titulo: 'Atentado a Agentes (agresión / acometimiento)', normativa: 'Art. 550 Código Penal', gravedad: 'DELITO (Detención • Prisión 6m-3a)', penalDetencion: true, texto: 'Agredir, acometer o resistir gravemente con violencia o intimidación grave.' },
+          { id: 'at-bodycam', titulo: 'Grabación Bodycam Axon y expresiones literales', normativa: 'Prueba documental / ISES', gravedad: 'Diligencia probatoria', texto: 'Reflejar entrecomilladas las palabras exactas proferidas.' },
+          { id: 'at-lesiones', titulo: 'Parte médico de lesiones de los agentes', normativa: 'Hospital Univ. Torrejón', gravedad: 'Diligencia probatoria', texto: 'Asistencia médica inmediata si hay contacto físico o lesión.' },
         ],
       },
       bandas: {
         id: 'bandas', numero: '8', titulo: 'Bandas Juveniles Violentas', subtitulo: 'Art. 570 ter / 563 CP / LORPM 5/2000',
         relato: 'Identificación de grupo juvenil con simbología de bandas en Torrejón de Ardoz.',
         items: [
-          { id: 'bj-armas', titulo: 'Porte de armas prohibidas (machete, automática)', normativa: 'Art. 563 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Aprehensión de arma prohibida en grupo juvenil violento (Art. 563 CP).' },
-          { id: 'bj-objetos', titulo: 'Objetos contundentes no penales', normativa: 'Art. 36.10 LOPSC 4/2015', gravedad: 'Grave', texto: 'Acta de aprehensión de bates/objetos peligrosos.' },
-          { id: 'bj-ident', titulo: 'Identificación indiciaria objetiva (Plan GRUVIO)', normativa: 'Art. 16 LOPSC / ISES 8/2022', gravedad: 'Diligencia', texto: 'Reseñar vestimenta, simbología o indicios objetivos sin perfilado étnico.' },
-          { id: 'bj-menor', titulo: 'Custodia y protocolo de menores (<14 / 14-17 años)', normativa: 'LORPM 5/2000', gravedad: 'Especial', texto: '<14 años inimputables; 14-17 años máx. 24h y aviso a padres/Fiscalía.' },
+          { id: 'bj-ident', titulo: 'Identificación indiciaria objetiva (Plan GRUVIO)', normativa: 'Art. 16 LOPSC / ISES 8/2022', gravedad: 'Diligencia preventiva', texto: 'Prohibido perfilado étnico; valorar simbología, ropa e indicios objetivos.' },
+          { id: 'bj-objetos', titulo: 'Objetos contundentes o modificados (no penales)', normativa: 'Art. 36.10 LOPSC 4/2015', gravedad: 'Grave • 601 € a 30.000 €', texto: 'Acta de aprehensión de bates, cadenas, cúteres o bolígrafos afilados.' },
+          { id: 'bj-armas', titulo: 'Porte de armas prohibidas (machete, automática)', normativa: 'Art. 563 Código Penal', gravedad: 'DELITO (Detención • Art. 492 LECrim)', penalDetencion: true, texto: 'Aprehensión de arma prohibida en grupo juvenil violento.' },
+          { id: 'bj-grupo', titulo: 'Pertenencia a organización / grupo criminal', normativa: 'Arts. 570 bis / 570 ter Código Penal', gravedad: 'DELITO (Detención • Art. 492 LECrim)', penalDetencion: true, texto: 'Remitir diligencias y reseñas a información/CNP.' },
+          { id: 'bj-menor-14', titulo: 'Menor de 14 años (inimputable penal y adm.)', normativa: 'Art. 3.3 LORPM 5/2000 / Instr. 1/2017', gravedad: 'Prohibida detención', texto: 'Custodia protectora, entrega a padres/tutores y aviso a Fiscalía de Menores.' },
+          { id: 'bj-menor-17', titulo: 'Menor de 14 a 17 años (máx. 24h custodia)', normativa: 'LORPM 5/2000', gravedad: 'Especial (separado adultos)', texto: 'Aviso inmediato a padres/tutores y Fiscalía; abogado obligatorio.' },
         ],
       },
       viogen: {
         id: 'viogen', numero: '9', titulo: 'Violencia de Género, Doméstica y Familiar', subtitulo: 'Arts. 153.1 / 153.2 / 468.2 CP',
         relato: 'Intervención por episodio de violencia en el ámbito de la pareja o familiar.',
         items: [
-          { id: 'vg-genero', titulo: 'Violencia de Género (Hombre → Mujer pareja/expareja)', normativa: 'Art. 153.1 CP / LO 1/2004', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Violencia de Género (detención obligatoria y valoración VioGén).' },
-          { id: 'vg-amenazas', titulo: 'Amenazas leves en ámbito pareja/familiar', normativa: 'Art. 171.4 CP (ViGén) / Art. 171.5 CP (Doméstica)', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Amenazas leves con o sin armas en el ámbito de pareja o familiar.' },
-          { id: 'vg-coacciones', titulo: 'Coacciones leves en ámbito pareja/familiar', normativa: 'Art. 172.2 CP', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Impedir con violencia o intimidación hacer lo que la ley no prohíbe.' },
-          { id: 'vg-vejaciones', titulo: 'Injurias o vejaciones injustas leves', normativa: 'Art. 173.4 CP', gravedad: 'DELITO LEVE', texto: 'Vejaciones o insultos leves en el ámbito de pareja o familiar.' },
-          { id: 'vg-domestica', titulo: 'Violencia Doméstica / Filio-Parental', normativa: 'Art. 153.2 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Violencia Doméstica o Filio-Parental (detención obligatoria).' },
-          { id: 'vg-habitual', titulo: 'Violencia habitual física o psíquica', normativa: 'Art. 173.2 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Ejercicio habitual de violencia física o psíquica en el ámbito doméstico.' },
-          { id: 'vg-menores', titulo: 'Presencia de menores o maltrato a menores', normativa: 'Art. 153.3 CP (subtipo agravado)', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Hechos cometidos en presencia de menores o con violencia ejercida sobre ellos.' },
-          { id: 'vg-armas', titulo: 'Uso de armas u objetos peligrosos', normativa: 'Art. 153.3 / Art. 148.1 CP', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Agresión o amenaza utilizando armas o instrumentos peligrosos.' },
-          { id: 'vg-quebranta', titulo: 'Quebrantamiento de orden de alejamiento', normativa: 'Art. 468.2 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Incumplimiento de medida de alejamiento (Art. 468.2 CP).' },
-          { id: 'vg-protocolo-cero', titulo: 'Protocolo Cero (Víctima no denuncia / duda)', normativa: 'Instrucción SES 5/2021', gravedad: 'OFICIO / VPR', texto: 'Actuación de oficio, recogida de pruebas periféricas y alta VPR en VioGén-2.' },
-          { id: 'vg-lesiones-cuello', titulo: 'Lesiones en cuello (estrangulamiento/sofocación)', normativa: 'Art. 147 / 153 CP + Indicador riesgo VioGén-2', gravedad: 'ALTO RIESGO (Detención)', penalDetencion: true, texto: 'Inspección visual de marcas en el cuello y asistencia sanitaria urgente.' },
+          { id: 'vg-genero', titulo: 'Violencia de Género (Hombre → Mujer pareja/expareja)', normativa: 'Art. 153.1 CP / LO 1/2004', gravedad: 'DELITO (Detención obligatoria)', penalDetencion: true, texto: 'Valoración VPR en VioGén-2 y traslado a dependencias.' },
+          { id: 'vg-domestica', titulo: 'Violencia Doméstica / Filio-Parental', normativa: 'Art. 153.2 Código Penal', gravedad: 'DELITO (Detención obligatoria)', penalDetencion: true, texto: 'Agresión en ámbito doméstico o familiar.' },
+          { id: 'vg-amenazas', titulo: 'Amenazas leves en ámbito pareja/familiar', normativa: 'Art. 171.4 CP (ViGén) / 171.5 CP (Doméstica)', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Amenazas leves con o sin armas.' },
+          { id: 'vg-coacciones', titulo: 'Coacciones leves en ámbito pareja/familiar', normativa: 'Art. 172.2 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Impedir con violencia o intimidación hacer lo que la ley no prohíbe.' },
+          { id: 'vg-vejaciones', titulo: 'Injurias o vejaciones injustas leves', normativa: 'Art. 173.4 Código Penal', gravedad: 'DELITO LEVE', texto: 'Vejaciones o insultos leves en el ámbito de pareja o familiar.' },
+          { id: 'vg-habitual', titulo: 'Violencia habitual física o psíquica', normativa: 'Art. 173.2 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Ejercicio habitual de violencia física o psíquica.' },
+          { id: 'vg-menores', titulo: 'Presencia de menores o uso de armas', normativa: 'Art. 153.3 CP (subtipo agravado)', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Hechos en presencia de menores o con objetos peligrosos.' },
+          { id: 'vg-quebranta', titulo: 'Quebrantamiento de orden de alejamiento', normativa: 'Art. 468.2 Código Penal', gravedad: 'DELITO (Detención obligatoria)', penalDetencion: true, texto: 'Incumplimiento de pena o medida cautelar de alejamiento.' },
+          { id: 'vg-protocolo-cero', titulo: 'Protocolo Cero (víctima no denuncia / duda)', normativa: 'Instrucción SES 5/2021', gravedad: 'Actuación de oficio / VPR', texto: 'Recogida de pruebas periféricas y alta VPR en VioGén-2.' },
+          { id: 'vg-lesiones-cuello', titulo: 'Lesiones en cuello (estrangulamiento/sofocación)', normativa: 'Art. 147 / 153 CP + VioGén-2', gravedad: 'ALTO RIESGO (Detención)', penalDetencion: true, texto: 'Inspección visual de marcas en el cuello y asistencia sanitaria urgente.' },
         ],
       },
       robos: {
         id: 'robos', numero: '10', titulo: 'Robos y Hurtos', subtitulo: 'Art. 234.2 vs 234.1 / 237 / 242 CP',
         relato: 'Intervención por sustracción de efectos (hurto o robo).',
         items: [
-          { id: 'rh-leve-dom', titulo: 'Hurto leve (<400 €) con domicilio conocido', normativa: 'Art. 234.2 CP / Art. 495 LECrim', gravedad: 'DELITO LEVE (NO det.)', texto: 'Hurto <400 € con domicilio conocido (NO procede detención).' },
-          { id: 'rh-menosgrave', titulo: 'Hurto ≥400 € / Robo fuerza o violencia', normativa: 'Arts. 234.1 / 237 / 242 CP', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Sustracción ≥400 € o mediando fuerza/violencia.' },
-          { id: 'rh-tique', titulo: 'Comprobación de valor con tique / factura', normativa: 'Diligencia probatoria', gravedad: 'Diligencia', texto: 'Acreditar el PVP exacto de los efectos sustraídos y recuperar mercancía.' },
-          { id: 'rh-cctv', titulo: 'Preservación de grabaciones CCTV y testigos', normativa: 'Diligencia probatoria', gravedad: 'Diligencia', texto: 'Filiar vigilante/dependiente y asegurar copia de cámaras.' },
+          { id: 'rh-leve-dom', titulo: 'Hurto leve (≤ 400 €) con domicilio conocido', normativa: 'Art. 234.2 CP / Art. 495 LECrim', gravedad: 'DELITO LEVE (NO detener)', texto: 'Citación directa para juicio inmediato (Art. 962 LECrim).' },
+          { id: 'rh-leve-sin', titulo: 'Hurto leve (≤ 400 €) sin domicilio / indocumentado', normativa: 'Art. 234.2 CP / Art. 495 LECrim', gravedad: 'DELITO LEVE (Detención)', penalDetencion: true, texto: 'Procede detención penal o traslado para identificación.' },
+          { id: 'rh-menosgrave', titulo: 'Hurto menos grave (> 400 €) o multirreincidente', normativa: 'Art. 234.1 CP / Art. 492 LECrim', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Prisión de 6 a 18 meses; Juicio Rápido.' },
+          { id: 'rh-robo-fuerza', titulo: 'Robo con fuerza en las cosas (fractura, escalo)', normativa: 'Arts. 237 / 238 Código Penal', gravedad: 'DELITO (Detención obligatoria)', penalDetencion: true, texto: 'Con independencia de la cuantía sustraída.' },
+          { id: 'rh-robo-viol', titulo: 'Robo con violencia o intimidación', normativa: 'Arts. 237 / 242 Código Penal', gravedad: 'DELITO (Detención obligatoria)', penalDetencion: true, texto: 'Con independencia de la cuantía sustraída.' },
+          { id: 'rh-tique', titulo: 'Valoración PVP con tique/factura y recuperación', normativa: 'Diligencia probatoria', gravedad: 'Diligencia', texto: 'Acreditar si supera o no el umbral de 400 €.' },
+          { id: 'rh-cctv', titulo: 'Preservación de grabaciones CCTV y testigos', normativa: 'Diligencia probatoria', gravedad: 'Diligencia', texto: 'Filiar vigilante/dependiente y asegurar imágenes.' },
         ],
       },
       molestias: {
         id: 'molestias', numero: '11', titulo: 'Molestias en Domicilio', subtitulo: 'Ord. Acústica 2025 / Medio Amb. / LOPSC',
         relato: 'Requerimiento vecinal por molestias en domicilio particular.',
         items: [
-          { id: 'm-musica', titulo: 'Música o fiesta nocturna (22:00–08:00h)', normativa: 'Ord. Contaminación Acústica 2025', gravedad: 'Grave / Leve', texto: 'Música o fiesta que perturba el descanso vecinal.' },
-          { id: 'm-inviolabilidad', titulo: 'Garantía de inviolabilidad del domicilio', normativa: 'Art. 18.2 Constitución Española', gravedad: 'Garantía', texto: 'Prohibida la entrada forzada en domicilio particular por ruidos.' },
-          { id: 'm-sensorial', titulo: 'Constatación sensorial desde rellano/vía pública', normativa: 'STSJ Madrid 291/2024', gravedad: 'Diligencia', texto: 'Describir objetivamente tipo de ruido, hora e intensidad percibida.' },
-          { id: 'm-sonometro', titulo: 'Medición acústica con sonómetro (si disponible)', normativa: 'Ord. Acústica (40 dB día / 35 dB noche)', gravedad: 'Diligencia', texto: 'Registrar resultado dB(A) desde la vivienda del perjudicado.' },
-          { id: 'm-noabre', titulo: 'Negativa a abrir o a identificarse el responsable', normativa: 'Art. 36.6 LOPSC 4/2015', gravedad: 'Grave', texto: 'Dejar constancia de llamadas, voces en interior y negativa.' },
-          { id: 'm-persiste', titulo: 'Persistencia tras requerimiento policial', normativa: 'Art. 36.6 LOPSC 4/2015', gravedad: 'Grave', texto: 'Hacer caso omiso al requerimiento de cese.' },
+          { id: 'm-leve', titulo: 'Ruido leve (hasta 4 dB(A) o diurno sin reincidencia)', normativa: 'Ord. Acústica Torrejón 2025', gravedad: 'Leve • Hasta 1.800 €', texto: 'Prescripción 1 año. Requiere aviso previo de cesación.' },
+          { id: 'm-grave', titulo: 'Ruido grave (4,1 a 7 dB(A) / nocturno 22:00-08:00h)', normativa: 'Ord. Acústica Torrejón 2025', gravedad: 'Grave • 1.801 € a 3.000 €', texto: 'Prescripción 3 años.' },
+          { id: 'm-muygrave', titulo: 'Ruido muy grave (> 7 dB(A) nocturno / reincidencia)', normativa: 'Ord. Acústica Torrejón 2025', gravedad: 'Muy Grave • 3.001 € a 6.000 €', texto: 'Prescripción 4 años.' },
+          { id: 'm-inviolabilidad', titulo: 'Garantía de inviolabilidad del domicilio', normativa: 'Art. 18.2 CE / STSJ Madrid 291/2024', gravedad: 'Prohibida entrada forzada', texto: 'Los ruidos nunca habilitan entrada forzada ni delito flagrante.' },
+          { id: 'm-sensorial', titulo: 'Constatación sensorial desde rellano o vía pública', normativa: 'STSJ Madrid 291/2024', gravedad: 'Diligencia probatoria', texto: 'Describir objetivamente tipo de ruido, hora e intensidad.' },
+          { id: 'm-noabre', titulo: 'Negativa a abrir/identificarse o persistencia tras orden', normativa: 'Art. 36.6 LOPSC 4/2015', gravedad: 'Grave • 601 € a 30.000 €', texto: 'Extender acta-denuncia reflejando negativa y requerimientos.' },
         ],
       },
       trafico: {
         id: 'trafico', numero: '12', titulo: 'Delitos contra la Seguridad Vial', subtitulo: 'Arts. 379–385 CP / Alcoholemia / Sin Permiso',
         relato: 'Intervención de tráfico por posible delito contra la seguridad vial en Torrejón de Ardoz.',
         items: [
-          { id: 'tr-velocidad', titulo: 'Exceso de velocidad punible (+60 urbana / +80 interurbana)', normativa: 'Art. 379.1 Código Penal', gravedad: 'DELITO', penalDetencion: true, texto: 'Conducir superando en 60 km/h en vía urbana o en 80 km/h en vía interurbana la velocidad permitida.' },
-          { id: 'tr-alcohol', titulo: 'Alcohol (>0,60 mg/l aire o >1,2 g/l sangre) o influencia', normativa: 'Art. 379.2 Código Penal', gravedad: 'DELITO', penalDetencion: true, texto: 'Conducir bajo la influencia de bebidas alcohólicas o con tasa superior a 0,60 mg/l en aire espirado.' },
-          { id: 'tr-drogas', titulo: 'Conducción bajo influencia de drogas / estupefacientes', normativa: 'Art. 379.2 Código Penal', gravedad: 'DELITO', penalDetencion: true, texto: 'Conducir bajo la influencia de drogas tóxicas, estupefacientes o sustancias psicotrópicas.' },
-          { id: 'tr-temeraria', titulo: 'Conducción temeraria (peligro concreto / manifiesto desprecio)', normativa: 'Arts. 380 / 381 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Conducir con temeridad manifiesta poniendo en concreto peligro la vida o integridad de las personas.' },
-          { id: 'tr-abandono', titulo: 'Abandono del lugar del accidente (con heridos/fallecidos)', normativa: 'Art. 382 bis Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Abandonar voluntariamente el lugar del accidente existiendo lesiones o fallecimiento.' },
-          { id: 'tr-negativa', titulo: 'Negativa a someterse a pruebas de alcohol o drogas', normativa: 'Art. 383 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Negarse a someterse a las pruebas legalmente establecidas de comprobación de tasas de alcoholemia o drogas.' },
-          { id: 'tr-sinpermiso', titulo: 'Pérdida de vigencia / retirada judicial / nunca obtenido permiso', normativa: 'Art. 384 Código Penal', gravedad: 'DELITO', penalDetencion: true, texto: 'Conducir tras pérdida de vigencia por puntos, privación judicial o sin haber obtenido nunca permiso.' },
-          { id: 'tr-riesgo', titulo: 'Grave riesgo para la circulación (obstáculos / señalización)', normativa: 'Art. 385 Código Penal', gravedad: 'DELITO', penalDetencion: true, texto: 'Colocar obstáculos imprevisibles, derramar sustancias deslizantes o anular señalización.' },
-          { id: 'tr-inmovilizacion', titulo: 'Inmovilización / retirada del vehículo (Grúa Municipal La G)', normativa: 'Art. 104 LSV / Diligencia', gravedad: 'Diligencia', texto: 'Asegurar la inmovilización cautelar del vehículo y documentar su traslado o depósito.' },
-          { id: 'tr-sintomas', titulo: 'Acta de sintomatología externa y dos pruebas con intervalo', normativa: 'LECrim / Diligencia probatoria', gravedad: 'Diligencia', texto: 'Cumplimentar diligencia de signos externos y respetar al menos 10 minutos entre 1ª y 2ª prueba.' },
+          { id: 'tr-velocidad', titulo: 'Exceso de velocidad punible (+60 urbana / +80 interurbana)', normativa: 'Art. 379.1 Código Penal', gravedad: 'DELITO', penalDetencion: true, texto: 'Prisión 3-6m o multa 6-12m o TBC 31-90 días.' },
+          { id: 'tr-alcohol', titulo: 'Alcohol (> 0,60 mg/l aire o > 1,2 g/l sangre)', normativa: 'Art. 379.2 Código Penal', gravedad: 'DELITO', penalDetencion: true, texto: 'Conducción bajo influencia o tasa penal.' },
+          { id: 'tr-alc-admin1', titulo: 'Alcoholemia administrativa (0,26–0,50 mg/l general)', normativa: 'Art. 20.1 RGCir', gravedad: 'Admin. • 500 € / 4 ptos (Inmov.: SÍ)', texto: 'Novel/profesional: 0,16–0,30 mg/l.' },
+          { id: 'tr-alc-admin2', titulo: 'Alcoholemia muy grave (> 0,50 mg/l general)', normativa: 'Art. 20.1 RGCir', gravedad: 'Admin. • 1.000 € / 6 ptos (Inmov.: SÍ)', texto: 'Novel/profesional: > 0,30 mg/l hasta 0,60 mg/l.' },
+          { id: 'tr-drogas', titulo: 'Conducción bajo influencia de drogas / estupefacientes', normativa: 'Art. 379.2 CP / LSV 14.1 (1.000 €)', gravedad: 'DELITO / Admin. 1.000 €', penalDetencion: true, texto: 'Valorar sintomatología externa para vía penal.' },
+          { id: 'tr-temeraria', titulo: 'Conducción temeraria (peligro concreto / desprecio)', normativa: 'Arts. 380 / 381 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Poner en concreto peligro la vida o integridad de las personas.' },
+          { id: 'tr-abandono', titulo: 'Abandono del lugar del accidente (con lesiones/muerte)', normativa: 'Art. 382 bis Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Abandonar voluntariamente el lugar existiendo heridos o fallecidos.' },
+          { id: 'tr-negativa', titulo: 'Negativa a pruebas de alcohol o drogas', normativa: 'Art. 383 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Requerimiento formal previo y apercibimiento legal.' },
+          { id: 'tr-sinpermiso', titulo: 'Pérdida de vigencia / retirada judicial / nunca obtenido permiso', normativa: 'Art. 384 Código Penal', gravedad: 'DELITO', penalDetencion: true, texto: 'Instruir atestado como investigado o detenido.' },
+          { id: 'tr-riesgo', titulo: 'Grave riesgo para la circulación (obstáculos/derrames)', normativa: 'Art. 385 Código Penal', gravedad: 'DELITO', penalDetencion: true, texto: 'Colocar obstáculos o anular señalización.' },
+          { id: 'tr-inmovilizacion', titulo: 'Inmovilización / retirada (Grúa Municipal La G)', normativa: 'Art. 104 LSV', gravedad: 'Diligencia', texto: 'Documentar traslado o entrega a conductor habilitado.' },
         ],
       },
       ocupacion: {
         id: 'ocupacion', numero: '13', titulo: 'Ocupación, Allanamiento y Robo con Fuerza', subtitulo: 'Arts. 202 / 203 / 245 / 237 CP',
         relato: 'Intervención por posible ocupación de inmueble, allanamiento de morada o robo con fuerza en Torrejón de Ardoz.',
         items: [
-          { id: 'oc-morada', titulo: 'Allanamiento de morada (1ª o 2ª vivienda habitual)', normativa: 'Arts. 202 / 203 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Entrada o permanencia en morada ajena contra la voluntad del morador (sin límite de 48h). Valorar entrada por flagrancia y detención.' },
-          { id: 'oc-usurpacion-viol', titulo: 'Usurpación de inmueble con violencia o intimidación', normativa: 'Art. 245.1 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Ocupación de inmueble que no es morada empleando violencia o intimidación en las personas.' },
-          { id: 'oc-usurpacion-pac', titulo: 'Usurpación pacífica (inmueble que NO es morada)', normativa: 'Art. 245.2 Código Penal', gravedad: 'DELITO LEVE', texto: 'Filiación plena de ocupantes y diligencias judiciales. Si se niegan a abrir o identificarse, valorar Art. 36.6 LOPSC.' },
-          { id: 'oc-robo-fuerza', titulo: 'Robo con fuerza (fractura de cerradura, bombín o ventana)', normativa: 'Arts. 237 / 238 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Apoderamiento de efectos o entrada mediante escalamiento, rompimiento de pared/puerta o fractura de cerradura.' },
-          { id: 'oc-titularidad', titulo: 'Acreditación de propiedad / posesión (escritura, padrón, recibos)', normativa: 'Diligencia probatoria', gravedad: 'Diligencia', texto: 'Solicitar documentación que acredite la titularidad o residencia habitual en el inmueble.' },
-          { id: 'oc-precinto', titulo: 'Reportaje fotográfico de daños y aseguramiento/precinto', normativa: 'Diligencia probatoria', gravedad: 'Diligencia', texto: 'Documentar daños en accesos/cerraduras, preservar vestigios y coordinar el aseguramiento o precinto.' },
+          { id: 'oc-morada', titulo: 'Allanamiento de morada (1ª o 2ª vivienda habitual)', normativa: 'Arts. 202 / 203 Código Penal', gravedad: 'DELITO (Detención obligatoria)', penalDetencion: true, texto: 'Sin límite de 48h. Entrada por flagrancia, detención y restitución.' },
+          { id: 'oc-usurpacion-viol', titulo: 'Usurpación de inmueble con violencia o intimidación', normativa: 'Art. 245.1 Código Penal', gravedad: 'DELITO (Detención obligatoria)', penalDetencion: true, texto: 'No es morada, pero media violencia o intimidación.' },
+          { id: 'oc-usurpacion-pac', titulo: 'Usurpación pacífica (inmueble que NO es morada)', normativa: 'Art. 245.2 Código Penal', gravedad: 'DELITO LEVE', texto: 'Filiación plena y diligencias. Si no abren: valorar Art. 36.6 LOPSC.' },
+          { id: 'oc-robo-fuerza', titulo: 'Robo con fuerza (fractura cerradura, bombín, ventana)', normativa: 'Arts. 237 / 238 Código Penal', gravedad: 'DELITO (Detención obligatoria)', penalDetencion: true, texto: 'Escalamiento, rompimiento de puerta o fractura de cerradura.' },
+          { id: 'oc-titularidad', titulo: 'Acreditación de propiedad / posesión (escritura, padrón)', normativa: 'Diligencia probatoria', gravedad: 'Diligencia', texto: 'Verificar título legítimo y ausencia de autorización.' },
+          { id: 'oc-precinto', titulo: 'Reportaje fotográfico de daños y precinto', normativa: 'Diligencia probatoria', gravedad: 'Diligencia', texto: 'Documentar cerraduras forzadas y asegurar el inmueble.' },
         ],
       },
     };
@@ -977,6 +1015,7 @@ Multa incrementable hasta el doble del beneficio obtenido (art. 41.5 LEPAR).
       isRecording: false,
       voiceInterim: '',
       isAnalyzing: false,
+      isSummarizingCuadro3: false,
       guided: null,
       feedbackLog: loadStorage(STORAGE_KEYS.FEEDBACK, []),
     };
@@ -1044,7 +1083,6 @@ Multa incrementable hasta el doble del beneficio obtenido (art. 41.5 LEPAR).
 
     function searchCriteriaSemantically(relato) {
       const normRelato = normalizeText(relato);
-      const sentences = splitSentences(relato);
       const stopWords = new Set(['para', 'como', 'esta', 'este', 'esto', 'pero', 'porque', 'cuando', 'donde', 'desde', 'hasta', 'entre', 'sobre', 'hacia', 'tiene', 'tienen', 'manifiesta', 'recibe', 'llamada', 'lugar', 'marchado', 'habia', 'sido', 'siendo', 'puede', 'pueden', 'todo', 'toda', 'todos', 'todas', 'unos', 'unas', 'cada', 'otro', 'otra', 'mismo', 'misma', 'estaba', 'estaban', 'despues', 'antes', 'durante', 'mediante', 'segun']);
       const relatoTokens = normRelato.split(' ').filter((w) => w.length >= 3 && !stopWords.has(w));
       const activeSkills = (state.skills || []).filter((s) => s.activa);
@@ -1110,12 +1148,60 @@ Multa incrementable hasta el doble del beneficio obtenido (art. 41.5 LEPAR).
 
     function selectQuickChecklist(groupId) {
       state.activeChecklistGroup = groupId;
-      if (!state.currentAnalysis) {
-        state.relato = CHECKLIST_GROUPS[groupId].relato;
-        runAnalysis(CHECKLIST_GROUPS[groupId].relato, groupId);
-      } else {
-        showBanner(`Checklist "${CHECKLIST_GROUPS[groupId].titulo}" activado para añadir a la intervención actual.`, 'success');
-        syncDocsWithChecklist(groupId);
+      showBanner(`Checklist "${CHECKLIST_GROUPS[groupId].titulo}" activado.`, 'success');
+      renderApp();
+    }
+
+    function copyCuadro3Summary() {
+      const txt = state.currentAnalysis?.analisis?.resumenCuadro3 || '';
+      if (!txt) { showBanner('Genera primero el resumen del Cuadro 3.', 'warning'); return; }
+      copyText(txt);
+    }
+
+    async function generateCuadro3Summary() {
+      const a = state.currentAnalysis;
+      if (!a || !a.analisis?.solucionIntegrada) {
+        showBanner('Primero integra un criterio o marca opciones del checklist en el Cuadro 3.', 'warning');
+        return;
+      }
+      const integ = a.analisis.solucionIntegrada;
+      state.isSummarizingCuadro3 = true;
+      renderApp();
+      try {
+        const apiKey = (state.geminiApiKey || '').trim();
+        const checklistTxt = (integ.checklistItems || []).map((it) => `- ${it.titulo} | ${it.normativa} | ${it.gravedad}`).join('\n') || 'Ninguno marcado.';
+        const prompt = `Redacta un RESUMEN OPERATIVO ESTRUCTURADO en español para un agente de la Policía Local de Torrejón de Ardoz combinando:\n1) ANÁLISIS IA (GEMINI EN VIVO):\n${(integ.geminiBase || '').slice(0, 2500)}\n\n2) CRITERIO INTEGRADO:\n${integ.criterioTitulo ? `${integ.criterioTitulo} (${integ.criterioCategoria})\n${(integ.criterioContenido || integ.criterioActuacion).slice(0, 2000)}` : 'Ninguno.'}\n\n3) CHECKLIST CONSTATADO:\n${checklistTxt}\n\nEstructura en:\n- RESUMEN DE LA INTERVENCIÓN\n- ENCUADRE JURÍDICO Y SANCIONES/DELITOS\n- PASOS OPERATIVOS INMEDIATOS\n- DOCUMENTACIÓN Y DILIGENCIAS`;
+        let resumenText = '';
+        if (apiKey) {
+          for (const model of ['gemini-3-flash-preview', 'gemini-2.5-flash']) {
+            try {
+              const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+              });
+              if (res.ok) {
+                const data = await res.json();
+                resumenText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                if (resumenText) break;
+              }
+            } catch {}
+          }
+        }
+        if (!resumenText) {
+          resumenText = [
+            `RESUMEN DE LA INTERVENCIÓN: ${a.analisis.tituloCorto}`,
+            `ENCUADRE JURÍDICO: ${a.analisis.encuadreJuridico.tipo} — ${a.analisis.encuadreJuridico.normativa}`,
+            integ.criterioTitulo ? `CRITERIO INTEGRADO: ${integ.criterioTitulo}\n${integ.criterioActuacion}` : '',
+            integ.checklistItems?.length ? `CHECKLIST CONSTATADO:\n${checklistTxt}` : '',
+            `DECISIÓN DETENCIÓN: ${a.analisis.detencion.estado}`,
+          ].filter(Boolean).join('\n\n');
+        }
+        a.analisis.resumenCuadro3 = resumenText;
+        saveStorage(STORAGE_KEYS.HISTORY, state.history);
+        showBanner('Resumen operativo del Cuadro 3 generado.', 'success');
+      } finally {
+        state.isSummarizingCuadro3 = false;
         renderApp();
       }
     }
@@ -1173,7 +1259,7 @@ Multa incrementable hasta el doble del beneficio obtenido (art. 41.5 LEPAR).
         ? `\n\n--- ANÁLISIS INDEPENDIENTE IA (GEMINI EN VIVO) ---\n${ia.geminiDirect.text.slice(0, 1800)}${ia.geminiDirect.text.length > 1800 ? '\n[...]' : ''}`
         : `\n\n--- ANÁLISIS Y SOLUCIÓN ---\n${ia.solucion || ia.actuacionPropuesta || ''}`;
 
-      const criterioBlock = integ
+      const criterioBlock = integ && integ.criterioTitulo
         ? `\n\n--- CRITERIO REGISTRADO INTEGRADO ---\n• ${integ.criterioTitulo} (${integ.criterioCategoria})\n• Actuación aplicada: ${integ.criterioActuacion}`
         : '';
 
@@ -1298,275 +1384,68 @@ Responde en español con este formato claro y directo:
       const isGeneric = /intervencion policial general/.test(normalizeText(fallbackLocal.actuacionPropuesta || ''));
       const hoy = new Date().toLocaleDateString('es-ES');
       let encuadreDetectado = '';
-      let fundamentacionDetectada = '';
       const pasos = [];
       let ambito = 'Seguridad Ciudadana General';
-      let personasImplicadas = [];
+      const personasImplicadas = [];
       if (/mujer/.test(t)) personasImplicadas.push('Mujer implicada');
       if (/hombre/.test(t)) personasImplicadas.push('Hombre implicado');
       if (/menor|nino|niña|adolescente|joven/.test(t)) personasImplicadas.push('Posible menor de edad');
       if (/conductor/.test(t)) personasImplicadas.push('Conductor de vehículo');
-      if (/agente|policia|nos dice|nos empieza/.test(t)) personasImplicadas.push('Agentes intervinientes');
-      if (/vecino/.test(t)) personasImplicadas.push('Vecinos / requirentes');
-      if (/titular|dueno|encargado|propietario/.test(t)) personasImplicadas.push('Titular / propietario / encargado');
       if (!personasImplicadas.length) personasImplicadas.push('Personas por filiar en el lugar');
 
       const riesgos = [];
       if (/agred|golpe|pega|empuj|pelea|lesion|sangr|brecha/.test(t)) riesgos.push('Riesgo para la integridad física de las personas.');
       if (/arma|navaja|machete|cuchillo|punal|contundente/.test(t)) riesgos.push('Riesgo grave por presencia de arma u objeto peligroso.');
       if (/coche|vehiculo|moto|trafico|alcoholemia|vmp|patinete/.test(t)) riesgos.push('Riesgo vial en calzada o zona peatonal.');
-      if (/incendio|fuego|humo|gas|derrumbe|techo/.test(t)) riesgos.push('Riesgo estructural, de incendio o intoxicación.');
-      if (!riesgos.length) riesgos.push('Valorar riesgos dinámicos in situ (sin riesgo grave explícito en el relato).');
+      if (!riesgos.length) riesgos.push('Valorar riesgos dinámicos in situ.');
 
       const serviciosColaboracion = [];
       if (/lesion|herid|sangr|brecha|inconsciente|ambulancia|mordedura/.test(t)) serviciosColaboracion.push('Lima 1 / SUMMA 112 / UVI Móvil (Hospital Univ. de Torrejón)');
       if (/incendio|fuego|humo|gas|derrumbe|rescate|techo/.test(t)) serviciosColaboracion.push('Bomberos CAM');
       if (/coche|vehiculo|alcoholemia|trucado|inmoviliz/.test(t)) serviciosColaboracion.push('Grúa Municipal La G');
-      if (/genero|viogen|detencion|atestado/.test(t)) serviciosColaboracion.push('CNP Comisaría Torrejón de Ardoz (C/ Hilados, 15) / VioGén-2');
-      if (!serviciosColaboracion.length) serviciosColaboracion.push('Sala de Comunicaciones PL Torrejón (valorar apoyos según evolución)');
+      if (!serviciosColaboracion.length) serviciosColaboracion.push('Sala de Comunicaciones PL Torrejón');
 
       const infoPendiente = [];
-      if (!/\b\d{1,2}:\d{2}\b/.test(relato)) infoPendiente.push('Hora exacta de los hechos y de la llegada policial.');
-      if (!/calle|avda|avenida|plaza|n[uú]m|piso|domicilio/.test(t)) infoPendiente.push('Ubicación exacta en Torrejón de Ardoz (vía pública, establecimiento o interior de domicilio).');
-      if (!/dni|nie|pasaporte|identificad/.test(t)) infoPendiente.push('Identificación documental de todas las partes implicadas.');
-      if (!/testigo|camara|cctv|bodycam/.test(t)) infoPendiente.push('Existencia de testigos presenciales, cámaras CCTV o grabación Bodycam Axon.');
+      if (!/\b\d{1,2}:\d{2}\b/.test(relato)) infoPendiente.push('Hora exacta de los hechos.');
+      if (!/calle|avda|avenida|plaza|n[uú]m|piso|domicilio/.test(t)) infoPendiente.push('Ubicación exacta en Torrejón de Ardoz.');
+      if (!/dni|nie|pasaporte|identificad/.test(t)) infoPendiente.push('Identificación documental de las partes.');
 
-      // Diagnóstico contextual específico si no cayó en un bloque cerrado
       if (isGeneric) {
-        if (/ocupa|okupa|allanamiento|usurpacion|morada|cerradura|bombin/.test(t)) {
-          ambito = 'Ocupación de Inmuebles (Allanamiento / Usurpación)';
-          encuadreDetectado = 'Posible Ocupación de Inmueble (Allanamiento de Morada Art. 202/203 CP vs. Usurpación Art. 245 CP).';
-          fundamentacionDetectada = 'Determinar primero si el inmueble constituye morada legal (1ª o 2ª vivienda) -> Allanamiento (flagrancia, detención y restitución). Si NO es morada -> Usurpación (con violencia/intimidación detención; sin violencia filiación plena y diligencias). No existe la regla de las 48 horas.';
-          pasos.push('1) Asegurar la puerta/acceso y solicitar título de propiedad o padrón/contratos al denunciante.');
-          pasos.push('2) Verificar si existen signos recientes de forzamiento de cerradura o flagrancia.');
-          pasos.push('3) Filiación completa de ocupantes y testigos; si se niegan a abrir en usurpación sin violencia, valorar Art. 36.6 LOPSC / desobediencia.');
-        } else if (/coche|vehiculo|turismo|furgoneta|camion|moto|accidente|colision|atropello|alcoholemia|positivo|ebrio|borracho|carnet|permiso|itv|seguro|sin carnet/.test(t)) {
-          ambito = 'Tráfico y Seguridad Vial';
-          encuadreDetectado = 'Intervención de Tráfico / Seguridad Vial (LSV / RGCir / RGCond / Arts. 379-385 CP).';
-          fundamentacionDetectada = 'Comprobar si existen delitos contra la seguridad vial (alcohol >0,60 mg/l Art. 379.2 CP, pérdida vigencia/sin permiso Art. 384 CP, negativa Art. 383 CP) frente a infracciones administrativas (LSV / RGCir / SOA).';
-          pasos.push('1) Señalizar y asegurar la calzada, retirar riesgos y valorar asistencia sanitaria (Lima 1 / SUMMA 112) si hay heridos.');
-          pasos.push('2) Identificar conductor/es, comprobar permiso de conducir, seguro RC e ITV en Sala.');
-          pasos.push('3) Si procede, realizar prueba de alcoholemia/drogas o confeccionar croquis/atestado y valorar inmovilización con Grúa Municipal La G.');
-        } else if (/incendio|fuego|humo|gas|explosion|derrumbe|techo|calada|inundacion|ascensor|rescate/.test(t)) {
-          ambito = 'Emergencia / Protección Ciudadana';
-          encuadreDetectado = 'Emergencia / Riesgo Estructural o Incendio (Protección Ciudadana).';
-          fundamentacionDetectada = 'Actuación preventiva y de auxilio prioritario conforme a la normativa de Seguridad Ciudadana y coordinación de emergencias.';
-          pasos.push('1) Acordonar y desalojar preventivamente la zona afectada por seguridad de personas.');
-          pasos.push('2) Activar de inmediato a Bomberos CAM y, si existen afectados/inhalación de humo, Lima 1 / SUMMA 112.');
-          pasos.push('3) Identificar titulares/afectados, facilitar el acceso a los servicios de emergencia y redactar minuta/informe técnico de incidencias.');
-        } else if (/amenaza|coaccion|extorsion|chantaje|insult/.test(t)) {
-          ambito = 'Amenazas / Coacciones / Vejaciones';
-          encuadreDetectado = 'Posible Delito de Amenazas / Coacciones (Arts. 169-172 CP).';
-          fundamentacionDetectada = 'Valorar la entidad de la amenaza (grave Art. 169 CP / leve Art. 171.7 CP) y si existe vínculo de pareja o familiar (Arts. 171.4 / 172.2 CP).';
-          pasos.push('1) Separar a las partes y garantizar la integridad física de la presunta víctima.');
-          pasos.push('2) Recoger literalmente las palabras amenazantes, mensajes, audios o testigos presenciales.');
-          pasos.push('3) Identificar al autor (Art. 16 LOPSC), comprobar antecedentes y valorar detención según gravedad (Art. 492 vs 495 LECrim).');
-        } else if (/dano|rompe|roto|cristal|grafiti|pintada|vandalismo|contenedor/.test(t)) {
-          ambito = 'Daños Materiales / Vandalismo';
-          encuadreDetectado = 'Posibles Daños Materiales / Vandalismo (Art. 263 CP vs Ordenanza Medio Ambiente).';
-          fundamentacionDetectada = 'Si los daños superan 400 € -> delito menos grave de daños (Art. 263.1 CP). Si ≤ 400 € -> delito leve (Art. 263.2 CP) o infracción de Ordenanza Municipal si afecta a mobiliario urbano.';
-          pasos.push('1) Asegurar la zona, evitar que continúen los daños y realizar reportaje fotográfico de los desperfectos.');
-          pasos.push('2) Identificar al presunto autor y al titular/perjudicado de los bienes dañados.');
-          pasos.push('3) Comprobar cámaras CCTV, recabar testigos y confeccionar minuta/acta para valoración pericial de los daños.');
-        } else {
-          pasos.push('1) Asegurar la zona, mantener distancia de seguridad y evaluar riesgos activos (Art. 5 LO 2/1986).');
-          pasos.push('2) Identificar documentalmente a todas las partes (Art. 16 LOPSC) y consultar en Sala requisitorias u órdenes en vigor.');
-          pasos.push('3) Recoger manifestaciones literales por separado, filiar testigos y preservar evidencias (Bodycam Axon / CCTV).');
-          pasos.push('4) Encuadrar la resolución final en acta administrativa o diligencias penales según los indicios constatados.');
-        }
+        pasos.push('1) Asegurar la zona y valorar riesgos activos (Art. 5 LO 2/1986).');
+        pasos.push('2) Identificar documentalmente a todas las partes (Art. 16 LOPSC).');
+        pasos.push('3) Recoger manifestaciones literales y preservar evidencias (Bodycam Axon / CCTV).');
       } else {
         ambito = fallbackLocal.actuacionPropuesta ? String(fallbackLocal.actuacionPropuesta).split('.')[0] : ambito;
-        if (/violencia cruzada|agresion mutua/.test(t) || (/mujer/.test(t) && /hombre/.test(t) && /pareja/.test(t))) {
-          pasos.push('1) Separación inmediata y espacio reservado para ambas partes (Art. 5 LO 2/1986; ISES 5/2021 Protocolo Cero).');
-          pasos.push('2) Comprobación de lesiones en ambos y asistencia sanitaria urgente si procede (Lima 1 / Hospital Universitario de Torrejón) para emitir partes facultativos.');
-          pasos.push('3) Consulta en Sala/VioGén-2 de antecedentes y órdenes de alejamiento en vigor (Art. 468.2 CP).');
-          pasos.push('4) Encuadre diferenciado: mujer→hombre (Art. 153.2 CP Violencia Doméstica) y hombre→mujer (Art. 153.1 / 173.4 CP Violencia de Género), con valoración VPR en VioGén-2.');
-          pasos.push('5) Detención individualizada (Art. 492 LECrim) e información de derechos (Art. 520 LECrim) solo por los hechos que constituyan delito menos grave.');
-        } else if (/genero|viogen|domestica|alejamiento/.test(t)) {
-          pasos.push('1) Proteger y separar a la víctima del agresor; activar Protocolo Cero aunque no desee denunciar (ISES 5/2021).');
-          pasos.push('2) Inspeccionar lesiones (especialmente cuello), presencia de menores (Art. 153.3 CP) y armas; solicitar Lima 1 / Hospital si procede.');
-          pasos.push('3) Verificar órdenes de alejamiento en vigor en Sala (Art. 468.2 CP quebrantamiento) y realizar VPR en VioGén-2.');
-          pasos.push('4) Detención obligatoria del presunto agresor (Art. 492 LECrim) por Art. 153.1 / 153.2 / 468.2 CP e información de derechos (Art. 520 LECrim).');
-        } else if (/droga|marihuana|hachis|cocaina|estupefaciente/.test(t)) {
-          pasos.push('1) Asegurar la zona, identificar al portador (Art. 16 LOPSC) y realizar cacheo superficial por seguridad (Art. 20 LOPSC).');
-          pasos.push('2) Diferenciar autoconsumo (Art. 36.16 LOPSC) de indicios de tráfico (dosis, báscula, dinero fraccionado → Art. 368 CP) y comprobar exclusión ISES 7/2025 si está en vehículo estacionado.');
-          pasos.push('3) Pesar/fotografiar la sustancia, precintar y mantener cadena de custodia. Si es menor, avisar a padres/tutores.');
-          pasos.push('4) Vía administrativa: acta de aprehensión (Delegación del Gobierno). Vía penal (Art. 368 CP): detención (Art. 492 LECrim) y atestado.');
-        } else if (/arma|navaja|machete|punal|cuchillo|contundente/.test(t)) {
-          pasos.push('1) Mantener distancia de seguridad, dar órdenes verbales claras y asegurar el arma/objeto (Art. 5 LO 2/1986; Bodycam Axon).');
-          pasos.push('2) Clasificar el arma según Art. 4 RD 137/1993 e ISES 9/2025: prohibida con peligro concreto (Art. 563 CP) vs navaja simple/contundente (Art. 36.10 LOPSC).');
-          pasos.push('3) Medir la hoja, fotografiar, precintar y documentar cadena de custodia.');
-          pasos.push('4) Vía penal (Art. 563 CP): detención (Art. 492 LECrim). Vía administrativa: acta de incautación Art. 36.10 LOPSC.');
-        } else if (/atentado|acomet|desobediencia|resistencia|insult|falta de respeto/.test(t)) {
-          pasos.push('1) Mantener distancia de seguridad, activar Bodycam Axon y recoger textualmente las expresiones proferidas.');
-          pasos.push('2) Requerir identificación (Art. 16 LOPSC). Si se niega o da datos falsos: acta Art. 36.6 LOPSC y traslado máx. 6h (Art. 16.2 LOPSC).');
-          pasos.push('3) Escalar según gravedad: insultos leves (Art. 37.4 LOPSC), desobediencia/resistencia grave (Art. 556.1 CP) o agresión/acometimiento (Art. 550 CP → detención Art. 492 LECrim).');
-          pasos.push('4) Si hubo contacto físico o lesión a agentes, parte facultativo en Hospital Universitario de Torrejón.');
-        } else if (/bar|copas|discoteca|pub|lepar|aforo|terraza|velador/.test(t)) {
-          pasos.push('1) Identificar al titular/encargado y comprobar licencia de actividad, epígrafe y cartel identificativo exterior (Arts. 13 y 39.2 LEPAR 17/1997).');
-          pasos.push('2) Verificar horario de cierre (Orden 42/2017) y de terraza (Ord. Terrazas 27/08/2025: 01:00h inv. / 01:30h ver., paso libre 1,50 m).');
-          pasos.push('3) Inspeccionar aforo, salidas de emergencia despejadas y sin llave, Seguro RC vigente y presencia de menores (LEPAR 17/1997 / D. 184/1998).');
-          pasos.push('4) Levantar acta de inspección administrativa detallando cada infracción constatada y su artículo exacto.');
-        } else if (/hurto|robo|sustraccion/.test(t)) {
-          pasos.push('1) Identificar al presunto autor, al perjudicado/vigilante y comprobar si existen testigos o cámaras CCTV.');
-          pasos.push('2) Determinar si hubo fuerza o violencia/intimidación (Robo Arts. 237/242 CP → detención obligatoria).');
-          pasos.push('3) En hurto, acreditar el PVP con tique/factura: ≥400 € o multirreincidente (Art. 234.1 CP → detención Art. 492 LECrim); <400 € con domicilio conocido (Art. 234.2 CP → NO detención, Art. 495 LECrim).');
-          pasos.push('4) Recuperar y reseñar efectos sustraídos y confeccionar diligencias o citación para Juicio Inmediato.');
-        } else if (/ruido|musica|fiesta|molestia/.test(t)) {
-          pasos.push('1) Respetar la inviolabilidad del domicilio (Art. 18.2 CE): prohibida la entrada forzada por ruidos.');
-          pasos.push('2) Realizar constatación sensorial objetiva desde rellano/vía pública (STSJ Madrid 291/2024) o medición con sonómetro (35 dB noche / 40 dB día, Ord. Acústica 2025).');
-          pasos.push('3) Requerir el cese e identificar al responsable. Si se niega o persiste, levantar acta por Art. 36.6 LOPSC 4/2015.');
-        } else if (/vmp|patinete/.test(t)) {
-          pasos.push('1) Detener el VMP en zona segura, identificar conductor (Art. 16 LOPSC) y comprobar si es menor de 18 años (responsabilidad solidaria padres, Art. 82.b LSV).');
-          pasos.push('2) Verificar normas municipales (Ord. Fluidez Tráfico BOCM 28/11/2024: casco, acera, pasajero) y Guía VMP 2026 (certificado, registro, seguro RC SDA 15A).');
-          pasos.push('3) Comprobar si está trucado (>25 km/h o >1.000 W): VEH 22 B-2-5D + inmovilización cautelar (Grúa La G) y valorar Art. 384.2 CP si carece de permiso AM.');
-        } else if (/ppp|pitbull|rottweiler|staffordshire|bozal/.test(t)) {
-          pasos.push('1) Asegurar distancia de seguridad con transeúntes y comprobar bozal homologado y correa no extensible <2 m (Art. 13.2.d Ley 50/1999).');
-          pasos.push('2) Identificar al portador (Art. 16 LOPSC) y exigir Licencia Municipal PPP (Art. 13.1.b), Seguro RC ≥120.000 € (RD 287/2002) y comprobar 1 PPP por persona.');
-          pasos.push('3) Leer microchip y emitir acta administrativa; si existe riesgo inminente o falta de licencia, intervención cautelar del animal.');
-        } else if (/perro|animal|gato|mascota|mordedura|maltrato/.test(t)) {
-          pasos.push('1) Identificar al propietario, leer microchip (Ley 7/2023 / Ley 4/2016 CAM) y comprobar lesiones o abandono.');
-          pasos.push('2) En caso de mordedura: activar observación veterinaria obligatoria de 14 días naturales (Protocolo Antirrábico CAM; prohibido vacunar/eutanasiar).');
-          pasos.push('3) Si hay maltrato grave o muerte del animal, instruir diligencias penales por Art. 340 bis CP y valorar detención (Art. 492 LECrim).');
-        } else if (/banda|trinitario|ddp|juvenil/.test(t)) {
-          pasos.push('1) Identificación Art. 16 LOPSC basada estrictamente en indicios objetivos (Plan GRUVIO / ISES 8/2022, prohibido perfilado étnico).');
-          pasos.push('2) Cacheo superficial de seguridad (Art. 20 LOPSC) para descartar armas prohibidas (Art. 563 CP) u objetos contundentes (Art. 36.10 LOPSC).');
-          pasos.push('3) Aplicar régimen de menores (LORPM 5/2000): <14 años inimputables (prohibida detención); 14-17 años máx. 24h custodia y aviso a padres/Fiscalía.');
-        } else {
-          pasos.push('1) Asegurar la zona, mantener distancia de seguridad y evaluar riesgos activos (Art. 5 LO 2/1986).');
-          pasos.push('2) Identificar documentalmente a todas las partes (Art. 16 LOPSC) y consultar en Sala requisitorias u órdenes en vigor.');
-          pasos.push('3) Recoger manifestaciones literales por separado, filiar testigos y preservar evidencias (Bodycam Axon / CCTV).');
-          pasos.push('4) Encuadrar la resolución final en acta administrativa o diligencias penales según los indicios constatados.');
-        }
+        pasos.push('1) Asegurar la zona y valorar riesgos activos (Art. 5 LO 2/1986).');
+        pasos.push('2) Identificar partes y comprobar Sala (Art. 16 LOPSC).');
+        pasos.push('3) Documentar los hechos en acta administrativa o diligencias penales.');
       }
 
-      const encuadreFinal = encuadreDetectado || fallbackLocal.fundamentacion || 'Encuadre pendiente de valoración con los datos concretos del lugar.';
-      const procedimientoFinal = pasos.join('\n');
+      const encuadreFinal = encuadreDetectado || fallbackLocal.fundamentacion || 'Encuadre pendiente de valoración.';
       const solucionFinal = fallbackLocal.actuacionPropuesta || 'Aplicar las medidas de seguridad, identificación y documentación indicadas.';
       const esDetencion = /detenci/i.test(fallbackLocal.procedeDetencionIA || '') && !/no procede detenc/i.test(fallbackLocal.procedeDetencionIA || '');
-
-      const resumenEjecutivo = {
-        tipoIntervencion: ambito,
-        prioridad: riesgos[0],
-        comprobar: infoPendiente.length ? infoPendiente.join(' | ') : 'Verificar literalidad de los hechos y vigencia de documentación.',
-        procede: solucionFinal,
-        noJustificado: esDetencion
-          ? 'No omitir la lectura de derechos (Art. 520 LECrim) ni mezclar hechos observados con manifestaciones.'
-          : 'No practicar detención ni entrada en domicilio sin habilitación legal acreditada (Art. 495 LECrim / Art. 18.2 CE).',
-        servicios: serviciosColaboracion.join(' • '),
-        documentacion: esDetencion
-          ? 'Comparecencia con detenido, Minuta policial, diligencias/atestado y anexos (partes médicos / actas).'
-          : 'Minuta policial y, si procede, Acta/Boletín de denuncia o Informe de intervención.',
-      };
-
-      const analisisRelato = {
-        naturaleza: ambito,
-        personasImplicadas,
-        hechosRelevantes: extractKnownFactsFromRelato(relato),
-        riesgos,
-        competencias: 'Policía Local de Torrejón de Ardoz (Art. 53 LO 2/1986: tráfico, ordenanzas, policía administrativa y prevención/primeras diligencias). Coordinación con CNP/Guardia Civil cuando exceda la competencia municipal.',
-        infoPendiente,
-      };
-
-      const fasesActuacion = [
-        { fase: 'Fase 1. Actuaciones prioritarias', tipo: 'OBLIGATORIA', que: 'Asegurar la integridad física de las personas, contener riesgos inmediatos y valorar asistencia sanitaria.', como: pasos[0] || 'Mantener distancia de seguridad, separar partes y avisar a Sala.', porque: 'Garantizar la vida, integridad física y seguridad ciudadana.', fundamento: 'Art. 5 LO 2/1986 y Art. 15 CE.', requisitos: 'Evaluación visual y dinámica del escenario.', evitar: 'No priorizar la burocracia sobre la atención a heridos o la seguridad.' },
-        { fase: 'Fase 2. Comprobaciones iniciales', tipo: 'OBLIGATORIA', que: 'Recabar datos objetivos, filiación y antecedentes/órdenes en vigor en Sala.', como: pasos[1] || 'Solicitar DNI/NIE/pasaporte y comprobar en Sala posibles requisitorias u órdenes.', porque: 'Determinar con rigor el encuadre jurídico real.', fundamento: 'Art. 16 LOPSC 4/2015.', requisitos: 'Indicios objetivos o necesidad de identificación.', evitar: 'No identificar por perfiles personales ni extraer conclusiones prematuras.' },
-        { fase: 'Fase 3. Actuación policial', tipo: esDetencion ? 'CONDICIONADA' : 'RECOMENDADA', que: 'Ejecutar las medidas jurídicas proporcionadas a los hechos acreditados.', como: pasos[2] || solucionFinal, porque: 'Asegurar el cumplimiento de la ley con proporcionalidad.', fundamento: encuadreFinal, requisitos: 'Concurrencia de los presupuestos legales de la medida.', evitar: 'No aplicar medidas restrictivas de derechos sin habilitación suficiente.' },
-        { fase: 'Fase 4. Obtención y conservación de información', tipo: 'RECOMENDADA', que: 'Preservar manifestaciones literales, testigos, partes médicos, CCTV y grabación Bodycam Axon.', como: 'Reflejar entrecomilladas las palabras exactas y mantener cadena de custodia de efectos.', porque: 'Garantizar la validez probatoria ante el Juzgado o Administración.', fundamento: 'Art. 282 y 292 LECrim.', requisitos: 'Distinguir hechos observados de manifestaciones de terceros.', evitar: 'No alterar ni manipular evidencias ni omitir su origen.' },
-        { fase: 'Fase 5. Comunicaciones y coordinación', tipo: 'CONDICIONADA', que: 'Informar a mandos y activar servicios externos si procede.', como: `Coordinar con: ${serviciosColaboracion.join(', ')}.`, porque: 'Asegurar respuesta multidisciplinar y trazabilidad operativa.', fundamento: 'Art. 53 LO 2/1986 y protocolos de coordinación.', requisitos: 'Canalización a través de la Sala de Comunicaciones.', evitar: 'No asumir competencias exclusivas de otros cuerpos sin coordinación.' },
-        { fase: 'Fase 6. Finalización de la intervención', tipo: 'OBLIGATORIA', que: 'Documentar el cierre, entregar volantes/ofrecimientos si proceden y reseñar pendientes.', como: 'Confeccionar los documentos oficiales dejando constancia de hora de fin y recursos.', porque: 'Seguridad jurídica y control administrativo/judicial.', fundamento: 'Art. 292 LECrim / normativa de procedimiento administrativo.', requisitos: 'Revisión completa de datos, artículos y firmas.', evitar: 'No dar por realizadas actuaciones aún pendientes de comprobación.' },
-      ];
-
-      const encuadreEstructurado = {
-        vias: [
-          { tipo: esDetencion ? 'Infracción penal (principal)' : 'Infracción penal (valorar)', norma: encuadreFinal, requisitos: 'Concurrencia de dolo/imprudencia y tipicidad penal.', respalda: extractKnownFactsFromRelato(relato)[0] || relato, pendientes: infoPendiente.slice(0, 2).join(' ') || 'Confirmación in situ.', consecuencias: esDetencion ? 'Posible detención / atestado y puesta a disposición judicial.' : 'Solo si los indicios escalan a delito.', autoridad: 'Juzgado de Instrucción de Guardia de Torrejón de Ardoz.' },
-          { tipo: 'Infracción administrativa / Ordenanza', norma: fallbackLocal.fundamentacion || 'LOPSC 4/2015 / Ordenanzas de Torrejón de Ardoz / LSV', requisitos: 'Hecho constatado directamente por agente.', respalda: relato.slice(0, 140), pendientes: 'Acreditar identificación y precepto exacto.', consecuencias: 'Acta / boletín de denuncia administrativa.', autoridad: 'Ayuntamiento de Torrejón de Ardoz / Delegación del Gobierno / DGT.' },
-        ],
-        diferenciacion: 'La diferencia entre vía penal y administrativa se basa en la gravedad de los hechos, la cuantía o entidad de la lesión, la presencia de violencia/intimidación o la reiteración/desobediencia grave.',
-      };
-
-      const facultadesDerechos = [
-        { facultad: 'Identificación de personas', norma: 'Art. 16 LOPSC 4/2015', condicion: 'Necesaria para prevenir delito o sancionar infracción. Traslado máx. 6h (Art. 16.2).' },
-        { facultad: 'Detención', norma: 'Arts. 490, 492 y 495 LECrim; Art. 17 y 24 CE', condicion: esDetencion ? 'Procede solo si concurren indicios de delito menos grave/grave. Lectura de derechos Art. 520 LECrim.' : 'NO procede en infracciones administrativas o delitos leves con domicilio conocido.' },
-        { facultad: 'Registro / Intervención de efectos', norma: 'Art. 20 LOPSC 4/2015', condicion: 'Solo por indicios fundados de peligro o infracción; proporcionalidad y cadena de custodia.' },
-        { facultad: 'Protección y garantías', norma: 'Art. 5 LO 2/1986; Art. 18.2 CE', condicion: 'Inviolabilidad del domicilio y respeto estricto a los derechos fundamentales.' },
-      ];
-
-      const preguntasClave = infoPendiente.map((txt, idx) => ({
-        id: `ai-q-${idx}`,
-        pregunta: `¿Se ha comprobado: ${txt}`,
-        relevancia: 'Permite acreditar requisitos esenciales y evitar errores de encuadre.',
-        impacto: 'Puede modificar la vía final (administrativa vs penal) o la suficiencia probatoria.',
-      }));
-
-      const arbolDecisiones = [
-        { condicion: 'Si se acreditan indicios de delito menos grave o grave (lesiones médicas, violencia, arma prohibida, tráfico drogas, atentado):', accion: 'Valorar detención (Art. 492 LECrim), informar derechos (Art. 520 LECrim) e instruir comparecencia/atestado.' },
-        { condicion: 'Si NO se acreditan indicios penales pero sí infracción administrativa constatada:', accion: 'No detener. Levantar acta/boletín de denuncia indicando precepto exacto y autoridad competente.' },
-        { condicion: 'Si existe información contradictoria entre las partes o falta prueba objetiva:', accion: 'Realizar comprobaciones adicionales (testigos, CCTV, partes facultativos) y no adoptar medidas restrictivas prematuras.' },
-        { condicion: 'Si no existe habilitación jurídica suficiente:', accion: 'Abstenerse de practicar la medida restrictiva y documentar los hechos en minuta informativa.' },
-      ];
-
-      const erroresAdvertencias = [
-        'Confundir manifestaciones de una parte con hechos directamente constatados por los agentes.',
-        'Practicar una detención sin que concurran los presupuestos de los Arts. 492 y 495 LECrim.',
-        'Omitir la hora exacta, el lugar o la identificación documental de las partes implicadas.',
-        'No dejar constancia de la cadena de custodia de efectos o de la grabación Bodycam Axon.',
-        'Redactar en la documentación como realizadas actuaciones que aún estén pendientes.',
-      ];
-
-      const documentacionNecesaria = [
-        { doc: 'Minuta policial', finalidad: 'Registro interno completo de la intervención.', contenido: 'Cronología, hechos literales, comprobaciones, recursos y resolución.', destinatario: 'Jefatura Policía Local de Torrejón de Ardoz.' },
-        ...(esDetencion ? [{ doc: 'Comparecencia con detenido / Atestado', finalidad: 'Puesta a disposición judicial de la persona detenida.', contenido: 'Motivo legal, precepto penal, derechos Art. 520 LECrim y anexos (partes médicos).', destinatario: 'CNP Torrejón / Juzgado de Guardia.' }] : [{ doc: 'Acta / Boletín de denuncia', finalidad: 'Inicio de procedimiento administrativo sancionador.', contenido: 'Hecho constatado, artículo exacto, ley y datos del denunciado.', destinatario: 'Ayuntamiento / Delegación del Gobierno / DGT.' }]),
-      ];
-
-      const fuentesVerificables = [
-        { nombre: 'BOE (LOPSC / CP / LECrim / LO 2/1986)', url: 'https://www.boe.es/', fecha: hoy },
-        { nombre: 'BOCM (LEPAR / Orden 42/2017 / Torrejón)', url: 'https://www.bocm.es/', fecha: hoy },
-        { nombre: 'Ayuntamiento de Torrejón de Ardoz', url: 'https://www.ayto-torrejon.es/', fecha: hoy },
-        { nombre: 'DGT (Tráfico y VMP)', url: 'https://www.dgt.es/', fecha: hoy },
-      ];
-
-      const checklistEspecifico = [
-        { id: 'ck-seg', texto: 'Asegurar la zona y valorar riesgos activos', estado: 'Pendiente' },
-        { id: 'ck-id', texto: 'Identificar documentalmente a todas las partes (Art. 16 LOPSC)', estado: /dni|nie|identificad/.test(t) ? 'Realizado' : 'Pendiente' },
-        { id: 'ck-sala', texto: 'Consultar antecedentes / requisitorias / órdenes en Sala', estado: 'Pendiente' },
-        { id: 'ck-pru', texto: 'Preservar pruebas, testigos y grabación Bodycam Axon', estado: 'Pendiente' },
-        { id: 'ck-san', texto: 'Valorar asistencia sanitaria y parte facultativo', estado: /lesion|herid|sangr/.test(t) ? 'Pendiente' : 'No procede' },
-        { id: 'ck-doc', texto: 'Confeccionar minuta y acta/comparecencia según encuadre final', estado: 'Pendiente' },
-      ];
-
-      const conclusionOperativa = {
-        queHacer: solucionFinal,
-        comoProceder: 'Siguiendo estrictamente las 6 fases operativas, respetando los principios del Art. 5 LO 2/1986 y diferenciando hechos observados de manifestaciones.',
-        enQueOrden: '1) Seguridad y asistencia → 2) Identificación y Sala → 3) Valoración jurídica → 4) Pruebas y coordinación → 5) Documentación.',
-        queComprobar: infoPendiente.length ? infoPendiente.join(' ') : 'Verificar datos finales y vigencia de la documentación.',
-        alternativas: 'Vía penal (si se acreditan indicios de delito), vía administrativa (acta/boletín) o archivo/minuta informativa.',
-        queEvitar: 'Detenciones o entradas sin cobertura legal, conclusiones prematuras y omisión de garantías.',
-        normativa: encuadreFinal,
-        documentacion: resumenEjecutivo.documentacion,
-      };
 
       return {
         geminiDirect: geminiRes,
         solucion: solucionFinal,
         principiosBasicos: 'Adecuación al ordenamiento jurídico, congruencia, oportunidad, proporcionalidad y protección de las personas (Art. 5 LO 2/1986).',
         encuadreJuridico: encuadreFinal,
-        procedimiento: procedimientoFinal,
+        procedimiento: pasos.join('\n'),
         actuacionPropuesta: solucionFinal,
         fundamentacion: encuadreFinal,
         procedeDetencionIA: fallbackLocal.procedeDetencionIA || 'VALORAR MANUALMENTE',
-        resumenEjecutivo,
-        analisisRelato,
-        fasesActuacion,
-        encuadreEstructurado,
-        facultadesDerechos,
-        preguntasClave,
-        arbolDecisiones,
-        erroresAdvertencias,
-        documentacionNecesaria,
-        fuentesVerificables,
-        checklistEspecifico,
-        conclusionOperativa,
+        resumenEjecutivo: {
+          tipoIntervencion: ambito,
+          prioridad: riesgos[0],
+          comprobar: infoPendiente.join(' | ') || 'Verificar literalidad de los hechos.',
+          procede: solucionFinal,
+          servicios: serviciosColaboracion.join(' • '),
+          documentacion: esDetencion ? 'Comparecencia con detenido y Minuta policial.' : 'Minuta policial y Acta/Boletín.',
+        },
+        fuentesVerificables: [
+          { nombre: 'BOE', url: 'https://www.boe.es/', fecha: hoy },
+          { nombre: 'BOCM', url: 'https://www.bocm.es/', fecha: hoy },
+        ],
       };
     }
 
@@ -1674,269 +1553,6 @@ function doGet(e) {
       showBanner('Código de Google Apps Script copiado. Pégalo en script.google.com, impleméntalo como Aplicación Web (Acceso: Cualquier usuario) y pega la URL aquí.', 'success');
     }
 
-    function buildLocalGuidedQuestionPool(criterion, relato) {
-      const hay = normalizeText(`${criterion.titulo} ${criterion.categoria} ${criterion.contenido}`);
-      const nr = normalizeText(relato);
-      const pool = [];
-      if (!/\b\d{1,2}:\d{2}\b/.test(relato)) pool.push({ id: 'q-hora', finalidad: 'documentacion', texto: '¿Cuál es la fecha y hora exacta de la intervención o de los hechos?', relevancia: 'Necesaria para la cronología del documento.', tipo: 'datetime', opciones: [] });
-      if (!/calle|avda|avenida|plaza|n[uú]m/i.test(relato)) pool.push({ id: 'q-lugar', finalidad: 'documentacion', texto: '¿Cuál es la dirección exacta en Torrejón de Ardoz?', relevancia: 'Determina competencia territorial y precisión documental.', tipo: 'text', opciones: [] });
-      if (!/dni|nie|pasaporte|identificad/i.test(relato)) pool.push({ id: 'q-ident', finalidad: 'documentacion', texto: '¿Han sido identificadas documentalmente todas las partes implicadas?', relevancia: 'Esencial para la filiación y notificación.', tipo: 'identity', opciones: [] });
-
-      if (/viogen|violencia de genero|domestica|protocolo cero/.test(hay)) {
-        pool.push(
-          { id: 'vg-vinculo', finalidad: 'actuacion', texto: '¿Existe o existió relación de pareja o convivencia familiar?', relevancia: 'Diferencia Art. 153.1 CP de Art. 153.2 CP o delito común.', tipo: 'multichoice', opciones: ['Sí, hombre → mujer pareja/expareja', 'Sí, ámbito doméstico/familiar (Art. 153.2 CP)', 'No existe vínculo'] },
-          { id: 'vg-autor', finalidad: 'actuacion', texto: '¿El presunto agresor se encuentra en el lugar o ha huido?', relevancia: 'Determina detención inmediata o difusión por Sala.', tipo: 'multichoice', opciones: ['Presente en el lugar', 'Se ha marchado / huido', 'Desconocido'] },
-          { id: 'vg-lesiones', finalidad: 'actuacion', texto: '¿Presenta la víctima lesiones visibles o requiere asistencia sanitaria?', relevancia: 'Indicador VioGén-2 y traslado sanitario.', tipo: 'yesno', opciones: [] },
-          { id: 'vg-orden', finalidad: 'actuacion', texto: '¿Consta orden de alejamiento en vigor entre las partes?', relevancia: 'Si está en vigor, concurre Art. 468.2 CP.', tipo: 'yesno', opciones: [] },
-        );
-      } else if (/atentado|desobediencia|resistencia|falta de respeto|37\.4|36\.6|550|556/.test(hay)) {
-        pool.push(
-          { id: 'at-ident', finalidad: 'actuacion', texto: '¿El conductor/implicado se ha identificado correctamente (DNI/permiso) o se ha negado?', relevancia: 'Si se niega, escala de Art. 37.4 LOPSC a Art. 36.6 LOPSC (traslado máx. 6h Art. 16.2 LOPSC).', tipo: 'multichoice', opciones: ['Sí, se identificó correctamente', 'Se negó / dio datos falsos (Art. 36.6 LOPSC)', 'Pendiente de comprobar'] },
-          { id: 'at-acata', finalidad: 'actuacion', texto: '¿Acató las órdenes de los agentes o desobedeció reiteradamente?', relevancia: 'Distingue Art. 36.6 LOPSC (sanción administrativa) de Art. 556.1 CP (delito / detención).', tipo: 'multichoice', opciones: ['Sí, se calmó / acató', 'Desobediencia leve/reiterada (Art. 36.6 LOPSC)', 'Desobediencia o resistencia grave (Art. 556.1 CP)'] },
-          { id: 'at-agresion', finalidad: 'actuacion', texto: '¿Ha habido amenazas graves, intento de agresión, acometimiento o contacto físico hacia los agentes?', relevancia: 'Si es SÍ, concurre delito de atentado (Art. 550 CP) con detención obligatoria.', tipo: 'yesno', opciones: [] },
-          { id: 'at-bodycam', finalidad: 'documentacion', texto: '¿Se han recogido las expresiones literales y/o grabado la escena con Bodycam Axon?', relevancia: 'Refuerza la carga probatoria para el acta o atestado.', tipo: 'yesno', opciones: [] },
-        );
-      } else if (/droga|estupefaciente|ises 7\/2025/.test(hay)) {
-        pool.push(
-          { id: 'dr-trafico', finalidad: 'actuacion', texto: '¿Existen indicios de tráfico (dosis fraccionadas, báscula, dinero pequeño, venta observada)?', relevancia: 'Si es SÍ, tiende a Vía Penal / Detención (Art. 368 CP). Si es NO, Sanción Administrativa (Art. 36.16 LOPSC).', tipo: 'yesno', opciones: [] },
-          { id: 'dr-vehiculo', finalidad: 'actuacion', texto: '¿Se hallaba en vehículo particular estacionado sin proyección pública?', relevancia: 'Si es SÍ y cumple los 4 requisitos ISES 7/2025, excluye sanción administrativa.', tipo: 'yesno', opciones: [] },
-        );
-      } else if (/arma|ises 9\/2025|563/.test(hay)) {
-        pool.push(
-          { id: 'ar-prohibida', finalidad: 'actuacion', texto: '¿Se trata de arma prohibida penalmente (automática, puñal, machete) con peligro concreto?', relevancia: 'Si es SÍ, tiende a Detención (Art. 563 CP). Si es NO, Sanción Administrativa (Art. 36.10 LOPSC).', tipo: 'yesno', opciones: [] },
-        );
-      } else if (/hurto|robo|sustraccion/.test(hay)) {
-        pool.push(
-          { id: 'hr-medio', finalidad: 'actuacion', texto: '¿Ha existido fuerza en las cosas o violencia/intimidación sobre personas?', relevancia: 'Si es SÍ, es Robo (detención obligatoria con independencia de la cuantía).', tipo: 'yesno', opciones: [] },
-          { id: 'hr-cuantia', finalidad: 'actuacion', texto: '¿El valor económico supera los 400 € o existe multirreincidencia?', relevancia: 'Distingue delito menos grave (detención) de delito leve (Art. 234.2 CP / no detención si domicilio conocido).', tipo: 'yesno', opciones: [] },
-        );
-      } else if (/ocupacion|allanamiento|usurpacion|morada/.test(hay)) {
-        pool.push(
-          { id: 'oc-morada', finalidad: 'actuacion', texto: '¿El inmueble constituye morada legal (1ª o 2ª vivienda) o hubo violencia/daños recientes?', relevancia: 'Si es SÍ, tiende a Allanamiento de Morada (Art. 202 CP / Detención). Si es NO, Usurpación (Art. 245 CP).', tipo: 'yesno', opciones: [] },
-        );
-      } else if (/vmp|patinete/.test(hay)) {
-        pool.push(
-          { id: 'vmp-trucado', finalidad: 'actuacion', texto: '¿El VMP está manipulado y supera 25 km/h o 1.000 W (sin permiso AM)?', relevancia: 'Si es SÍ, posible reclasificación penal (Art. 384.2 CP). Si es NO, sanción administrativa.', tipo: 'yesno', opciones: [] },
-        );
-      } else {
-        pool.push(
-          { id: 'gen-estado', finalidad: 'actuacion', texto: '¿Cuál es la situación actual en el lugar (normalizado, persiste, heridos)?', relevancia: 'Determina medidas urgentes adicionales.', tipo: 'text', opciones: [] },
-        );
-      }
-      if (!nr.includes('testigo')) pool.push({ id: 'gen-evidencias', finalidad: 'documentacion', texto: '¿Existen testigos, cámaras CCTV, partes médicos u otras pruebas?', relevancia: 'Refuerza la carga probatoria.', tipo: 'yesno', opciones: [] });
-      return pool;
-    }
-
-    function buildGuidedAudit(g) {
-      const omisiones = [];
-      const requisitosNoAcreditados = [];
-      const erroresEncuadre = [];
-      const answeredIds = new Set((g.respuestas || []).map((r) => r.preguntaId));
-      g.preguntasPool.forEach((q) => { if (!answeredIds.has(q.id)) omisiones.push(`Pregunta sin responder: ${q.texto}`); });
-      (g.respuestas || []).forEach((r) => {
-        if (r.estado === 'desconocida' || r.estado === 'pendiente') requisitosNoAcreditados.push(`${r.preguntaTexto} (${r.estado.toUpperCase()})`);
-        if (r.preguntaId === 'vg-vinculo' && /no existe vinculo/.test(normalizeText(r.valor))) erroresEncuadre.push('No existe vínculo de pareja ni convivencia familiar: valorar delito común.');
-      });
-      return { omisiones, requisitosNoAcreditados, erroresEncuadre, suficiente: omisiones.length === 0 && requisitosNoAcreditados.length === 0 && erroresEncuadre.length === 0 };
-    }
-
-    function evaluateGuidedContinuously(g) {
-      const answered = g.respuestas || [];
-      const reqCumplidos = [];
-      const reqNoCumplidos = [];
-      let sigueAplicable = true;
-      let motivoNoAplicable = '';
-      let estadoEncuadre = 'En comprobación';
-      let tendencia = 'En evaluación (faltan datos clave)';
-      let tendenciaCls = 'bg-slate-800 border-slate-600 text-slate-200';
-      let scorePenal = 0;
-      let scoreAdmin = 0;
-
-      answered.forEach((r) => {
-        if (r.estado === 'desconocida' || r.estado === 'pendiente') { reqNoCumplidos.push(`Pendiente: ${r.preguntaTexto}`); return; }
-        if (r.estado === 'no_procede') return;
-        const nv = normalizeText(r.valor);
-        reqCumplidos.push(`${r.preguntaId}: ${r.valor}`);
-        if (r.preguntaId === 'vg-vinculo' && /no existe vinculo/.test(nv)) {
-          sigueAplicable = false;
-          motivoNoAplicable = 'No existe vínculo de pareja ni convivencia familiar: valorar delito común.';
-        }
-        if ((r.preguntaId === 'at-agresion' || r.preguntaId === 'dr-trafico' || r.preguntaId === 'ar-prohibida' || r.preguntaId === 'hr-medio' || r.preguntaId === 'hr-cuantia' || r.preguntaId === 'oc-morada' || r.preguntaId === 'vmp-trucado') && nv === 'si') scorePenal += 2;
-        if (r.preguntaId === 'at-acata' && /556/.test(nv)) scorePenal += 2;
-        if (r.preguntaId === 'vg-vinculo' && /pareja|domestico/.test(nv)) scorePenal += 2;
-        if ((r.preguntaId === 'at-agresion' || r.preguntaId === 'dr-trafico' || r.preguntaId === 'ar-prohibida' || r.preguntaId === 'hr-medio' || r.preguntaId === 'vmp-trucado') && nv === 'no') scoreAdmin += 1;
-        if (r.preguntaId === 'at-ident' && /36\.6/.test(nv)) scoreAdmin += 1;
-        if (r.preguntaId === 'at-acata' && /36\.6|calmo/.test(nv)) scoreAdmin += 1;
-      });
-
-      if (scorePenal >= 2) {
-        tendencia = 'TENDENCIA: VÍA PENAL / DETENCIÓN (Art. 492 LECrim)';
-        tendenciaCls = 'bg-red-950/80 border-red-500 text-red-100';
-      } else if (scoreAdmin >= 1 && scorePenal === 0) {
-        tendencia = 'TENDENCIA: SANCIÓN ADMINISTRATIVA (Acta / Boletín)';
-        tendenciaCls = 'bg-emerald-950/80 border-emerald-500 text-emerald-100';
-      }
-
-      const pendientesCount = Math.max(0, g.preguntasPool.length - answered.length);
-      if (!sigueAplicable) estadoEncuadre = '⚠️ Criterio NO aplicable — Revisar alternativa';
-      else if (pendientesCount === 0) estadoEncuadre = 'Encuadre validado — Listo para propuesta y documentación';
-      g.seguimiento = { hechosConocidos: [...g.hechosIniciales], requisitosComprobados: reqCumplidos, requisitosNoCumplidos: reqNoCumplidos, sigueAplicable, motivoNoAplicable, estadoEncuadre, tendencia, tendenciaCls, pendientesCount, auditoria: buildGuidedAudit(g) };
-    }
-
-    function startGuidedIntervention(criterioId) {
-      if (!state.currentAnalysis) return;
-      const skill = state.skills.find((s) => s.id === criterioId) || (state.currentAnalysis.analisis.criteriosSemanticos || []).find((c) => c.id === criterioId);
-      if (!skill) { showBanner('No se encontró el criterio seleccionado.', 'warning'); return; }
-      const ia = state.currentAnalysis.analisis.analisisIA || {};
-      const solucionIntegrada = {
-        criterioTitulo: skill.titulo,
-        criterioCategoria: skill.categoria,
-        criterioContenido: skill.contenido,
-        solucion: `${ia.solucion || ia.actuacionPropuesta || ''}\n\n+ Integración con criterio "${skill.titulo}":\n${extractRecommendedActionFromCriterion(skill)}`,
-        encuadre: `${ia.encuadreJuridico || ia.fundamentacion || ''}\n• Respaldo adicional del criterio (${skill.categoria}): ${skill.titulo}`,
-        procedimiento: `${ia.procedimiento || ''}\n6) Aplicar las pautas específicas del criterio incorporado: ${extractRecommendedActionFromCriterion(skill)}`,
-      };
-      const guided = {
-        activo: true,
-        solucionIntegrada,
-        criterio: { id: skill.id, titulo: skill.titulo, categoria: skill.categoria, contenido: skill.contenido },
-        relatoOriginal: state.relato,
-        hechosIniciales: extractKnownFactsFromRelato(state.relato),
-        preguntasPool: buildLocalGuidedQuestionPool(skill, state.relato),
-        indiceActual: 0,
-        respuestas: [],
-        seguimiento: null,
-        fase: 'preguntas',
-        docTipoSeleccionado: 'minuta',
-        docGenerado: '',
-        propuestaFinal: null,
-        mostrarCriterioOriginal: false,
-        editandoIdx: null,
-      };
-      evaluateGuidedContinuously(guided);
-      state.guided = guided;
-      showBanner(`Criterio "${skill.titulo}" integrado con el Análisis independiente de la IA.`, 'success');
-      renderApp();
-    }
-
-    function submitGuidedAnswer(estadoTipo, customValor) {
-      const g = state.guided; if (!g) return;
-      const q = g.preguntasPool[g.indiceActual]; if (!q) return;
-      let valorFinal = '';
-      if (estadoTipo === 'desconocida') valorFinal = 'Respuesta desconocida';
-      else if (estadoTipo === 'pendiente') valorFinal = 'Pendiente de comprobación';
-      else if (estadoTipo === 'no_procede') valorFinal = 'No procede';
-      else {
-        const inputEl = document.getElementById('guided-answer-input');
-        valorFinal = (typeof customValor === 'string' && customValor.trim()) ? customValor.trim() : (inputEl ? inputEl.value.trim() : '');
-        if (!valorFinal) { showBanner('Introduzca o seleccione una respuesta.', 'warning'); return; }
-      }
-      const entry = { preguntaId: q.id, preguntaTexto: q.texto, valor: valorFinal, estado: estadoTipo, timestamp: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) };
-      if (g.editandoIdx !== null) { g.respuestas[g.editandoIdx] = entry; g.editandoIdx = null; } else { g.respuestas.push(entry); }
-      evaluateGuidedContinuously(g);
-      if (g.indiceActual + 1 < g.preguntasPool.length) g.indiceActual += 1;
-      else { g.fase = 'resumen'; g.propuestaFinal = buildGuidedProposal(g); }
-      renderApp();
-    }
-
-    function finishGuidedQuestionsNow() {
-      const g = state.guided; if (!g) return;
-      evaluateGuidedContinuously(g); g.propuestaFinal = buildGuidedProposal(g); g.fase = 'resumen'; renderApp();
-    }
-
-    function buildGuidedProposal(g) {
-      return {
-        resumenHechos: `Relato inicial: "${g.relatoOriginal}". Datos confirmados: ${g.respuestas.filter((r) => r.estado === 'respondida').map((r) => r.valor).join(' | ') || 'Ninguno adicional.'}`,
-        encuadre: g.seguimiento.estadoEncuadre,
-        actuacionRecomendada: extractRecommendedActionFromCriterion(g.criterio),
-        garantias: 'Observar los derechos constitucionales y legales aplicables (Arts. 18.2 y 24 CE, Art. 520 LECrim si detención, Art. 16.2 LOPSC máx. 6h).',
-      };
-    }
-
-    function generateGuidedDocument(tipo) {
-      const g = state.guided; if (!g) return;
-      g.docTipoSeleccionado = tipo;
-      const p = state.profile;
-      const fecha = new Date().toLocaleDateString('es-ES');
-      const hora = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-      const confirmados = g.respuestas.filter((r) => r.estado === 'respondida').map((r) => `- ${r.preguntaTexto} → ${r.valor}`).join('\n') || '- [Sin respuestas adicionales]';
-      g.docGenerado = `${tipo.toUpperCase()} (BORRADOR)\nPOLICÍA LOCAL DE TORREJÓN DE ARDOZ\nUNIDAD: ${p.unidad} | INDICATIVO: ${p.indicativo}\nAGENTES: TIP ${p.tip} (${p.nombre}) / TIP ${p.compañeroTip}\nFECHA: ${fecha} | HORA: ${hora}\n\nHECHOS INICIALES:\n"${g.relatoOriginal}"\n\nCRITERIO: ${g.criterio.titulo}\nENCUADRE: ${g.seguimiento.estadoEncuadre}\n${g.seguimiento.tendencia}\n\nDATOS COMPROBADOS:\n${confirmados}\n\nACTUACIÓN RECOMENDADA:\n${g.propuestaFinal?.actuacionRecomendada || extractRecommendedActionFromCriterion(g.criterio)}`;
-      g.fase = 'documentacion'; renderApp();
-    }
-
-    function saveGuidedToHistory() {
-      const g = state.guided; if (!g) return;
-      state.history.unshift({
-        id: `gui-${Date.now()}`,
-        fecha: new Date().toLocaleString('es-ES'),
-        relato: g.relatoOriginal,
-        analisis: { tituloCorto: `[GUIADA] ${g.criterio.titulo}`, detencion: { estado: g.seguimiento.tendencia, nivel: 'no_detencion', fundamentoLegal: g.criterio.categoria }, documentos: { minuta: g.docGenerado || g.relatoOriginal, comparecencia: '', denuncia: '' } },
-      });
-      saveStorage(STORAGE_KEYS.HISTORY, state.history);
-      showBanner('Intervención guiada guardada en el Historial.', 'success');
-    }
-
-    function exportGuidedDocTxt() {
-      const g = state.guided; if (!g || !g.docGenerado) return;
-      const blob = new Blob([g.docGenerado], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `PL_Torrejon_Guiada_${g.docTipoSeleccionado}.txt`; a.click(); URL.revokeObjectURL(url);
-    }
-
-    function renderGuidedPanel() {
-      const g = state.guided; if (!g || !g.activo) return '';
-      const s = g.seguimiento;
-      const q = g.preguntasPool[g.indiceActual];
-      return `<div class="mt-4 p-4 rounded-2xl bg-slate-950 border-2 border-blue-500/70 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
-          <div><p class="text-[11px] font-bold uppercase text-blue-400">Intervención guiada por criterio</p><h3 class="text-sm font-extrabold text-white">${esc(g.criterio.titulo)}</h3></div>
-          <div class="flex gap-1.5">
-            <button type="button" onclick="state.guided.mostrarCriterioOriginal=!state.guided.mostrarCriterioOriginal;renderApp()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-200">Consultar criterio original</button>
-            <button type="button" onclick="state.guided=null;renderApp()" class="px-2.5 py-1.5 rounded-lg bg-red-950 text-[11px] font-bold text-red-200">Cerrar guía</button>
-          </div>
-        </div>
-        ${g.mostrarCriterioOriginal ? `<div class="p-3 rounded-xl bg-slate-900 border border-slate-700 text-[11px] text-slate-300 whitespace-pre-line max-h-48 overflow-y-auto">${esc(g.criterio.contenido)}</div>` : ''}
-        ${g.solucionIntegrada ? `<div class="p-3.5 rounded-xl bg-emerald-950/35 border border-emerald-500/60 space-y-2 text-xs">
-          <p class="font-extrabold text-emerald-300 uppercase">Solución integrada (Análisis IA + Criterio aceptado)</p>
-          <p class="text-slate-100 whitespace-pre-line"><strong>Solución conjunta:</strong> ${esc(g.solucionIntegrada.solucion)}</p>
-          <p class="text-slate-200 whitespace-pre-line"><strong>Encuadre combinado:</strong> ${esc(g.solucionIntegrada.encuadre)}</p>
-          <p class="text-slate-200 whitespace-pre-line"><strong>Procedimiento integrado:</strong>\n${esc(g.solucionIntegrada.procedimiento)}</p>
-        </div>` : ''}
-        <div class="p-2.5 rounded-xl border text-xs font-extrabold text-center ${s.tendenciaCls}">${esc(s.tendencia)}</div>
-        ${!s.sigueAplicable ? `<div class="p-3 rounded-xl bg-red-950 border border-red-500 text-xs text-red-100"><strong>⚠️ Advertencia:</strong> ${esc(s.motivoNoAplicable)}</div>` : ''}
-        ${g.fase === 'preguntas' && q ? `
-          <div class="p-4 rounded-xl bg-slate-900 border border-blue-500/40 space-y-3">
-            <div class="flex justify-between text-[11px] text-slate-400"><span class="font-bold text-amber-300">Pregunta ${g.indiceActual + 1} de ${g.preguntasPool.length} [${q.finalidad.toUpperCase()}]</span><button type="button" onclick="finishGuidedQuestionsNow()" class="text-blue-300 font-bold hover:underline">Finalizar y revisar →</button></div>
-            <p class="text-sm font-bold text-white">${esc(q.texto)}</p>
-            <p class="text-[11px] text-slate-400 italic">${esc(q.relevancia)}</p>
-            ${q.tipo === 'yesno' ? `<div class="grid grid-cols-2 gap-2"><button type="button" onclick="submitGuidedAnswer('respondida','Sí')" class="py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Sí</button><button type="button" onclick="submitGuidedAnswer('respondida','No')" class="py-2 rounded-xl bg-slate-800 border border-slate-600 text-white text-xs font-bold">No</button></div>`
-              : q.tipo === 'multichoice' ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${q.opciones.map((op) => `<button type="button" onclick="submitGuidedAnswer('respondida','${esc(op).replace(/'/g, "\\'")}')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-blue-700 text-left text-xs font-semibold text-white">${esc(op)}</button>`).join('')}</div>`
-              : `<div class="flex gap-2"><input id="guided-answer-input" type="${q.tipo === 'datetime' ? 'datetime-local' : 'text'}" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"/><button type="button" onclick="submitGuidedAnswer('respondida')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Responder</button></div>`}
-            <div class="pt-1 space-y-1.5">
-              <label class="text-[11px] text-slate-400">URL de sincronización en tu Google Drive / Gmail (opcional, para otros dispositivos)</label>
-              <input value="${esc(state.cloudEndpoint || '')}" oninput="state.cloudEndpoint=this.value;saveStorage(STORAGE_KEYS.CLOUD_URL,state.cloudEndpoint)" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-[11px] text-white font-mono mt-1"/>
-              <button type="button" onclick="copyGoogleAppsScriptTemplate()" class="text-[11px] font-bold text-amber-400 hover:underline">📋 Copiar script para conectar mi cuenta de Gmail / Google Drive (1 minuto)</button>
-            </div>
-          </div>` : ''}
-        ${g.fase === 'resumen' && g.propuestaFinal ? `
-          <div class="p-4 rounded-xl bg-slate-900 border border-emerald-500/50 space-y-2.5 text-xs">
-            <p class="font-extrabold text-emerald-300 uppercase">Resumen y propuesta de actuación</p>
-            <p class="text-slate-200"><strong>Resumen:</strong> ${esc(g.propuestaFinal.resumenHechos)}</p>
-            <p class="text-slate-200"><strong>Encuadre:</strong> ${esc(g.propuestaFinal.encuadre)}</p>
-            <p class="text-slate-200"><strong>Actuación recomendada:</strong> ${esc(g.propuestaFinal.actuacionRecomendada)}</p>
-            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800">${['minuta', 'comparecencia', 'acta', 'informe', 'diligencia', 'parte', 'denuncia', 'oficio'].map((dt) => `<button type="button" onclick="generateGuidedDocument('${dt}')" class="px-2.5 py-1.5 rounded-lg bg-blue-700 text-white text-[11px] font-bold uppercase">${dt}</button>`).join('')}</div>
-          </div>` : ''}
-        ${g.fase === 'documentacion' ? `
-          <div class="p-4 rounded-xl bg-slate-900 border border-blue-500/50 space-y-2 text-xs">
-            <textarea oninput="state.guided.docGenerado=this.value" rows="10" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-100">${esc(g.docGenerado)}</textarea>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="copyText(state.guided.docGenerado)" class="flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold">Copiar documento</button>
-              <button type="button" onclick="saveGuidedToHistory()" class="px-3 py-2 rounded-xl bg-emerald-700 text-white font-bold">Guardar</button>
-              <button type="button" onclick="exportGuidedDocTxt()" class="px-3 py-2 rounded-xl bg-slate-800 text-white font-bold">Exportar .TXT</button>
-            </div>
-          </div>` : ''}
-      </div>`;
-    }
-
     async function runAnalysis(customText, forcedGroupId) {
       if (state.isAnalyzing) return;
       const relato = (typeof customText === 'string' ? customText : state.relato).trim();
@@ -1966,370 +1582,79 @@ function doGet(e) {
           else if (/alcoholemia|0[.,]60|negativa a.*prueba|sin carnet|sin permiso|p[eé]rdida de vigencia|conducci[oó]n temeraria|379|380|381|382|383|384|385/.test(t)) groupId = 'trafico';
           else if (/droga|marihuana|hach[ií]s|coca[ií]na|estupefaciente|porro|mdma|b[aá]scula|tr[aá]fico/.test(t)) groupId = 'drogas';
           else if (/arma|navaja|machete|pu[ñn]al|cuchillo|bat|contundente/.test(t)) groupId = 'armas';
-        else if (/hurto|robo|sustra/.test(t)) groupId = 'robos';
-        else if (/ruido|m[uú]sica|fiesta|molestia/.test(t)) groupId = 'molestias';
-      }
-      if (groupId && CHECKLIST_GROUPS[groupId]) state.activeChecklistGroup = groupId;
-
-      let tituloCorto = 'Intervención Policial General';
-      let encuadre = { tipo: 'REVISIÓN MANUAL', normativa: 'Sin encaje automático cerrado.', resumen: 'Revise los criterios o seleccione un supuesto.' };
-      let detencion = {
-        estado: 'VALORAR MANUALMENTE',
-        nivel: 'no_detencion',
-        fundamentoLegal: 'Referencia LECrim: Art. 490 (detención por cualquier persona en delito flagrante), Art. 492 (obligación policial de detener en delitos menos graves o graves) y Art. 495 (prohibición de detener en delitos leves salvo falta de domicilio conocido y de fianza bastante).',
-      };
-
-      if (groupId === 'atentado') {
-        const hayAgresion = /agred|acomet|golpe|pu[ñn]etaz|patada|empuj|forceje|mordi/.test(t);
-        const hayNegativa = /niega|negativa|no se identifica|datos falsos|no quiere dar|desobedec/.test(t);
-        if (hayAgresion) {
-          tituloCorto = 'Posible Delito de Atentado a Agentes de la Autoridad (Art. 550 CP)';
-          encuadre = {
-            tipo: 'ILÍCITO PENAL — ATENTADO / ACOMETIMIENTO',
-            normativa: 'Art. 550 CP (Atentado a Agentes) • Valorar Art. 556.1 CP (Resistencia grave) • Art. 37.4 LOPSC (insultos previos)',
-            resumen: 'Asegurar la zona, solicitar apoyo si es necesario, activar Bodycam Axon y proceder a la detención si existe agresión o acometimiento.',
-          };
-          detencion = {
-            estado: 'PROCEDE DETENCIÓN (ART. 550 CP)',
-            nivel: 'detencion',
-            fundamentoLegal: 'Art. 492 LECrim: obligación de detener ante delito menos grave de atentado a agentes de la autoridad (Art. 550 CP).',
-          };
-        } else {
-          tituloCorto = hayNegativa
-            ? 'Falta de Respeto y Desobediencia / Negativa a Identificarse (Arts. 37.4 y 36.6 LOPSC)'
-            : 'Falta de Respeto y Consideración a Agentes de la Autoridad (Art. 37.4 LOPSC)';
-          encuadre = {
-            tipo: 'INFRACCIÓN ADMINISTRATIVA (LOPSC 4/2015) — VALORAR ESCALADO PENAL',
-            normativa: 'Mínimo: Art. 37.4 LOPSC (leve: faltas de respeto/insultos) • Art. 36.6 LOPSC (grave: negativa a identificarse/desobediencia) • Art. 556.1 CP (si resistencia/desobediencia grave) • Art. 550 CP (si acometimiento/agresión)',
-            resumen: 'Recoger literalmente los insultos o expresiones proferidas, comprobar si el conductor acata órdenes y se identifica, y activar Bodycam Axon si procede.',
-          };
-          detencion = {
-            estado: 'NO PROCEDE DETENCIÓN (VÍA ADMINISTRATIVA LOPSC)',
-            nivel: 'no_detencion',
-            fundamentoLegal: 'No procede detención por simples insultos o falta de respeto (Art. 37.4 LOPSC es sanción administrativa leve). Art. 495 LECrim prohíbe detener en hechos leves si el autor tiene domicilio conocido. Solo si se niega a identificarse cabe traslado a dependencias máx. 6h (Art. 16.2 LOPSC), o detención (Art. 492 LECrim) si escala a desobediencia grave (Art. 556 CP) o atentado (Art. 550 CP).',
-          };
+          else if (/hurto|robo|sustra/.test(t)) groupId = 'robos';
+          else if (/ruido|m[uú]sica|fiesta|molestia/.test(t)) groupId = 'molestias';
+          else if (/ocupa|okupa|allanamiento|usurpaci|morada/.test(t)) groupId = 'ocupacion';
         }
-      } else if (groupId === 'lesiones') {
-        const esGrave = /brecha|sangr|cabeza|abundant|botellaz|arma|objeto|inconsciente|fractura|puntos/.test(t);
-        const enLocal = /bar|copas|discoteca|pub/.test(t);
-        tituloCorto = esGrave ? 'Posible Delito de Lesiones (Art. 147.1 / 148 CP) con Herido Sangrante' : 'Pelea / Posible Delito de Lesiones (Art. 147 CP)';
-        encuadre = {
-          tipo: esGrave ? 'ILÍCITO PENAL — DELITO DE LESIONES (URGENCIA SANITARIA)' : 'POSIBLE ILÍCITO PENAL — LESIONES / RIÑA',
-          normativa: esGrave ? 'Art. 147.1 CP • Art. 148.1 CP (si arma/objeto) • Art. 154 CP (riña tumultuaria)' : 'Art. 147.1 / 147.2 CP • Art. 154 CP',
-          resumen: `${esGrave ? 'Prioridad absoluta: asistencia sanitaria urgente (Lima 1 / SUMMA 112 / UVI Móvil) para contener hemorragia y traslado al Hospital Universitario de Torrejón.' : 'Valorar lesiones, solicitar asistencia sanitaria si procede e identificar a todas las partes.'}${enLocal ? ' Separar el delito de lesiones de la inspección administrativa LEPAR.' : ''}`,
-        };
-        detencion = {
-          estado: esGrave ? 'PROCEDE DETENCIÓN (SI AUTOR IDENTIFICADO / LOCALIZADO)' : 'VALORAR DETENCIÓN SEGÚN LESIONES Y DOMICILIO',
-          nivel: esGrave ? 'detencion' : 'no_detencion',
-          fundamentoLegal: esGrave ? 'Art. 492 LECrim: si las lesiones requieren tratamiento médico/quirúrgico (Art. 147.1 CP), procede detención.' : 'Art. 492 / 495 LECrim: confirmar si las lesiones requieren asistencia o tratamiento médico.',
-        };
-      } else if (groupId === 'bares') {
-        tituloCorto = 'Inspección Establecimiento / Ocio Nocturno (LEPAR 17/1997)';
-        encuadre = {
-          tipo: 'INFRACCIÓN ADMINISTRATIVA (LEPAR / ORDEN 42/2017)',
-          normativa: 'LEPAR 17/1997 • Decreto 184/1998 • Orden 42/2017 • Ord. Terrazas 27/08/2025',
-          resumen: 'Verificar licencia/epígrafe, aforo, salidas de emergencia, horarios, seguro RC, cartel identificativo y presencia de menores.',
-        };
-      } else if (groupId === 'drogas') {
-        const hayTrafico = /dosis|b[aá]scula|dinero|venta|trapiche|tr[aá]fico|bolsita|papelilla|tercer/.test(t);
-        tituloCorto = hayTrafico ? 'Presunto Tráfico de Drogas (Art. 368 CP)' : 'Tenencia / Consumo de Sustancias Estupefacientes (Art. 36.16 LOPSC)';
-        encuadre = {
-          tipo: hayTrafico ? 'ILÍCITO PENAL — DELITO CONTRA LA SALUD PÚBLICA' : 'INFRACCIÓN ADMINISTRATIVA (LOPSC 4/2015)',
-          normativa: hayTrafico ? 'Art. 368 Código Penal (detención y diligencias)' : 'Art. 36.16 LOPSC 4/2015 (grave) • Valorar exclusión ISES 7/2025 si vehículo estacionado sin proyección pública',
-          resumen: hayTrafico
-            ? 'Asegurar e intervenir sustancia, báscula y dinero fraccionado; preservar cadena de custodia y proceder a detención.'
-            : 'Emitir acta de aprehensión/denuncia (Delegación del Gobierno), pesar/fotografiar sustancia y comprobar si es menor de edad.',
-        };
-        detencion = {
-          estado: hayTrafico ? 'PROCEDE DETENCIÓN (ART. 368 CP)' : 'NO PROCEDE DETENCIÓN (VÍA ADMINISTRATIVA LOPSC)',
-          nivel: hayTrafico ? 'detencion' : 'no_detencion',
-          fundamentoLegal: hayTrafico
-            ? 'Art. 492 LECrim: obligación de detener ante indicios claros de tráfico de drogas (Art. 368 CP).'
-            : 'Tenencia/consumo para autoconsumo en vía pública: infracción administrativa grave (Art. 36.16 LOPSC).',
-        };
-      } else if (groupId === 'armas') {
-        const esProhibida = /autom[aá]tica|mariposa|pu[ñn]al|machete|prohibid|punal/.test(t);
-        tituloCorto = esProhibida ? 'Tenencia de Arma Prohibida (Art. 563 CP)' : 'Porte de Arma Blanca / Objeto Contundente (Art. 36.10 LOPSC)';
-        encuadre = {
-          tipo: esProhibida ? 'ILÍCITO PENAL — ARMA PROHIBIDA (ISES 9/2025)' : 'INFRACCIÓN ADMINISTRATIVA (LOPSC 4/2015)',
-          normativa: esProhibida ? 'Art. 563 Código Penal • Art. 4 RD 137/1993 • ISES 9/2025' : 'Art. 36.10 LOPSC 4/2015 (grave) • ISES 9/2025',
-          resumen: 'Intervenir arma con medidas de seguridad, fotografiar, reflejar dimensiones exactas de hoja y mantener cadena de custodia.',
-        };
-        detencion = {
-          estado: esProhibida ? 'VALORAR DETENCIÓN (ART. 563 CP SI PELIGRO CONCRETO)' : 'NO PROCEDE DETENCIÓN (ACTA DE APREHENSIÓN LOPSC)',
-          nivel: esProhibida ? 'detencion' : 'no_detencion',
-          fundamentoLegal: esProhibida
-            ? 'Art. 563 CP / Art. 492 LECrim: valorar detención si se trata de arma prohibida reglamentariamente con potencial peligro concreto.'
-            : 'Art. 36.10 LOPSC: incautación cautelar y acta de denuncia administrativa.',
-        };
-      } else if (groupId === 'ppp') {
-        tituloCorto = 'Control / Infracción de Perro Potencialmente Peligroso (PPP)';
-        encuadre = {
-          tipo: 'INFRACCIÓN ADMINISTRATIVA (LEY 50/1999 Y RD 287/2002)',
-          normativa: 'Ley 50/1999 • RD 287/2002 • Ord. Municipal Animales Domésticos',
-          resumen: 'Verificar bozal homologado, correa no extensible <2 m, licencia municipal PPP, seguro RC ≥120.000 €, 1 PPP por persona y microchip.',
-        };
-      } else if (groupId === 'animales') {
-        const esMaltrato = /maltrato|golpe|lesion|muerte|abandono grave/.test(t);
-        const esMordedura = /mordedura|mordido|muerde/.test(t);
-        tituloCorto = esMaltrato ? 'Posible Delito de Maltrato Animal (Art. 340 bis CP)' : (esMordedura ? 'Mordedura Animal — Protocolo Antirrábico CAM' : 'Incidencia con Animal Doméstico / de Compañía');
-        encuadre = {
-          tipo: esMaltrato ? 'ILÍCITO PENAL — MALTRATO ANIMAL' : 'ACTUACIÓN ADMINISTRATIVA / SANITARIA CAM',
-          normativa: esMaltrato ? 'Art. 340 bis Código Penal • LO 3/2023' : 'Ley 7/2023 • Ley 4/2016 CAM • Protocolo Antirrábico (14 días obs.)',
-          resumen: esMordedura
-            ? 'Identificar titular, leer microchip, activar observación veterinaria obligatoria de 14 días naturales (prohibido vacunar o eutanasiar) y emitir parte sanitario.'
-            : 'Comprobar microchip, titularidad y estado del animal. Si hay maltrato grave o abandono con riesgo vital, instruir diligencias penales.',
-        };
-        detencion = {
-          estado: esMaltrato ? 'VALORAR DETENCIÓN (ART. 340 BIS CP)' : 'NO PROCEDE DETENCIÓN',
-          nivel: esMaltrato ? 'detencion' : 'no_detencion',
-          fundamentoLegal: esMaltrato ? 'Art. 340 bis CP: lesiones graves o muerte a animal doméstico.' : 'Actuación administrativa/sanitaria conforme a la normativa de protección animal.',
-        };
-      } else if (groupId === 'vmp') {
-        const trucado = /trucad|manipul|25 km|1000|1\.000|ciclomotor/.test(t);
-        tituloCorto = trucado ? 'VMP Manipulado / Posible Reclasificación Ciclomotor (Art. 384.2 CP)' : 'Infracción VMP / Patinete Eléctrico (Ord. Torrejón / Guía 2026)';
-        encuadre = {
-          tipo: trucado ? 'POSIBLE ILÍCITO PENAL / MUY GRAVE VMP' : 'INFRACCIÓN ADMINISTRATIVA DE TRÁFICO / VMP',
-          normativa: trucado ? 'VEH 22 B-2-5D (500€ + inmovilización) • Valorar Art. 384.2 CP si carece permiso AM' : 'Ord. Fluidez Tráfico BOCM 28/11/2024 • Guía VMP 2026 (SDA 15A / RGCIR 121.5.5.B)',
-          resumen: 'Comprobar casco homologado, pasajero, acera, certificado de circulación, seguro RC, velocidad/potencia y si es menor de 18 años (responsabilidad solidaria padres).',
-        };
-        detencion = {
-          estado: trucado ? 'VALORAR DILIGENCIAS PENALES (ART. 384.2 CP) / INMOVILIZACIÓN' : 'NO PROCEDE DETENCIÓN (BOLETÍN DE DENUNCIA)',
+        if (groupId && CHECKLIST_GROUPS[groupId]) state.activeChecklistGroup = groupId;
+
+        let tituloCorto = 'Intervención Policial General';
+        let encuadre = { tipo: 'REVISIÓN MANUAL', normativa: 'Sin encaje automático cerrado.', resumen: 'Revise los criterios o seleccione un supuesto.' };
+        let detencion = {
+          estado: 'VALORAR MANUALMENTE',
           nivel: 'no_detencion',
-          fundamentoLegal: trucado ? 'Si se acredita reclasificación a L1e-B sin permiso AM, instruir diligencias como investigado no detenido.' : 'Infracción administrativa de tráfico.',
+          fundamentoLegal: 'Referencia LECrim: Art. 490 (delito flagrante), Art. 492 (delitos menos graves o graves) y Art. 495 (delitos leves).',
         };
-      } else if (groupId === 'bandas') {
-        const hayArmas = /arma|machete|navaja|cuchillo|pu[ñn]al/.test(t);
-        tituloCorto = 'Identificación Grupo / Banda Juvenil Violenta (Plan GRUVIO)';
-        encuadre = {
-          tipo: hayArmas ? 'ILÍCITO PENAL / SEGURIDAD CIUDADANA (GRUVIO)' : 'PREVENCIÓN / SEGURIDAD CIUDADANA (ISES 8/2022)',
-          normativa: hayArmas ? 'Art. 563 CP (arma prohibida) • Art. 36.10 LOPSC • LORPM 5/2000' : 'Art. 16 LOPSC • ISES 8/2022 (Plan GRUVIO) • LORPM 5/2000',
-          resumen: 'Identificación basada en indicios objetivos (no perfiles étnicos). Si hay menores: <14 años inimputables; 14-17 años máx. 24h custodia y aviso a padres/Fiscalía.',
-        };
-        detencion = {
-          estado: hayArmas ? 'PROCEDE DETENCIÓN SI ARMA PROHIBIDA (ART. 563 CP)' : 'NO PROCEDE DETENCIÓN (IDENTIFICACIÓN Y RESEÑA)',
-          nivel: hayArmas ? 'detencion' : 'no_detencion',
-          fundamentoLegal: hayArmas ? 'Art. 492 LECrim: detención por tenencia de arma prohibida.' : 'Identificación preventiva conforme al Art. 16 LOPSC.',
-        };
-      } else if (groupId === 'robos') {
-        const esRobo = /robo|fuerza|fractura|violencia|intimidaci|amenaz|navaja/.test(t);
-        const mas400 = /400|500|600|700|800|900|1000|1\.000|m[aá]s de 400/.test(t);
-        const procedeDet = esRobo || mas400;
-        tituloCorto = esRobo ? 'Robo con Fuerza / Violencia (Arts. 237 / 242 CP)' : (mas400 ? 'Hurto Menos Grave ≥ 400 € (Art. 234.1 CP)' : 'Hurto Leve < 400 € (Art. 234.2 CP)');
-        encuadre = {
-          tipo: procedeDet ? 'ILÍCITO PENAL — DETENCIÓN' : 'DELITO LEVE — SIN DETENCIÓN (DOMICILIO CONOCIDO)',
-          normativa: esRobo ? 'Arts. 237 / 242 Código Penal' : (mas400 ? 'Art. 234.1 Código Penal' : 'Art. 234.2 CP • Art. 495 LECrim'),
-          resumen: 'Acreditar valor PVP con tique/factura, recuperar efectos, filiar testigos/vigilante y preservar grabaciones CCTV.',
-        };
-        detencion = {
-          estado: procedeDet ? 'PROCEDE DETENCIÓN' : 'NO PROCEDE DETENCIÓN (CITACIÓN JUICIO INMEDIATO)',
-          nivel: procedeDet ? 'detencion' : 'no_detencion',
-          fundamentoLegal: procedeDet
-            ? 'Art. 492 LECrim: robo (cualquier cuantía) o hurto ≥ 400 € conlleva detención.'
-            : 'Art. 495 LECrim: en delito leve de hurto (<400 €) con domicilio conocido NO procede detención.',
-        };
-      } else if (groupId === 'molestias') {
-        tituloCorto = 'Molestias / Ruidos en Domicilio (Ord. Acústica 2025)';
-        encuadre = {
-          tipo: 'INFRACCIÓN ADMINISTRATIVA (ORD. CONTAMINACIÓN ACÚSTICA)',
-          normativa: 'Ord. Contaminación Acústica Torrejón 2025 • Art. 18.2 CE • STSJ Madrid 291/2024 • Art. 36.6 LOPSC',
-          resumen: 'Respetar inviolabilidad del domicilio (prohibida entrada forzada). Realizar constatación sensorial desde rellano/vía pública o medición con sonómetro (35 dB noche / 40 dB día).',
-        };
-      } else if (groupId === 'trafico') {
-        tituloCorto = 'Posible Delito contra la Seguridad Vial (Arts. 379–385 CP)';
-        encuadre = {
-          tipo: 'ILÍCITO PENAL — SEGURIDAD VIAL (ATESTADO E INMOVILIZACIÓN)',
-          normativa: 'Arts. 379 (velocidad/alcohol/drogas) • 380/381 (temeraria) • 382 bis (abandono) • 383 (negativa) • 384 (sin permiso) • 385 CP (grave riesgo)',
-          resumen: 'Asegurar la zona, identificar conductor y vehículo, practicar pruebas reglamentarias (intervalo mín. 10 min en etilómetro), rellenar acta de sintomatología, instruir atestado y valorar inmovilización con Grúa Municipal La G.',
-        };
-        detencion = {
-          estado: 'INVESTIGADO NO DETENIDO / VALORAR DETENCIÓN (ARTS. 380/381/382 BIS/383 CP)',
-          nivel: 'detencion',
-          fundamentoLegal: 'Art. 492 LECrim: habitualmente diligencias como investigado no detenido en delitos del Art. 379/384 CP si existe domicilio conocido y garantía de comparecencia; valorar detención en conducción temeraria con manifiesto desprecio, abandono de accidente, negativa persistente o riesgo grave.',
-        };
-      } else if (groupId === 'viogen') {
-        const mujerAgredeHombre =
-          /mujer\s+(agrede|agredio|pega|pego|golpea|golpeo|empuja|empujo|ataca|ataco|araña|araño|muerde|mordio)\s+(a\s+)?(un\s+|su\s+|el\s+)?(hombre|marido|novio|pareja|expareja|esposo|chico)/.test(t) ||
-          (/hombre/.test(t) && /mujer/.test(t) && /lesion|herid|agred|golpe|pega|arañ|muerd/.test(t) && /pareja/.test(t));
-        const hombreAgredeOInsulta =
-          /(el|hombre|marido|novio|esposo|chico)\s+(le\s+|la\s+)?(ha\s+)?(agred|golpe|peg|empuj|insult|vej|amenaz|grit|menosprec)/.test(t) ||
-          /dice que (el )?(le|la) ha (insultado|empujado|agredido|pegado|golpeado|amenazado)/.test(t);
-        const hayInsultosHombre = /(el|hombre|marido|novio|esposo|chico)\s+(le\s+)?(ha\s+)?(insult|vej|amenaz|grit|menosprec)/.test(t) || /dice que (el )?le ha insultado/.test(t);
-        const esCruzada = mujerAgredeHombre && hombreAgredeOInsulta;
 
-        if (esCruzada) {
-          const soloVejaciones = hayInsultosHombre && !/empuj|agred|golpe|peg|lesion/.test(t.split('mujer')[1] || '');
-          tituloCorto = soloVejaciones
-            ? 'Violencia Cruzada en Pareja: Violencia Doméstica (Mujer → Hombre) + Posible Violencia de Género (Hombre → Mujer)'
-            : 'Violencia Cruzada / Agresión Mutua en Pareja: Violencia Doméstica (Mujer → Hombre) + Violencia de Género (Hombre → Mujer)';
-          encuadre = {
-            tipo: 'ILÍCITO PENAL — ENCUADRE DIFERENCIADO POR CADA PARTE (VIODOM + VIOGÉN)',
-            normativa: soloVejaciones
-              ? 'Mujer → Hombre: Art. 153.2 CP (Violencia Doméstica; valorar lesiones/parte médico). • Hombre → Mujer: Art. 173.4 CP (Injurias/vejaciones injustas leves en ámbito VioGén; valorar Art. 153.1 / 171.4 CP si hubo agresión/amenazas) • ISES 5/2021 (Protocolo Cero / VioGén-2).'
-              : 'Mujer → Hombre: Art. 153.2 CP (Violencia Doméstica; valorar lesiones aparentes y parte facultativo). • Hombre → Mujer: Art. 153.1 CP (Violencia de Género — maltrato de obra/empujón) • ISES 5/2021 (Protocolo Cero / VioGén-2).',
-            resumen: soloVejaciones
-              ? '1) Separar físicamente a ambas partes en zonas distintas. 2) Comprobar si el hombre presenta lesiones visibles o requiere asistencia sanitaria/parte facultativo (Lima 1 / Hospital de Torrejón). 3) Entrevistar por separado a la mujer y valorar si los insultos son vejaciones leves (Art. 173.4 CP) o encubren violencia previa, activando VioGén-2 si procede. 4) Consultar antecedentes y órdenes de alejamiento en Sala. 5) Valorar detención individualizada: mujer por Art. 153.2 CP y hombre solo si concurre delito menos grave de VioGén.'
-              : '1) Separar físicamente a ambas partes en dependencias/salas distintas para evitar confrontación. 2) HOMBRE (posible autor VioGén / víctima VioDom): informar de sus derechos, gestionar asistencia sanitaria urgente y parte facultativo de las lesiones aparentes (Lima 1 / Hospital Universitario de Torrejón) y valorar detención por Art. 153.1 CP (empujón/agresión a mujer pareja). 3) MUJER (posible autora VioDom / víctima VioGén): entrevista reservada, comprobar si presenta lesiones, activar valoración de riesgo VPR en VioGén-2 y Protocolo Cero (ISES 5/2021) y valorar detención por Art. 153.2 CP (agresión a pareja hombre con lesiones). 4) Consultar en Sala posibles órdenes de alejamiento o antecedentes previos de ambos.',
-          };
-          detencion = {
-            estado: soloVejaciones
-              ? 'DETENCIÓN INDIVIDUALIZADA: VALORAR MUJER (ART. 153.2 CP) / HOMBRE SEGÚN ENTIDAD (ART. 173.4 CP)'
-              : 'DETENCIÓN INDIVIDUALIZADA DE AMBAS PARTES: MUJER (ART. 153.2 CP) Y HOMBRE (ART. 153.1 CP)',
-            nivel: 'detencion',
-            fundamentoLegal: soloVejaciones
-              ? '• Mujer → Hombre (agresión física): encuadre en Violencia Doméstica (Art. 153.2 CP). Procede valorar detención (Art. 492 LECrim) y parte de lesiones.\n• Hombre → Mujer (insultos): encuadre en Violencia de Género. Si son únicamente injurias/vejaciones leves (Art. 173.4 CP, delito leve), NO cabe detención con domicilio conocido (Art. 495 LECrim), salvo que existan amenazas/coacciones/agresión previa.'
-              : '• Hombre → Mujer (empujón/maltrato de obra): encuadre en Violencia de Género (Art. 153.1 CP). Procede detención (Art. 492 LECrim), valoración VPR en VioGén-2 y ofrecimiento de derechos como víctima a la mujer.\n• Mujer → Hombre (agresión con lesiones aparentes): encuadre en Violencia Doméstica (Art. 153.2 CP). Procede valorar detención (Art. 492 LECrim), traslado sanitario para parte de lesiones y recogida de diligencias por ambos hechos.',
-          };
-        } else {
+        if (groupId === 'viogen') {
           tituloCorto = 'Violencia de Género / Doméstica (Protocolo Cero / VioGén-2)';
-          encuadre = {
-            tipo: 'ILÍCITO PENAL — VIOLENCIA DE GÉNERO / DOMÉSTICA',
-            normativa: 'Art. 153.1 / 153.2 CP • LO 1/2004 • ISES 5/2021 (Protocolo Cero) • Art. 468.2 CP (si quebrantamiento)',
-            resumen: 'Separar y proteger a la víctima, activar actuación de oficio aunque no denuncie, comprobar lesiones y órdenes de alejamiento en vigor, y realizar valoración VPR en VioGén-2.',
-          };
-          detencion = {
-            estado: 'DETENCIÓN OBLIGATORIA (VIOLENCIA DE GÉNERO / DOMÉSTICA)',
-            nivel: 'detencion',
-            fundamentoLegal: 'Art. 492 LECrim: obligación de detener al presunto agresor por delito de violencia de género/doméstica (Arts. 153.1 / 153.2 / 468.2 CP).',
-          };
+          encuadre = { tipo: 'ILÍCITO PENAL — VIOLENCIA DE GÉNERO / DOMÉSTICA', normativa: 'Art. 153.1 / 153.2 CP • LO 1/2004 • ISES 5/2021', resumen: 'Separar y proteger a la víctima, valorar lesiones y órdenes de alejamiento en vigor, y realizar valoración VPR en VioGén-2.' };
+          detencion = { estado: 'DETENCIÓN OBLIGATORIA (VIOLENCIA DE GÉNERO / DOMÉSTICA)', nivel: 'detencion', fundamentoLegal: 'Art. 492 LECrim: obligación de detener al presunto agresor.' };
+        } else if (groupId === 'trafico') {
+          tituloCorto = 'Posible Delito contra la Seguridad Vial (Arts. 379–385 CP)';
+          encuadre = { tipo: 'ILÍCITO PENAL — SEGURIDAD VIAL', normativa: 'Arts. 379 / 380 / 381 / 382 bis / 383 / 384 / 385 CP', resumen: 'Asegurar zona, practicar pruebas, rellenar acta de sintomatología, instruir atestado y valorar inmovilización con Grúa Municipal La G.' };
+          detencion = { estado: 'INVESTIGADO NO DETENIDO / VALORAR DETENCIÓN', nivel: 'detencion', fundamentoLegal: 'Art. 492 LECrim según entidad y riesgo.' };
+        } else if (groupId === 'ocupacion') {
+          tituloCorto = 'Ocupación, Allanamiento de Morada o Usurpación';
+          encuadre = { tipo: 'ILÍCITO PENAL — INMUEBLE', normativa: 'Arts. 202 / 203 / 245 / 237 CP', resumen: 'Comprobar si es morada habitual (allanamiento) o no morada (usurpación) y documentar titularidad y daños.' };
+        } else if (groupId === 'drogas') {
+          tituloCorto = 'Intervención con Sustancias Estupefacientes';
+          encuadre = { tipo: 'LOPSC 4/2015 / CP', normativa: 'Art. 36.16 LOPSC • Art. 368 CP • ISES 7/2025', resumen: 'Distinguir autoconsumo en vía pública de indicios de tráfico.' };
+        } else if (groupId === 'armas') {
+          tituloCorto = 'Intervención con Arma Blanca u Objeto Peligroso';
+          encuadre = { tipo: 'LOPSC 4/2015 / CP', normativa: 'Art. 36.10 LOPSC • Art. 563 CP • ISES 9/2025', resumen: 'Incautación, medición de hoja, fotografía y cadena de custodia.' };
+        } else if (groupId === 'bares') {
+          tituloCorto = 'Inspección Establecimiento / Ocio Nocturno (LEPAR 17/1997)';
+          encuadre = { tipo: 'INFRACCIÓN ADMINISTRATIVA', normativa: 'LEPAR 17/1997 • Orden 42/2017 • Ord. Terrazas 2025', resumen: 'Verificar licencia, aforo, salidas de emergencia, horarios, seguro RC y menores.' };
+        } else if (groupId === 'robos') {
+          tituloCorto = 'Sustracción de Efectos (Hurto o Robo)';
+          encuadre = { tipo: 'ILÍCITO PENAL', normativa: 'Arts. 234.1 / 234.2 / 237 / 242 CP • Art. 495 LECrim', resumen: 'Comprobar fuerza/violencia y valorar cuantía de 400 €.' };
+        } else if (groupId === 'molestias') {
+          tituloCorto = 'Molestias / Ruidos en Domicilio (Ord. Acústica 2025)';
+          encuadre = { tipo: 'INFRACCIÓN ADMINISTRATIVA', normativa: 'Ord. Acústica Torrejón 2025 • Art. 18.2 CE • Art. 36.6 LOPSC', resumen: 'Respetar inviolabilidad del domicilio y realizar constatación sensorial o sonómetro.' };
         }
-      }
 
-      const ordenesAplicables = findMatchingOrdenes(relato);
-      const criteriosSemanticos = searchCriteriaSemantically(relato);
-      const recNames = [];
-      if (state.recursos.bodycam) recNames.push('Bodycam Axon');
-      if (state.recursos.taser) recNames.push('TASER Axon');
-      if (state.recursos.lima1) recNames.push('Lima 1 (Ambulancia Municipal)');
-      if (state.recursos.summa) recNames.push('SUMMA 112');
-      if (state.recursos.uvi) recNames.push('UVI Móvil');
-      if (state.recursos.bomberos) recNames.push('Bomberos CAM');
-      if (state.recursos.gruaG) recNames.push('Grúa Municipal La G');
-      const recursosTxt = recNames.length ? recNames.join(', ') : 'Sin recursos externos adicionales activados por el momento.';
+        const ordenesAplicables = findMatchingOrdenes(relato);
+        const criteriosSemanticos = searchCriteriaSemantically(relato);
+        const analisisIA = await runIndependentAIAnalysis(relato, {
+          resumenHechos: relato,
+          actuacionPropuesta: `${tituloCorto}. ${detencion.estado}.`,
+          fundamentacion: `${encuadre.tipo} (${encuadre.normativa}). ${detencion.fundamentoLegal}`,
+          procedeDetencionIA: detencion.estado,
+        });
+        analisisIA.ordenesAplicables = ordenesAplicables;
 
-      const docs = {
-        minuta: [
-          `MINUTA DE SERVICIO — POLICÍA LOCAL DE TORREJÓN DE ARDOZ`,
-          `UNIDAD: ${p.unidad} | INDICATIVO: ${p.indicativo}`,
-          `AGENTES INTERVINIENTES: TIP ${p.tip} (${p.nombre}) / TIP ${p.compañeroTip}`,
-          `FECHA: ${fecha} | HORA: ${hora}`,
-          ``,
-          `1. ASUNTO:`,
-          `${tituloCorto}`,
-          ``,
-          `2. HECHOS LITERALES Y DESARROLLO DE LA INTERVENCIÓN:`,
-          `"${relato}"`,
-          ``,
-          `3. ENCUADRE JURÍDICO Y NORMATIVA APLICABLE:`,
-          `• Tipo: ${encuadre.tipo}`,
-          `• Preceptos: ${encuadre.normativa}`,
-          ``,
-          `4. ACTUACIÓN POLICIAL Y RESOLUCIÓN:`,
-          `${encuadre.resumen}`,
-          ``,
-          `5. DECISIÓN SOBRE DETENCIÓN / VÍA DE TRAMITACIÓN:`,
-          `• Resultado: ${detencion.estado}`,
-          `• Fundamento legal: ${detencion.fundamentoLegal}`,
-          ``,
-          `6. RECURSOS ACTIVADOS / DOTACIÓN:`,
-          `${recursosTxt}`,
-          ``,
-          `Fdo.: Los agentes intervinientes.`,
-        ].join('\n'),
-        comparecencia: detencion.nivel === 'detencion'
-          ? [
-              `COMPARECENCIA CON DETENIDO — POLICÍA LOCAL DE TORREJÓN DE ARDOZ`,
-              `LUGAR DE PRESENTACIÓN: ${p.comisariaRef}`,
-              `JUZGADO DE REFERENCIA: ${p.juzgadoRef}`,
-              `FECHA: ${fecha} | HORA: ${hora}`,
-              `AGENTES COMPARECIENTES: TIP ${p.tip} (${p.nombre}) y TIP ${p.compañeroTip} (${p.indicativo}, ${p.unidad})`,
-              ``,
-              `===================================================================`,
-              `MOTIVO DE LA DETENCIÓN Y ENCUADRE JURÍDICO:`,
-              `• Delito/s imputado/s: ${tituloCorto}`,
-              `• Precepto/s penal/es exacto/s: ${encuadre.normativa}`,
-              `===================================================================`,
-              ``,
-              `1. HECHOS QUE MOTIVAN LA INTERVENCIÓN:`,
-              `"${relato}"`,
-              ``,
-              `2. DESARROLLO DE LA ACTUACIÓN POLICIAL:`,
-              `${encuadre.resumen}`,
-              ``,
-              `3. FUNDAMENTACIÓN DE LA DETENCIÓN Y GARANTÍAS LEGALES:`,
-              `${detencion.fundamentoLegal}`,
-              `Se informa al detenido/a de sus derechos constitucionales y legales (Art. 520 LECrim y Art. 17 CE), dejando constancia de los recursos activados: ${recursosTxt}`,
-              ``,
-              `4. RESOLUCIÓN Y TRASLADO:`,
-              `Se hace entrega de la persona detenida y de las presentes diligencias en dependencias policiales para su puesta a disposición judicial.`,
-              ``,
-              `Fdo.: Los agentes comparecientes.`,
-            ].join('\n')
-          : [
-              `INFORME / DILIGENCIA DE INTERVENCIÓN (SIN DETENCIÓN)`,
-              `POLICÍA LOCAL DE TORREJÓN DE ARDOZ`,
-              `FECHA: ${fecha} | HORA: ${hora} | INDICATIVO: ${p.indicativo}`,
-              `AGENTES: TIP ${p.tip} (${p.nombre}) / TIP ${p.compañeroTip}`,
-              ``,
-              `1. RESULTADO SOBRE DETENCIÓN:`,
-              `${detencion.estado}`,
-              `Fundamento: ${detencion.fundamentoLegal}`,
-              ``,
-              `2. HECHOS LITERALES:`,
-              `"${relato}"`,
-              ``,
-              `3. ACTUACIÓN Y SOLUCIÓN ADOPTADA:`,
-              `${encuadre.resumen}`,
-              `Encuadre: ${encuadre.tipo} (${encuadre.normativa}).`,
-              `Recursos: ${recursosTxt}`,
-            ].join('\n'),
-        denuncia: [
-          `ACTA / BOLETÍN DE DENUNCIA — POLICÍA LOCAL DE TORREJÓN DE ARDOZ`,
-          `FECHA: ${fecha} | HORA: ${hora}`,
-          `UNIDAD: ${p.unidad} | INDICATIVO: ${p.indicativo}`,
-          `AGENTES: TIP ${p.tip} (${p.nombre}) / TIP ${p.compañeroTip}`,
-          ``,
-          `1. ASUNTO:`,
-          `${tituloCorto}`,
-          ``,
-          `2. HECHOS CONSTATADOS:`,
-          `"${relato}"`,
-          ``,
-          `3. PRECEPTO INFRINGIDO / ENCUADRE:`,
-          `${encuadre.tipo} — ${encuadre.normativa}`,
-          ``,
-          `4. ACTUACIÓN Y RESOLUCIÓN:`,
-          `${encuadre.resumen}`,
-          `Tramitación: ${detencion.estado}`,
-          `Recursos / Medios: ${recursosTxt}`,
-          ``,
-          `Fdo.: Los agentes denunciantes.`,
-        ].join('\n'),
-      };
-
-      const analisisIA = await runIndependentAIAnalysis(relato, {
-        resumenHechos: relato,
-        contextoEIntencion: encuadre.resumen,
-        actuacionPropuesta: `${tituloCorto}. ${detencion.estado}.`,
-        fundamentacion: `${encuadre.tipo} (${encuadre.normativa}). ${detencion.fundamentoLegal}`,
-        procedeDetencionIA: detencion.estado,
-        alternativas: [],
-        ambiguedadesYFaltas: [],
-      });
-      analisisIA.ordenesAplicables = ordenesAplicables;
-
-      const record = {
-        id: `int-${Date.now()}`,
-        fecha: `${fecha} ${hora}`,
-        relato,
-        analisis: { tituloCorto, analisisIA, criteriosSemanticos, encuadreJuridico: encuadre, detencion, documentos: docs },
-      };
-      state.currentAnalysis = record;
-      state.activeDocTab = 'minuta';
-      state.history.unshift(record);
-      saveStorage(STORAGE_KEYS.HISTORY, state.history);
-      markUnsynced();
-      showBanner('Análisis completado. Ya puedes consultar el resultado y la documentación generada.', 'success');
+        const record = {
+          id: `int-${Date.now()}`,
+          fecha: `${fecha} ${hora}`,
+          relato,
+          analisis: {
+            tituloCorto,
+            analisisIA,
+            criteriosSemanticos,
+            encuadreJuridico: encuadre,
+            detencion,
+            resumenCuadro3: '',
+            documentos: { minuta: '', comparecencia: '', denuncia: '' },
+          },
+        };
+        state.currentAnalysis = record;
+        syncIntegratedToDocs();
+        state.activeDocTab = 'minuta';
+        state.history.unshift(record);
+        saveStorage(STORAGE_KEYS.HISTORY, state.history);
+        markUnsynced();
+        showBanner('Análisis completado. Ya puedes consultar el resultado y la documentación generada.', 'success');
       } finally {
         state.isAnalyzing = false;
         renderApp();
@@ -2369,7 +1694,23 @@ function doGet(e) {
       copyText(state.activeDocTab === 'parte' ? buildParteRapido(a) : (a.analisis.documentos[state.activeDocTab] || ''));
     }
 
-    function toggleRecurso(k) { state.recursos[k] = !state.recursos[k]; renderApp(); }
+    function downloadUnifiedTxt() {
+      const a = state.currentAnalysis; if (!a) return;
+      const content = state.activeDocTab === 'parte' ? buildParteRapido(a) : (a.analisis.documentos[state.activeDocTab] || '');
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `PL_Torrejon_${state.activeDocTab}.txt`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function openCompletePdfPrint() {
+      window.print();
+    }
+
+    function toggleRecurso(k) { state.recursos[k] = !state.recursos[k]; syncIntegratedToDocs(); renderApp(); }
 
     function toggleChecklistItem(grpId, itemId) {
       const current = state.checkedItems[grpId] || [];
@@ -2399,10 +1740,6 @@ function doGet(e) {
       syncIntegratedToDocs();
       saveStorage(STORAGE_KEYS.HISTORY, state.history);
       renderApp();
-    }
-
-    function syncDocsWithChecklist(grpId) {
-      syncIntegratedToDocs();
     }
 
     function esc(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
@@ -2439,6 +1776,76 @@ function doGet(e) {
       }; r.readAsText(f);
     }
 
+    function handleOrdenSubmit(e) {
+      e.preventDefault();
+      const num = document.getElementById('os-num').value.trim();
+      const tit = document.getElementById('os-tit').value.trim();
+      const amb = document.getElementById('os-amb').value;
+      const kw = document.getElementById('os-kw').value.trim();
+      const act = document.getElementById('os-act').value.trim();
+      const red = document.getElementById('os-red').value.trim();
+      if (state.editingOrdenId) {
+        const idx = state.ordenes.findIndex((o) => o.id === state.editingOrdenId);
+        if (idx >= 0) state.ordenes[idx] = { ...state.ordenes[idx], numero: num, titulo: tit, ambito: amb, palabrasClave: kw, instruccionActuacion: act, plantillaRedaccion: red };
+        state.editingOrdenId = null;
+      } else {
+        state.ordenes.unshift({ id: `os-${Date.now()}`, numero: num, titulo: tit, ambito: amb, palabrasClave: kw, instruccionActuacion: act, plantillaRedaccion: red, activa: true, fechaSubida: new Date().toLocaleDateString('es-ES') });
+      }
+      saveStorage(STORAGE_KEYS.ORDENES, state.ordenes);
+      showBanner('Orden de servicio guardada.', 'success');
+      renderApp();
+    }
+    function startEditOrden(id) { state.editingOrdenId = id; renderApp(); }
+    function deleteOrden(id) { state.ordenes = state.ordenes.filter((o) => o.id !== id); saveStorage(STORAGE_KEYS.ORDENES, state.ordenes); renderApp(); }
+    function handleOrdenFileSelect(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      state.ordenAdjuntoNombre = f.name;
+      showBanner(`Adjunto seleccionado: ${f.name}`, 'info');
+    }
+
+    function handleSkillSubmit(e) {
+      e.preventDefault();
+      const tit = document.getElementById('sk-tit').value.trim();
+      const cat = document.getElementById('sk-cat').value;
+      const con = document.getElementById('sk-con').value.trim();
+      if (state.editingSkillId) {
+        const idx = state.skills.findIndex((s) => s.id === state.editingSkillId);
+        if (idx >= 0) state.skills[idx] = { ...state.skills[idx], titulo: tit, categoria: cat, contenido: con };
+        state.editingSkillId = null;
+      } else {
+        state.skills.unshift({ id: `sk-${Date.now()}`, titulo: tit, categoria: cat, contenido: con, activa: true });
+      }
+      saveStorage(STORAGE_KEYS.SKILLS, state.skills);
+      showBanner('Criterio guardado.', 'success');
+      renderApp();
+    }
+    function toggleSkillActive(id) { const s = state.skills.find((x) => x.id === id); if (s) { s.activa = !s.activa; saveStorage(STORAGE_KEYS.SKILLS, state.skills); renderApp(); } }
+    function startEditSkill(id) { state.editingSkillId = id; renderApp(); }
+    function deleteSkill(id) { state.skills = state.skills.filter((x) => x.id !== id); saveStorage(STORAGE_KEYS.SKILLS, state.skills); renderApp(); }
+
+    function openHistoryItem(id) {
+      const found = state.history.find((h) => h.id === id);
+      if (found) { state.currentAnalysis = found; state.relato = found.relato; state.activeTab = 'intervencion'; renderApp(); }
+    }
+    function deleteHistoryItem(id) { state.history = state.history.filter((h) => h.id !== id); saveStorage(STORAGE_KEYS.HISTORY, state.history); renderApp(); }
+
+    function markBoeCheckedToday() {
+      state.boeLastCheck = new Date().toLocaleDateString('es-ES');
+      saveStorage(STORAGE_KEYS.BOE_CHECK, state.boeLastCheck);
+      showBanner('Revisión BOE/BOCM registrada.', 'success');
+      renderApp();
+    }
+    function handleBoeUpdateSubmit(e) {
+      e.preventDefault();
+      const tit = document.getElementById('boe-tit').value.trim();
+      const con = document.getElementById('boe-con').value.trim();
+      state.skills.unshift({ id: `sk-boe-${Date.now()}`, titulo: tit, categoria: 'Actualización BOE/BOCM', contenido: con, activa: true });
+      saveStorage(STORAGE_KEYS.SKILLS, state.skills);
+      state.showBoeUpdateForm = false;
+      showBanner('Novedad guardada en Mis Criterios.', 'success');
+      renderApp();
+    }
+
     function renderNavigation() {
       const tabs = [
         { id: 'intervencion', label: 'Intervención', short: 'Actuar' },
@@ -2469,7 +1876,7 @@ function doGet(e) {
       return `<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div class="lg:col-span-5 space-y-4">
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between"><h2 class="text-base font-bold text-white">Relato de la Intervención</h2><div class="flex gap-2"><button onclick="state.showAlcCalc=!state.showAlcCalc;renderApp()" class="text-[11px] font-bold text-blue-300 hover:underline">🍷 Alcoholemia</button><button onclick="applyAnonimize()" class="text-[11px] font-bold text-amber-300 hover:underline">Anonimizar RGPD</button><button onclick="state.relato='';state.currentAnalysis=null;state.activeChecklistGroup=null;state.checkedItems={};state.recursos={bodycam:false,taser:false,lima1:false,summa:false,uvi:false,bomberos:false,gruaG:false};state.guided=null;renderApp()" class="text-xs text-slate-400 hover:text-red-400">Limpiar</button></div></div>
+            <div class="flex items-center justify-between flex-wrap gap-2"><h2 class="text-base font-bold text-white">Relato de la Intervención</h2><div class="flex gap-2"><button onclick="state.showAlcCalc=!state.showAlcCalc;renderApp()" class="text-[11px] font-bold text-blue-300 hover:underline">🍷 Alcoholemia</button><button onclick="applyAnonimize()" class="text-[11px] font-bold text-amber-300 hover:underline">Anonimizar RGPD</button><button onclick="state.relato='';state.currentAnalysis=null;state.activeChecklistGroup=null;state.checkedItems={};state.recursos={bodycam:false,taser:false,lima1:false,summa:false,uvi:false,bomberos:false,gruaG:false};state.guided=null;renderApp()" class="text-xs text-slate-400 hover:text-red-400">Limpiar</button></div></div>
             ${state.showAlcCalc ? `<div class="p-3 rounded-xl bg-slate-950 border border-blue-500/40 space-y-2.5 text-xs">
               <div class="flex items-center justify-between"><p class="font-bold text-blue-300">Calculadora de Alcoholemia (mg/l aire espirado)</p><button type="button" onclick="state.showAlcCalc=false;renderApp()" class="text-slate-400 hover:text-white text-[11px]">Cerrar</button></div>
               <div class="grid grid-cols-3 gap-2">
@@ -2479,8 +1886,7 @@ function doGet(e) {
                 </select>
                 <input type="number" step="0.01" min="0" value="${esc(state.alcT1)}" oninput="state.alcT1=this.value;renderApp()" placeholder="1ª prueba" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white font-mono"/>
                 <input type="number" step="0.01" min="0" value="${esc(state.alcT2)}" oninput="state.alcT2=this.value;renderApp()" placeholder="2ª prueba" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-white font-mono"/>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><h3 class="text-xs font-bold uppercase text-slate-300 mb-2">Supuestos Rápidos (12 Bloques — Añade Checklist)</h3><div class="space-y-2 max-h-[460px] overflow-y-auto">${quickCards}</div></div>
-        </div>
+              </div>
               ${alcResult ? `<div class="p-2.5 rounded-lg border ${alcResult.cls} space-y-1">
                 <p class="font-extrabold">${esc(alcResult.estado)}</p>
                 <p class="text-[11px] opacity-90">${esc(alcResult.detalle)}</p>
@@ -2494,10 +1900,10 @@ function doGet(e) {
               <button type="button" onclick="runAnalysis()" ${state.isAnalyzing ? 'disabled' : ''} class="py-3 rounded-xl ${state.isAnalyzing ? 'bg-blue-800 opacity-75 cursor-wait' : 'bg-blue-600 hover:bg-blue-500'} text-xs font-extrabold text-white">${state.isAnalyzing ? '⏳ Analizando con Gemini...' : 'Analizar Intervención'}</button>
             </div>
           </div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><h3 class="text-xs font-bold uppercase text-slate-300 mb-2">Supuestos Rápidos (11 Bloques — Añade Checklist)</h3><div class="space-y-2 max-h-[460px] overflow-y-auto">${quickCards}</div></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><h3 class="text-xs font-bold uppercase text-slate-300 mb-2">Supuestos Rápidos (13 Bloques — Añade Checklist)</h3><div class="space-y-2 max-h-[460px] overflow-y-auto">${quickCards}</div></div>
         </div>
         <div class="lg:col-span-7">
-          ${!a ? `<div class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-8 text-center min-h-[380px] flex flex-col items-center justify-center"><h3 class="text-base font-bold text-white">Terminal Operativo - PL Torrejón de Ardoz</h3><p class="text-xs text-slate-400 mt-2 max-w-md">Escriba/dicte su intervención o seleccione un supuesto rápido y pulse <strong>Analizar Intervención</strong>.</p></div>` : `
+          ${!a ? `<div class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-8 text-center min-h-[380px] flex flex-col items-center justify-center"><h3 class="text-base font-bold text-white">Terminal Operativo - PL Torrejón de Ardoz</h3><p class="text-xs text-slate-400 mt-2 max-w-md">Escriba/dicte su intervención o seleccione un supuesto rápido y pulse <strong>Analizar Intervención</strong>.</p>${grp ? `<div class="w-full mt-5 text-left p-4 rounded-xl bg-slate-950 border border-blue-500/40 space-y-2 text-xs"><div class="flex items-center justify-between"><p class="font-extrabold text-blue-300 uppercase">Checklist: ${esc(grp.titulo)}</p><button type="button" onclick="state.activeChecklistGroup=null;renderApp()" class="text-[11px] text-slate-400 hover:text-white">Ocultar</button></div><div class="space-y-1.5">${grp.items.map((it) => `<label class="flex items-start gap-2 p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer"><input type="checkbox" ${checked.includes(it.id) ? 'checked' : ''} onchange="toggleChecklistItem('${grp.id}','${it.id}')" class="mt-0.5"/><span><strong class="text-white">${esc(it.titulo)}</strong> <span class="text-amber-400 font-mono text-[10px]">(${esc(it.normativa)})</span><br/><span class="text-slate-400 text-[11px]">${esc(it.texto)}</span></span></label>`).join('')}</div></div>` : ''}</div>` : `
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
               <div class="p-4 rounded-xl bg-blue-950/35 border border-blue-500/50 space-y-2.5 text-xs">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2537,14 +1943,28 @@ function doGet(e) {
                 <div class="flex flex-wrap gap-2 pt-1">
                   <select id="manual-criterio-select" class="flex-1 min-w-[200px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">${activeSkillsOptions}</select>
                   <button type="button" onclick="acceptCriterionIntoCuadro3(document.getElementById('manual-criterio-select').value)" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">Integrar criterio</button>
+                </div>
+              </div>
+
               ${integ ? `<div class="p-4 rounded-xl bg-emerald-950/35 border border-emerald-500/60 space-y-2.5 text-xs">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <p class="font-extrabold text-emerald-300 uppercase">3. Solución Integrada (Gemini en Vivo${integ.criterioTitulo ? ' + Criterio' : ''}${integ.checklistItems?.length ? ' + Checklist' : ''})</p>
-                  <span class="text-[10px] text-emerald-200/80 font-mono">Actualizado ${esc(integ.updatedAt || '')}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] text-emerald-200/80 font-mono">Actualizado ${esc(integ.updatedAt || '')}</span>
+                    <button type="button" onclick="generateCuadro3Summary()" ${state.isSummarizingCuadro3 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">${state.isSummarizingCuadro3 ? '⏳ Generando...' : 'Generar resumen'}</button>
+                  </div>
                 </div>
                 ${integ.geminiBase ? `<div class="p-3 rounded-lg bg-slate-950/80 border border-slate-800"><p class="text-[10px] font-bold text-blue-300 uppercase mb-1">Análisis independiente de la IA${a.analisis.analisisIA.geminiDirect?.text ? ' • GEMINI EN VIVO' : ''}</p><p class="text-slate-200 whitespace-pre-line leading-relaxed">${esc(integ.geminiBase)}</p></div>` : ''}
                 ${integ.criterioTitulo ? `<div class="p-3 rounded-lg bg-slate-950/80 border border-amber-500/30 space-y-1"><p class="text-[10px] font-bold text-amber-300 uppercase mb-1">Criterio registrado integrado</p><p class="text-slate-100"><strong>${esc(integ.criterioTitulo)}</strong> (${esc(integ.criterioCategoria)})</p><p class="text-slate-200 whitespace-pre-line leading-relaxed">${esc(integ.criterioContenido || integ.criterioActuacion)}</p></div>` : ''}
                 ${integ.checklistItems?.length ? `<div class="p-3 rounded-lg bg-slate-950/80 border border-emerald-500/30"><p class="text-[10px] font-bold text-emerald-300 uppercase mb-1">Checklist constatado (${esc(integ.checklistGrupo || '')})</p><ul class="space-y-1.5 text-slate-200">${integ.checklistItems.map((it) => `<li>• <strong>${esc(it.titulo)}</strong> <span class="text-amber-300 font-mono text-[10px]">(${esc(it.normativa)})</span><br/><span class="text-slate-400 text-[11px]">${esc(it.texto)}</span></li>`).join('')}</ul></div>` : ''}
+              </div>` : ''}
+
+              ${a?.analisis?.resumenCuadro3 ? `<div class="p-4 rounded-xl bg-indigo-950/40 border border-indigo-400/60 space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="font-extrabold text-indigo-300 uppercase">Resumen Estructurado (IA Gemini — Solución Integrada)</p>
+                  <button type="button" onclick="copyCuadro3Summary()" class="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white text-[10px] font-bold">Copiar resumen</button>
+                </div>
+                <div class="p-3 rounded-lg bg-slate-950/90 border border-slate-800 text-slate-100 whitespace-pre-line leading-relaxed">${esc(a.analisis.resumenCuadro3)}</div>
               </div>` : ''}
 
               ${grp ? `<div class="p-4 rounded-xl bg-slate-950 border border-blue-500/40 space-y-2 text-xs">
@@ -2563,7 +1983,6 @@ function doGet(e) {
                   <button type="button" onclick="downloadUnifiedTxt()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">.TXT</button>
                 </div>
               </div>
-              ${renderGuidedPanel()}
             </div>
           `}
         </div>
