@@ -423,6 +423,18 @@
           { id: 'tr-sintomas', titulo: 'Acta de sintomatología externa y dos pruebas con intervalo', normativa: 'LECrim / Diligencia probatoria', gravedad: 'Diligencia', texto: 'Cumplimentar diligencia de signos externos y respetar al menos 10 minutos entre 1ª y 2ª prueba.' },
         ],
       },
+      ocupacion: {
+        id: 'ocupacion', numero: '13', titulo: 'Ocupación, Allanamiento y Robo con Fuerza', subtitulo: 'Arts. 202 / 203 / 245 / 237 CP',
+        relato: 'Intervención por posible ocupación de inmueble, allanamiento de morada o robo con fuerza en Torrejón de Ardoz.',
+        items: [
+          { id: 'oc-morada', titulo: 'Allanamiento de morada (1ª o 2ª vivienda habitual)', normativa: 'Arts. 202 / 203 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Entrada o permanencia en morada ajena contra la voluntad del morador (sin límite de 48h). Valorar entrada por flagrancia y detención.' },
+          { id: 'oc-usurpacion-viol', titulo: 'Usurpación de inmueble con violencia o intimidación', normativa: 'Art. 245.1 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Ocupación de inmueble que no es morada empleando violencia o intimidación en las personas.' },
+          { id: 'oc-usurpacion-pac', titulo: 'Usurpación pacífica (inmueble que NO es morada)', normativa: 'Art. 245.2 Código Penal', gravedad: 'DELITO LEVE', texto: 'Filiación plena de ocupantes y diligencias judiciales. Si se niegan a abrir o identificarse, valorar Art. 36.6 LOPSC.' },
+          { id: 'oc-robo-fuerza', titulo: 'Robo con fuerza (fractura de cerradura, bombín o ventana)', normativa: 'Arts. 237 / 238 Código Penal', gravedad: 'DELITO (Detención)', penalDetencion: true, texto: 'Apoderamiento de efectos o entrada mediante escalamiento, rompimiento de pared/puerta o fractura de cerradura.' },
+          { id: 'oc-titularidad', titulo: 'Acreditación de propiedad / posesión (escritura, padrón, recibos)', normativa: 'Diligencia probatoria', gravedad: 'Diligencia', texto: 'Solicitar documentación que acredite la titularidad o residencia habitual en el inmueble.' },
+          { id: 'oc-precinto', titulo: 'Reportaje fotográfico de daños y aseguramiento/precinto', normativa: 'Diligencia probatoria', gravedad: 'Diligencia', texto: 'Documentar daños en accesos/cerraduras, preservar vestigios y coordinar el aseguramiento o precinto.' },
+        ],
+      },
     };
 
     const ORDENANZAS_TORREJON = [
@@ -2036,7 +2048,6 @@ function doGet(e) {
                     <p class="text-[11px] text-emerald-300">${esc(c.actuacionRecomendada)}</p>
                     <div class="flex flex-wrap gap-2 pt-1">
                       <button type="button" onclick="acceptCriterionIntoCuadro3('${c.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold">Integrar en Cuadro 3</button>
-                      <button type="button" onclick="startGuidedIntervention('${c.id}')" class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-[11px] font-bold">Intervención guiada</button>
                     </div>
                   </div>
                 `).join('') : `<p class="text-slate-400">No se detectaron criterios automáticos. Puedes seleccionar uno manualmente:</p>`}
@@ -2048,9 +2059,9 @@ function doGet(e) {
                   <p class="font-extrabold text-emerald-300 uppercase">3. Solución Integrada (Gemini en Vivo${integ.criterioTitulo ? ' + Criterio' : ''}${integ.checklistItems?.length ? ' + Checklist' : ''})</p>
                   <span class="text-[10px] text-emerald-200/80 font-mono">Actualizado ${esc(integ.updatedAt || '')}</span>
                 </div>
-                ${integ.geminiBase ? `<div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800"><p class="text-[10px] font-bold text-blue-300 uppercase mb-1">Análisis independiente de la IA${a.analisis.analisisIA.geminiDirect ? ' • GEMINI EN VIVO' : ''}</p><p class="text-slate-200 whitespace-pre-line max-h-40 overflow-y-auto leading-relaxed">${esc(integ.geminiBase)}</p></div>` : ''}
-                ${integ.criterioTitulo ? `<div class="p-2.5 rounded-lg bg-slate-950/80 border border-amber-500/30"><p class="text-[10px] font-bold text-amber-300 uppercase mb-1">Criterio registrado integrado</p><p class="text-slate-100"><strong>${esc(integ.criterioTitulo)}</strong> (${esc(integ.criterioCategoria)})</p><p class="text-slate-300 mt-0.5">${esc(integ.criterioActuacion)}</p></div>` : ''}
-                ${integ.checklistItems?.length ? `<div class="p-2.5 rounded-lg bg-slate-950/80 border border-emerald-500/30"><p class="text-[10px] font-bold text-emerald-300 uppercase mb-1">Checklist constatado (${esc(integ.checklistGrupo || '')})</p><ul class="space-y-1 text-slate-200">${integ.checklistItems.map((it) => `<li>• <strong>${esc(it.titulo)}</strong> <span class="text-amber-300 font-mono text-[10px]">(${esc(it.normativa)})</span></li>`).join('')}</ul></div>` : ''}
+                ${integ.geminiBase ? `<div class="p-3 rounded-lg bg-slate-950/80 border border-slate-800"><p class="text-[10px] font-bold text-blue-300 uppercase mb-1">Análisis independiente de la IA${a.analisis.analisisIA.geminiDirect?.text ? ' • GEMINI EN VIVO' : ''}</p><p class="text-slate-200 whitespace-pre-line leading-relaxed">${esc(integ.geminiBase)}</p></div>` : ''}
+                ${integ.criterioTitulo ? `<div class="p-3 rounded-lg bg-slate-950/80 border border-amber-500/30 space-y-1"><p class="text-[10px] font-bold text-amber-300 uppercase mb-1">Criterio registrado integrado</p><p class="text-slate-100"><strong>${esc(integ.criterioTitulo)}</strong> (${esc(integ.criterioCategoria)})</p><p class="text-slate-200 whitespace-pre-line leading-relaxed">${esc(integ.criterioContenido || integ.criterioActuacion)}</p></div>` : ''}
+                ${integ.checklistItems?.length ? `<div class="p-3 rounded-lg bg-slate-950/80 border border-emerald-500/30"><p class="text-[10px] font-bold text-emerald-300 uppercase mb-1">Checklist constatado (${esc(integ.checklistGrupo || '')})</p><ul class="space-y-1.5 text-slate-200">${integ.checklistItems.map((it) => `<li>• <strong>${esc(it.titulo)}</strong> <span class="text-amber-300 font-mono text-[10px]">(${esc(it.normativa)})</span><br/><span class="text-slate-400 text-[11px]">${esc(it.texto)}</span></li>`).join('')}</ul></div>` : ''}
               </div>` : ''}
 
               ${grp ? `<div class="p-4 rounded-xl bg-slate-950 border border-blue-500/40 space-y-2 text-xs">
